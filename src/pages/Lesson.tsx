@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { allLessons, findLesson, lessonLocation } from '../../content/course';
+import { courseLessons, findLesson, lessonLocation } from '../../content/course';
 import { LessonPlayer, type LessonOutcome } from '../components/cards/LessonPlayer';
 import { api } from '../lib/api';
 import { useProgress } from '../lib/progress';
@@ -20,8 +20,8 @@ export function LessonPage() {
   if (!lesson || !loc) return <div className="center-msg">Lesson not found. <Link to="/">Back to map</Link></div>;
   if (!isUnlocked(id)) return <div className="center-msg">🔒 Finish the previous lesson first. <Link to="/">Back to map</Link></div>;
 
-  const idx = allLessons.findIndex((l) => l.id === id);
-  const nextLesson = allLessons[idx + 1];
+  const idx = courseLessons.findIndex((l) => l.id === id);
+  const nextLesson = idx >= 0 ? courseLessons[idx + 1] : undefined;
 
   const finish = async (o: LessonOutcome) => {
     setOutcome(o);

@@ -1,37 +1,112 @@
-// Validates all lessons: structure, unique ids, quiz sanity, and that every
-// exercise's solution passes its tests while its starter code does not.
+// Validates all lessons: structure, unique ids and quiz sanity; every program, predict quiz and
+// animation compiles and runs; every exercise's solution passes and its starter does not.
+import { ladderSnapshots } from '../content/animSim';
 import { allLessons, course } from '../content/course';
-import type { Card } from '../content/types';
-import { grade, normalize } from '../server/grader';
-import { compileAndRun } from '../server/runner';
+import { grade } from '../content/grade';
+import { toProgram } from '../content/helpers';
+import { simulatePredict } from '../content/predict';
+import type { Card, Src } from '../content/types';
+import { compileProgram } from '../engine/program';
+import { PLANTS } from '../plants';
 
 const only = process.argv[2]; // optional: lesson id prefix, e.g. s1.2
 let errors = 0;
-const fail = (where: string, msg: string) => { errors++; console.log(`  ✗ ${where}: ${msg}`); };
+const fail = (where: string, msg: string) => {
+  errors++;
+  console.log(`  ✗ ${where}: ${msg}`);
+};
 
 const ids = new Set<string>();
-const seen = (id: string, where: string) => { if (ids.has(id)) fail(where, `duplicate id ${id}`); ids.add(id); };
+const seen = (id: string, where: string) => {
+  if (ids.has(id)) fail(where, `duplicate id ${id}`);
+  ids.add(id);
+};
+
+function compiles(src: Src, plant: string, where: string) {
+  if (!PLANTS[plant]) return fail(where, `unknown plant ${plant}`);
+  try {
+    const p = compileProgram(toProgram(src), PLANTS[plant]);
+    if ('warnings' in p && p.warnings.length) fail(where, `ladder warnings: ${p.warnings.map((w) => w.message).join('; ')}`);
+  } catch (e) {
+    fail(where, `does not compile: ${(e as Error).message}`);
+  }
+}
+
+/** Every ```st and ```ladder fence in markdown must compile on its own (ladder: tags become BOOLs). */
+function fences(md: string | undefined, where: string) {
+  if (!md) return;
+  for (const m of md.matchAll(/```ladder\n([\s\S]*?)```/g)) {
+    try {
+      ladderSnapshots(m[1], [], [{ note: '' }]);
+    } catch (e) {
+      fail(where, `ladder fence: ${(e as Error).message}`);
+    }
+  }
+}
 
 function checkCard(card: Card, where: string) {
+  if (card.type === 'text' || card.type === 'tip' || card.type === 'caution') fences(card.body, where);
+  if (card.type === 'program') {
+    fences(card.body, where);
+    compiles(card.src, card.plant, where);
+  }
+  if (card.type === 'animation') {
+    const a = card.anim;
+    if (a.steps.length < 2) fail(where, 'animation needs at least 2 steps');
+    if (a.kind === 'ladder') {
+      try {
+        ladderSnapshots(a.src.text, a.src.vars ?? [], a.steps, a.schematic);
+      } catch (e) {
+        fail(where, `ladder animation: ${(e as Error).message}`);
+      }
+    }
+    if (a.kind === 'timing') for (const s of a.steps) if (s.upTo > a.duration) fail(where, `timing step upTo ${s.upTo} > duration ${a.duration}`);
+    if (a.kind === 'scan')
+      for (const s of a.steps) for (const n of [...a.inputs, ...a.outputs]) if (!(n in s.field) || !(n in s.image)) fail(where, `scan step is missing ${n}`);
+  }
   if (card.type === 'quiz') {
     seen(card.id, where);
     const q = card.quiz;
-    if (q.kind === 'mcq' && (q.answer < 0 || q.answer >= q.options.length)) fail(where, 'mcq answer index out of range');
+    if (q.kind === 'mcq') {
+      if (q.answer < 0 || q.answer >= q.options.length) fail(where, 'mcq answer index out of range');
+      if (q.src?.lang === 'ladder') ladderSnapshots(q.src.text, q.src.vars ?? [], [{ note: '' }]);
+    }
     if (q.kind === 'fill') {
       const blanks = q.template.split('___').length - 1;
       if (blanks !== q.answers.length) fail(where, `fill has ${blanks} blanks but ${q.answers.length} answers`);
     }
     if (q.kind === 'order' && q.lines.length < 3) fail(where, 'order quiz needs at least 3 lines');
+    if (q.kind === 'predict') {
+      try {
+        const r = simulatePredict(q);
+        console.log(`  ✓ predict ${card.id}: ${q.ask.map((a, i) => `${a.key}@${a.at}=${String(r.answers[i])}`).join(', ')}`);
+      } catch (e) {
+        fail(where, `predict: ${(e as Error).message}`);
+      }
+    }
   }
-  if (card.type === 'animation' && card.anim.kind === 'stepper') {
-    const n = card.anim.code.split('\n').length;
-    card.anim.steps.forEach((s, i) => { if (s.line < 1 || s.line > n) fail(where, `stepper step ${i} line ${s.line} out of range 1..${n}`); });
+  if (card.type === 'exercise') {
+    seen(card.id, where);
+    const ex = card.exercise;
+    if (!PLANTS[ex.plant]) return fail(where, `unknown plant ${ex.plant}`);
+    if (ex.starter.lang !== ex.solution.lang) fail(where, 'starter and solution are in different languages');
+    compiles(ex.solution, ex.plant, `${card.id} solution`);
+    const good = grade(ex, toProgram(ex.solution));
+    if (!good.passed) {
+      fail(card.id, 'solution does NOT pass');
+      if (good.compileError) console.log('    ', good.compileError.message);
+      for (const m of good.requireFailures) console.log('     require:', m);
+      for (const r of good.results)
+        for (const c of r.checks.filter((c) => !c.passed)) console.log(`     ${r.name}: ${c.key} at ${c.at} expected ${c.expected}, got ${c.got}`);
+    }
+    const bad = grade(ex, toProgram(ex.starter));
+    if (bad.passed) fail(card.id, 'starter already passes (the exercise is trivial)');
+    console.log(`  ${good.passed && !bad.passed ? '✓' : '✗'} exercise ${card.id}${bad.compileError ? ' (starter does not compile)' : ''}`);
   }
-  if (card.type === 'exercise') seen(card.id, where);
 }
 
-async function main() {
-  for (const stage of course) for (const sub of stage.substages) {
+for (const stage of course)
+  for (const sub of stage.substages) {
     seen(sub.id, sub.id);
     for (const l of sub.lessons) {
       seen(l.id, l.id);
@@ -39,38 +114,17 @@ async function main() {
     }
   }
 
-  for (const lesson of allLessons) {
-    if (only && !lesson.id.startsWith(only)) continue;
-    console.log(`${lesson.id} ${lesson.title}`);
-    if (lesson.cards.length < 3) fail(lesson.id, 'lesson has fewer than 3 cards');
-    lesson.cards.forEach((card, i) => checkCard(card, `${lesson.id} card ${i}`));
-
-    // "predict the output" quizzes: run the snippet and compare with the answer key
-    for (const card of lesson.cards) {
-      if (card.type !== 'quiz' || card.quiz.kind !== 'output') continue;
-      const prog = `#include <stdio.h>\n#include <stdint.h>\n#include <stddef.h>\n#include <string.h>\n#include <math.h>\nint main(void) {\n${card.quiz.code}\nreturn 0;\n}\n`;
-      const r = await compileAndRun(prog);
-      const got = r.run ? normalize(r.run.stdout) : `(compile failed) ${r.compile.raw}`;
-      if (got !== normalize(card.quiz.answer)) fail(card.id, `output quiz answer is wrong: expected ${JSON.stringify(card.quiz.answer)}, program prints ${JSON.stringify(got)}`);
-      else console.log(`  ✓ output quiz ${card.id}`);
+for (const lesson of allLessons) {
+  if (only && !lesson.id.startsWith(only)) continue;
+  console.log(`${lesson.id} ${lesson.title}`);
+  if (lesson.cards.length < 3) fail(lesson.id, 'lesson has fewer than 3 cards');
+  lesson.cards.forEach((card, i) => {
+    try {
+      checkCard(card, `${lesson.id} card ${i + 1}`);
+    } catch (e) {
+      fail(`${lesson.id} card ${i + 1}`, (e as Error).message);
     }
-
-    for (const card of lesson.cards) {
-      if (card.type !== 'exercise') continue;
-      const ex = card.exercise;
-      const good = await grade(ex, ex.solution);
-      if (!good.passed) {
-        fail(card.id, 'solution does NOT pass');
-        if (good.compile) console.log(good.compile.raw);
-        console.log(JSON.stringify({ req: good.requireFailures, tests: good.tests }, null, 2));
-      }
-      if (good.compile?.diags.some((d) => d.severity === 'warning')) fail(card.id, 'solution has warnings');
-      const bad = await grade(ex, ex.starter);
-      if (bad.passed) fail(card.id, 'starter code already passes (exercise is trivial)');
-      console.log(`  ${good.passed && !bad.passed ? '✓' : '✗'} exercise ${card.id}`);
-    }
-  }
-  console.log(errors ? `\n${errors} problem(s) found` : '\nAll content OK');
-  process.exit(errors ? 1 : 0);
+  });
 }
-main();
+console.log(errors ? `\n${errors} problem(s) found` : '\nAll content OK');
+process.exit(errors ? 1 : 0);

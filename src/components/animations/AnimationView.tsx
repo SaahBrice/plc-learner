@@ -1,30 +1,44 @@
 // Picks the right animation for a spec and wraps it in the shared player.
 import type { AnimSpec } from '../../../content/types';
-import { ArrayView } from './ArrayView';
-import { CodeStepper } from './CodeStepper';
-import { MemoryView } from './MemoryView';
-import { PIPELINE_STEPS, PipelineView } from './PipelineView';
-import { StackView } from './StackView';
+import { TimingDiagram } from '../timing/TimingDiagram';
+import { LadderAnim } from './LadderAnim';
+import { LoopView } from './LoopView';
+import { ScanView } from './ScanView';
 import { StepPlayer } from './StepPlayer';
-import { StructView, structSteps } from './StructView';
+import { WiringView } from './WiringView';
 
 export function AnimationView({ anim, loop, speedMs, intro }: { anim: AnimSpec; loop?: boolean; speedMs?: number; intro?: string }) {
   const p = { loop, speedMs, intro };
+  const steps = anim.steps as { note: string; calc?: string }[];
+  const common = { ...p, count: steps.length, note: (i: number) => steps[i].note, calc: (i: number) => steps[i].calc };
   switch (anim.kind) {
-    case 'stepper':
-      return <StepPlayer {...p} speedMs={speedMs ?? 2600} count={anim.steps.length} note={(i) => anim.steps[i].note} calc={(i) => anim.steps[i].calc}>{(i) => <CodeStepper code={anim.code} steps={anim.steps} i={i} />}</StepPlayer>;
-    case 'memory':
-      return <StepPlayer {...p} speedMs={speedMs ?? 2800} count={anim.steps.length} note={(i) => anim.steps[i].note} calc={(i) => anim.steps[i].calc}>{(i) => <MemoryView steps={anim.steps} i={i} />}</StepPlayer>;
-    case 'array':
-      return <StepPlayer {...p} count={anim.steps.length} note={(i) => anim.steps[i].note} calc={(i) => anim.steps[i].calc}>{(i) => <ArrayView name={anim.name} steps={anim.steps} i={i} variant={anim.variant} labels={anim.labels} sublabels={anim.sublabels} />}</StepPlayer>;
-    case 'stack':
-      return <StepPlayer {...p} speedMs={speedMs ?? 2600} count={anim.steps.length} note={(i) => anim.steps[i].note} calc={(i) => anim.steps[i].calc}>{(i) => <StackView steps={anim.steps} i={i} />}</StepPlayer>;
-    case 'pipeline':
-      return <StepPlayer {...p} speedMs={speedMs ?? 3000} count={PIPELINE_STEPS.length} note={(i) => PIPELINE_STEPS[i].note}>{(i) => <PipelineView i={i} />}</StepPlayer>;
-    case 'struct': {
-      const auto = structSteps(anim.fields, anim.total);
-      const notes = auto.map((n, k) => anim.notes?.[k] ?? n);
-      return <StepPlayer {...p} count={notes.length} note={(i) => notes[i]} calc={(i) => anim.calcs?.[i]}>{(i) => <StructView name={anim.name} fields={anim.fields} total={anim.total} i={i} gapLabel={anim.gapLabel} />}</StepPlayer>;
-    }
+    case 'scan':
+      return <StepPlayer {...common} speedMs={speedMs ?? 3000}>{(i) => <ScanView inputs={anim.inputs} outputs={anim.outputs} step={anim.steps[i]} />}</StepPlayer>;
+    case 'ladder':
+      return (
+        <StepPlayer {...common} speedMs={speedMs ?? 2800}>
+          {(i) => <LadderAnim text={anim.src.text} vars={anim.src.vars} steps={anim.steps} i={i} schematic={anim.schematic} io={anim.io} />}
+        </StepPlayer>
+      );
+    case 'timing':
+      return (
+        <StepPlayer {...common} speedMs={speedMs ?? 2800}>
+          {(i) => (
+            <div className="ta">
+              <TimingDiagram
+                trace={{ start: 0, end: anim.steps[i].upTo, signals: anim.signals.map((s) => ({ name: s.name, type: s.type ?? 'BOOL', points: s.points })) }}
+                from={0}
+                to={anim.duration}
+                width={860}
+                cursor={anim.steps[i].mark}
+              />
+            </div>
+          )}
+        </StepPlayer>
+      );
+    case 'wiring':
+      return <StepPlayer {...common} speedMs={speedMs ?? 3000}>{(i) => <WiringView sensor={anim.sensor} card={anim.card} step={anim.steps[i]} />}</StepPlayer>;
+    case 'loop':
+      return <StepPlayer {...common} speedMs={speedMs ?? 3000}>{(i) => <LoopView step={anim.steps[i]} />}</StepPlayer>;
   }
 }

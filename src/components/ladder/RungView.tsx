@@ -28,11 +28,13 @@ interface Props {
   errorCell?: { r?: number; c?: number } | null;
   editing?: boolean;
   onCell?: (r: number, c: number) => void;
+  /** draw power flow only, without TRUE/FALSE labels (relay schematics) */
+  hideValues?: boolean;
 }
 
 const short = (s: string, n = 12) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 
-export function RungView({ rung, live, selected, errorCell, editing, onCell }: Props) {
+export function RungView({ rung, live, selected, errorCell, editing, onCell, hideValues }: Props) {
   const tr = live?.trace;
   const pin = (b: number, r: number) => !!tr?.post[b]?.[r]; // power entering column b
   const pout = (b: number, r: number) => !!tr?.pre[b]?.[r]; // power produced by column b-1
@@ -96,7 +98,7 @@ export function RungView({ rung, live, selected, errorCell, editing, onCell }: P
               </text>
             )}
             {label(cell.tag || '???')}
-            {live && v !== undefined && (
+            {live && !hideValues && v !== undefined && (
               <text x={cx} y={y + 34} textAnchor="middle" className={`ld-val ${v ? 'on' : ''}`}>
                 {formatValue(v)}
               </text>
@@ -119,7 +121,7 @@ export function RungView({ rung, live, selected, errorCell, editing, onCell }: P
               </text>
             )}
             {label(cell.tag || '???')}
-            {live && v !== undefined && (
+            {live && !hideValues && v !== undefined && (
               <text x={cx} y={y + 34} textAnchor="middle" className={`ld-val ${v ? 'on' : ''}`}>
                 {formatValue(v)}
               </text>
@@ -137,7 +139,7 @@ export function RungView({ rung, live, selected, errorCell, editing, onCell }: P
             <text x={cx} y={y + 6} textAnchor="middle" className="ld-boxtext">
               {short(`${cell.a} ${cell.op} ${cell.b}`, 14)}
             </text>
-            {live && (a !== undefined || b !== undefined) && (
+            {live && !hideValues && (a !== undefined || b !== undefined) && (
               <text x={cx} y={y + 34} textAnchor="middle" className="ld-val">
                 {short(`${a !== undefined ? formatValue(a) : cell.a} ${cell.op} ${b !== undefined ? formatValue(b) : cell.b}`, 18)}
               </text>
@@ -159,7 +161,7 @@ export function RungView({ rung, live, selected, errorCell, editing, onCell }: P
               {short(expr, 15)}
             </text>
             {cell.op !== 'MOVE' && label(`→ ${cell.out}`, y - 30)}
-            {live && out !== undefined && (
+            {live && !hideValues && out !== undefined && (
               <text x={cx} y={y + 36} textAnchor="middle" className="ld-val">
                 {short(`${cell.out} = ${formatValue(out)}`, 18)}
               </text>

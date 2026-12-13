@@ -23,6 +23,8 @@ interface Props {
   width?: number;
   /** current time cursor (live) */
   now?: number;
+  /** a labelled cursor (animations) */
+  cursor?: { at: number; label: string };
 }
 
 const LANE = 40;
@@ -38,7 +40,7 @@ function niceStep(span: number) {
 
 const fmtT = (ms: number, step: number) => (step < 1000 ? `${(ms / 1000).toFixed(step < 100 ? 2 : 1)} s` : `${Math.round(ms / 1000)} s`);
 
-export function TimingDiagram({ trace, signals, from, to, marks = [], width = 900, now }: Props) {
+export function TimingDiagram({ trace, signals, from, to, marks = [], width = 900, now, cursor }: Props) {
   const all = new Map(trace.signals.map((s) => [s.name, s]));
   const names = (signals ?? trace.signals.map((s) => s.name)).filter((n) => all.has(n));
   const t0 = from ?? trace.start;
@@ -137,6 +139,15 @@ export function TimingDiagram({ trace, signals, from, to, marks = [], width = 90
       })}
       {names.map((n, i) => lane(all.get(n)!, i))}
       {now !== undefined && <line x1={xOf(now)} y1={0} x2={xOf(now)} y2={height - AXIS_H} className="td-now" />}
+      {cursor && (
+        <g>
+          <line x1={xOf(cursor.at)} y1={0} x2={xOf(cursor.at)} y2={height - AXIS_H} className="td-cursor" />
+          <rect x={xOf(cursor.at) + 4} y={height - AXIS_H - 22} width={cursor.label.length * 7.4 + 12} height={20} rx={4} className="td-cursor-box" />
+          <text x={xOf(cursor.at) + 10} y={height - AXIS_H - 8} className="td-cursor-t">
+            {cursor.label}
+          </text>
+        </g>
+      )}
     </svg>
   );
 }

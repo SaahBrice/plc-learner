@@ -9,7 +9,7 @@ import { useProgress } from '../lib/progress';
 import { Stars } from './Home';
 
 const label = (card: Card) =>
-  card.type === 'quiz' ? card.quiz.question : card.type === 'exercise' ? `Code challenge: ${card.exercise.title}` : '';
+  card.type === 'quiz' ? card.quiz.question : card.type === 'exercise' ? `Challenge: ${card.exercise.task.split('\n')[0].replace(/[*_`#]/g, '').slice(0, 90)}` : '';
 
 export function Review({ practice }: { practice?: boolean }) {
   const { progress, setProgress } = useProgress();

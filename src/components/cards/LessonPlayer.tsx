@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Card } from '../../../content/types';
 import { QuizCard } from '../quiz/QuizCard';
 import { ExerciseCard } from './ExerciseCard';
-import { AnimationCard, CautionCard, CodeCard, TextCard, TipCard } from './SimpleCards';
+import { AnimationCard, CautionCard, ProgramCard, TextCard, TipCard } from './SimpleCards';
 
 export interface LessonOutcome { mistakes: string[]; usedSolution: boolean; stars: number }
 
@@ -65,14 +65,14 @@ export function LessonPlayer({ cards, title, onExit, onFinish, onItemResult, sta
       case 'text': return <TextCard {...card} />;
       case 'tip': return <TipCard {...card} />;
       case 'caution': return <CautionCard {...card} />;
-      case 'code': return <CodeCard {...card} />;
+      case 'program': return <ProgramCard {...card} />;
       case 'animation': return <AnimationCard {...card} />;
       case 'quiz': return <QuizCard quiz={card.quiz} retry={isRetry} onResult={(ok) => result(ok, card.id)} />;
       case 'exercise': return <ExerciseCard id={card.id} exercise={card.exercise} onResult={(ok, sol) => { if (sol) setUsedSolution(true); result(ok, card.id); }} />;
     }
   }, [pos, cardIdx]);
 
-  const wide = card.type === 'exercise' || card.type === 'animation' || card.type === 'code';
+  const wide = card.type === 'exercise' || card.type === 'animation' || card.type === 'program' || (card.type === 'quiz' && card.quiz.kind === 'predict');
 
   return (
     <div className="player">
@@ -101,7 +101,7 @@ export function LessonPlayer({ cards, title, onExit, onFinish, onItemResult, sta
 
       <div className="player-foot">
         <button className="btn ghost" onClick={back} disabled={pos === 0}>← Back</button>
-        <span className="foot-hint">{interactive && !canContinue ? (card.type === 'exercise' ? 'Pass the tests to continue' : 'Answer to continue') : 'Press Enter ↵'}</span>
+        <span className="foot-hint">{interactive && !canContinue ? (card.type === 'exercise' ? 'Pass every scenario to continue' : 'Answer to continue') : 'Press Enter ↵'}</span>
         <motion.button className="btn primary big" onClick={next} disabled={!canContinue} animate={canContinue && interactive ? { scale: [1, 1.06, 1] } : {}}>
           {pos + 1 === queue.length && canContinue ? 'Finish' : 'Continue'}
         </motion.button>

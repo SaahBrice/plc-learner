@@ -1,11 +1,11 @@
 import { motion } from 'framer-motion';
-import { useState } from 'react';
-import type { AnimSpec } from '../../../content/types';
-import { api, type RunResponse } from '../../lib/api';
+import { useMemo, useState } from 'react';
+import type { AnimSpec, Src } from '../../../content/types';
+import { toProgram } from '../../../content/helpers';
+import type { ProgramSource } from '../../../engine/program';
 import { Markdown } from '../../lib/Markdown';
 import { AnimationView } from '../animations/AnimationView';
-import { CodeEditor } from '../editor/CodeEditor';
-import { OutputConsole } from '../editor/OutputConsole';
+import { MiniLab } from './MiniLab';
 
 export function TextCard({ title, body }: { title?: string; body: string }) {
   return (
@@ -18,7 +18,7 @@ export function TextCard({ title, body }: { title?: string; body: string }) {
 
 export function TipCard({ body, from }: { body: string; from?: string }) {
   return (
-    <motion.div className="callout tip" initial={{ scale: 0.96 }} animate={{ scale: 1 }}>
+    <motion.div className="callout tip" initial={{ scale: 0.98 }} animate={{ scale: 1 }}>
       <div className="callout-icon">💡</div>
       <div>
         <div className="callout-title">{from ? `Remember · ${from}` : 'Tip'}</div>
@@ -30,7 +30,7 @@ export function TipCard({ body, from }: { body: string; from?: string }) {
 
 export function CautionCard({ body }: { body: string }) {
   return (
-    <motion.div className="callout caution" initial={{ rotate: -0.6 }} animate={{ rotate: 0 }}>
+    <motion.div className="callout caution" initial={{ rotate: -0.4 }} animate={{ rotate: 0 }}>
       <div className="callout-icon">⚠️</div>
       <div>
         <div className="callout-title">Careful</div>
@@ -40,40 +40,34 @@ export function CautionCard({ body }: { body: string }) {
   );
 }
 
-export function CodeCard({ title, body, code: initial, stdin: initialStdin }: { title?: string; body?: string; code: string; stdin?: string }) {
-  const [code, setCode] = useState(initial);
-  const [stdin, setStdin] = useState(initialStdin ?? '');
-  const [result, setResult] = useState<RunResponse | null>(null);
-  const [running, setRunning] = useState(false);
-  const needsInput = /scanf|getchar|fgets/.test(code);
-
-  const run = async () => {
-    setRunning(true);
-    try { setResult(await api.run(code, stdin)); } finally { setRunning(false); }
-  };
+/** A runnable program on a plant. Editable cards let the learner experiment; Reset restores the original. */
+export function ProgramCard({ body, plant, src, show, editable }: { body?: string; plant: string; src: Src; show?: string[]; editable?: boolean }) {
+  const original = useMemo(() => toProgram(src), [src]);
+  const [value, setValue] = useState<ProgramSource>(original);
   return (
-    <div className="card-code">
-      {body ? <Markdown>{body}</Markdown> : title && <h2>{title}</h2>}
-      <CodeEditor value={code} onChange={setCode} onRun={run} diags={result?.compile.diags} />
-      {needsInput && (
-        <div className="stdin-row">
-          <label>Input (stdin)</label>
-          <textarea value={stdin} onChange={(e) => setStdin(e.target.value)} rows={2} spellCheck={false} placeholder="What you would type when the program asks…" />
-        </div>
-      )}
-      <div className="btn-row">
-        <button className="btn run" onClick={run} disabled={running}>▶ Run</button>
-        {code !== initial && <button className="btn ghost" onClick={() => { setCode(initial); setResult(null); }}>Reset code</button>}
-      </div>
-      {(result || running) && <OutputConsole result={result} running={running} />}
+    <div className="card-program">
+      {body && <Markdown>{body}</Markdown>}
+      <MiniLab
+        plantId={plant}
+        value={value}
+        onChange={editable ? setValue : undefined}
+        show={show}
+        actions={
+          editable && value !== original ? (
+            <button className="btn ghost" onClick={() => setValue(original)}>
+              Restore the original program
+            </button>
+          ) : undefined
+        }
+      />
     </div>
   );
 }
 
-export function AnimationCard({ title, body, anim, loop, speedMs }: { title?: string; body?: string; anim: AnimSpec; loop?: boolean; speedMs?: number }) {
+export function AnimationCard({ body, anim, loop, speedMs }: { body?: string; anim: AnimSpec; loop?: boolean; speedMs?: number }) {
   return (
     <div className="card-anim">
-      <AnimationView anim={anim} loop={loop} speedMs={speedMs} intro={body ?? title} />
+      <AnimationView anim={anim} loop={loop} speedMs={speedMs} intro={body} />
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
-import { allLessons } from '../../content/course';
+import { courseLessons, findLesson } from '../../content/course';
 import { api, type Progress } from './api';
 
 interface Ctx {
@@ -18,13 +18,14 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const isUnlocked = useCallback((id: string) => {
     if (!progress) return false;
     if (progress.freeNav) return true;
-    const i = allLessons.findIndex((l) => l.id === id);
-    if (i <= 0) return i === 0;
-    return (progress.lessons[allLessons[i - 1].id]?.bestStars ?? 0) > 0;
+    const i = courseLessons.findIndex((l) => l.id === id);
+    if (i < 0) return !!findLesson(id); // hidden lessons are always open
+    if (i === 0) return true;
+    return (progress.lessons[courseLessons[i - 1].id]?.bestStars ?? 0) > 0;
   }, [progress]);
 
   const nextLessonId = useCallback(
-    () => allLessons.find((l) => !(progress?.lessons[l.id]?.bestStars))?.id,
+    () => courseLessons.find((l) => !(progress?.lessons[l.id]?.bestStars))?.id,
     [progress],
   );
   const openMistakes = useCallback(

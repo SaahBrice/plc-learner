@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
-import { allLessons, course, findLesson } from '../../content/course';
+import { courseLessons, findLesson, visibleStages } from '../../content/course';
 import type { Substage } from '../../content/types';
 import { useProgress } from '../lib/progress';
 
@@ -26,7 +26,7 @@ export function Home() {
   const nav = useNavigate();
   if (!progress) return <div className="loading">Loading…</div>;
 
-  const doneCount = allLessons.filter((l) => progress.lessons[l.id]?.bestStars).length;
+  const doneCount = courseLessons.filter((l) => progress.lessons[l.id]?.bestStars).length;
   const nextId = nextLessonId();
   const next = nextId ? findLesson(nextId) : undefined;
   const subDone = (s: Substage) => s.lessons.filter((l) => progress.lessons[l.id]?.bestStars).length;
@@ -35,8 +35,8 @@ export function Home() {
     <div className="home">
       <motion.section className="hero" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
         <div>
-          <h1>{doneCount === 0 ? 'Welcome! Let\'s learn C.' : 'Keep going.'}</h1>
-          <p>{doneCount} of {allLessons.length} lessons done · aim for one lesson a day.</p>
+          <h1>{doneCount === 0 ? 'Welcome. Let\'s learn to program PLCs.' : 'Keep going.'}</h1>
+          <p>{doneCount} of {courseLessons.length} lessons done · aim for one lesson a day.</p>
         </div>
         {next && (
           <button className="btn primary big" onClick={() => nav(`/lesson/${next.id}`)}>
@@ -45,7 +45,7 @@ export function Home() {
         )}
       </motion.section>
 
-      {course.map((stage, si) => (
+      {visibleStages.map((stage, si) => (
         <section key={stage.id} className={`stage ${stage.comingSoon ? 'soon' : ''}`}>
           <div className="stage-head">
             <h2>{stage.title}</h2>

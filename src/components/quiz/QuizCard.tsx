@@ -2,16 +2,17 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useState } from 'react';
 import type { Quiz } from '../../../content/types';
 import { CodeBlock } from '../../lib/highlight';
+import { LadderStatic } from '../ladder/LadderStatic';
 import { Markdown } from '../../lib/Markdown';
 import { TermText } from '../../lib/terms';
 import { FillBlank } from './FillBlank';
 import { MultipleChoice } from './MultipleChoice';
-import { PredictOutput } from './PredictOutput';
+import { PredictQuiz } from './PredictQuiz';
 import { ReorderLines } from './ReorderLines';
 
 export interface KindProps<Q> { quiz: Q; checked: boolean; onChange: (correct: boolean | null) => void }
 
-const LABEL: Record<Quiz['kind'], string> = { mcq: 'Choose one', fill: 'Fill in the blanks', order: 'Put in order', output: 'Predict the output' };
+const LABEL: Record<Quiz['kind'], string> = { mcq: 'Choose one', fill: 'Fill in the blanks', order: 'Put in order', predict: 'Predict what the PLC does' };
 
 export function QuizCard({ quiz, onResult, retry }: { quiz: Quiz; onResult: (correct: boolean) => void; retry?: boolean }) {
   const [value, setValue] = useState<boolean | null>(null);
@@ -23,11 +24,11 @@ export function QuizCard({ quiz, onResult, retry }: { quiz: Quiz; onResult: (cor
     <div className="quiz">
       <div className="quiz-kind">{retry ? '↻ Try again · ' : ''}{LABEL[quiz.kind]}</div>
       <div className="quiz-q"><Markdown>{quiz.question}</Markdown></div>
-      {(quiz.kind === 'mcq' && quiz.code) && <CodeBlock code={quiz.code} />}
+      {quiz.kind === 'mcq' && quiz.src && (quiz.src.lang === 'st' ? <CodeBlock code={quiz.src.code} /> : <LadderStatic text={quiz.src.text} vars={quiz.src.vars} />)}
       {quiz.kind === 'mcq' && <MultipleChoice quiz={quiz} checked={checked} onChange={setValue} />}
       {quiz.kind === 'fill' && <FillBlank quiz={quiz} checked={checked} onChange={setValue} />}
       {quiz.kind === 'order' && <ReorderLines quiz={quiz} checked={checked} onChange={setValue} />}
-      {quiz.kind === 'output' && <PredictOutput quiz={quiz} checked={checked} onChange={setValue} />}
+      {quiz.kind === 'predict' && <PredictQuiz quiz={quiz} checked={checked} onChange={setValue} />}
       {!checked && (
         <button className="btn primary check" disabled={value === null} onClick={check}>Check</button>
       )}
