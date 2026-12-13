@@ -12,6 +12,7 @@ export const api = {
   progress: () => fetch('/api/progress').then((r) => r.json() as Promise<Progress>),
   completeLesson: (lessonId: string, stars: number, mistakes: string[]) => post<Progress>('/api/progress/lesson', { lessonId, stars, mistakes }),
   review: (itemId: string, correct: boolean) => post<Progress>('/api/progress/review', { itemId, correct }),
+  drillResult: (id: string, correct: boolean, retry: boolean) => post<Progress>('/api/drills/result', { id, correct, retry }),
   freeNav: (on: boolean) => post<Progress>('/api/progress/freenav', { on }),
   reset: () => post<Progress>('/api/progress/reset', {}),
   saveSnippet: (s: Omit<Snippet, 'updatedAt'>) => post<Progress>('/api/snippets', s),

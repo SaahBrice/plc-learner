@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { api } from './lib/api';
 import { useProgress } from './lib/progress';
+import { Drill, DrillRun } from './pages/Drill';
 import { Home } from './pages/Home';
 import { Lab } from './pages/Lab';
 import { LessonPage } from './pages/Lesson';
@@ -11,7 +12,7 @@ export default function App() {
   const { progress, setProgress, openMistakes } = useProgress();
   const [menu, setMenu] = useState(false);
   const path = useLocation().pathname;
-  const inLesson = path.startsWith('/lesson') || path.startsWith('/practice');
+  const inLesson = path.startsWith('/lesson') || path.startsWith('/practice') || path.startsWith('/drill/go');
   const n = openMistakes();
 
   return (
@@ -25,6 +26,7 @@ export default function App() {
             <NavLink to="/" end>
               Learn
             </NavLink>
+            <NavLink to="/drill">Drill</NavLink>
             <NavLink to="/lab">Lab</NavLink>
             <NavLink to="/review">Review{n > 0 && <span className="badge">{n}</span>}</NavLink>
           </nav>
@@ -65,6 +67,8 @@ export default function App() {
           <Route path="/lesson/:id" element={<LessonPage />} />
           <Route path="/practice" element={<Review key="practice" practice />} />
           <Route path="/review" element={<Review key="review" />} />
+          <Route path="/drill" element={<Drill />} />
+          <Route path="/drill/go" element={<DrillRun />} />
           <Route path="/lab" element={<Lab />} />
         </Routes>
       </main>

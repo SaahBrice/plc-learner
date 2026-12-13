@@ -16,9 +16,20 @@ export interface Progress {
   lastLesson?: string;
   freeNav: boolean;
   streak: { days: number; lastDay?: string };
+  drills: DrillStats;
 }
 
-const empty = (): Progress => ({ lessons: {}, mistakes: {}, snippets: [], freeNav: false, streak: { days: 0 } });
+/** Generated practice drills (content/drills.ts). Kept loose here: the server does not know the kinds. */
+export interface DrillStats {
+  day?: string;
+  today: number;
+  total: number;
+  missed: string[];
+  kinds: Record<string, { right: number; wrong: number }>;
+}
+
+const emptyDrills = (): DrillStats => ({ today: 0, total: 0, missed: [], kinds: {} });
+const empty = (): Progress => ({ lessons: {}, mistakes: {}, snippets: [], freeNav: false, streak: { days: 0 }, drills: emptyDrills() });
 
 let cache: Progress | null = null;
 let writing = Promise.resolve();
@@ -84,6 +95,36 @@ export async function resolveMistake(itemId: string, correct: boolean) {
     bumpStreak(p);
     await save(p);
   }
+  return p;
+}
+
+/**
+ * One answered drill. `retry` marks a second try within the same session: it may count as solved,
+ * but it does not clear an earlier mistake, so that drill still comes back in a later session.
+ */
+export async function drillResult(id: string, kind: string, correct: boolean, retry: boolean) {
+  const p = await load();
+  const d = (p.drills = { ...emptyDrills(), ...p.drills });
+  const t = today();
+  if (d.day !== t) {
+    d.day = t;
+    d.today = 0;
+  }
+  const k = (d.kinds[kind] ??= { right: 0, wrong: 0 });
+  if (correct) {
+    d.today += 1;
+    d.total += 1;
+    if (!retry) {
+      k.right += 1;
+      d.missed = d.missed.filter((x) => x !== id);
+    }
+  } else {
+    k.wrong += 1;
+    if (!d.missed.includes(id)) d.missed.push(id);
+    d.missed = d.missed.slice(-60);
+  }
+  bumpStreak(p);
+  await save(p);
   return p;
 }
 

@@ -17,6 +17,12 @@ app.post('/api/progress/review', async (req, res) => {
   const { itemId, correct } = req.body ?? {};
   res.json(await progress.resolveMistake(String(itemId), !!correct));
 });
+app.post('/api/drills/result', async (req, res) => {
+  const { id, correct, retry } = req.body ?? {};
+  const sid = String(id);
+  if (!/^drill:[a-z]+:\d+$/.test(sid)) return res.status(400).json({ error: 'bad drill id' });
+  res.json(await progress.drillResult(sid, sid.split(':')[1], !!correct, !!retry));
+});
 app.post('/api/progress/freenav', async (req, res) => res.json(await progress.setFreeNav(!!req.body?.on)));
 app.post('/api/progress/reset', async (_req, res) => res.json(await progress.reset()));
 app.post('/api/snippets', async (req, res) => {

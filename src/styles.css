@@ -882,3 +882,24 @@ div.scn-head { cursor: default; }
 .sch-reading rect.hi { fill: #fef3c7; stroke: #b45309; }
 .sch-reading text { font: 700 12px ui-monospace, monospace; fill: #0f172a; }
 .meter-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 15px; color: #475569; }
+
+/* ---------- drill ---------- */
+.drill-today { border: 1px solid var(--line); border-radius: 16px; padding: 18px 22px; background: var(--soft); text-align: left; }
+.drill-today-n { font-size: 18px; color: var(--muted); }
+.drill-today-n b { font-size: 34px; color: var(--text); margin-right: 2px; }
+.drill-bar { height: 12px; border-radius: 99px; background: var(--soft2); border: 1px solid var(--line); overflow: hidden; margin: 10px 0 8px; }
+.drill-bar > div { height: 100%; background: var(--accent); transition: width .4s; }
+.drill-bar > div.done { background: var(--ok); }
+.drill-today-sub { color: var(--muted); font-size: 15px; }
+.drill-kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.drill-kind { display: flex; flex-direction: column; gap: 6px; text-align: left; padding: 16px 18px; border: 2px solid var(--line); border-radius: 14px; background: var(--bg); cursor: pointer; transition: border-color .15s, background .15s; }
+.drill-kind:hover { border-color: var(--line2); }
+.drill-kind.on { border-color: var(--accent); background: var(--accent-bg); }
+.drill-kind-title { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+.drill-check { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line2); display: inline-grid; place-items: center; font-size: 14px; color: #fff; flex: none; }
+.drill-kind.on .drill-check { background: var(--accent); border-color: var(--accent); }
+.drill-kind-desc { color: var(--muted); font-size: 16px; line-height: 1.5; }
+.drill-kind-stat { font-size: 13px; color: var(--dim); margin-top: auto; }
+.drill-go { margin-top: 24px; }
+.drill-waiting { color: var(--bad); font-size: 15px; }
+.finish-card .drill-today { margin: 18px 0 6px; }
