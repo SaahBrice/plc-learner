@@ -835,6 +835,8 @@ div.scn-head { cursor: default; }
 .sch-plc.on { fill: #dbeafe; }
 .sch-led { stroke: #64748b; stroke-width: 1.2; fill: #fff; }
 .sch-led.on { stroke: var(--power); fill: #22c55e; }
+.sch-heat.on { stroke: #c2410c; stroke-width: 2; fill: #fed7aa; }
+.sch-state.heat { fill: #c2410c; }
 .sch-ch { font-size: 10.5px; font-weight: 700; fill: #1e3a8a; }
 .sch-tag { font-size: 13px; font-weight: 800; fill: var(--text); }
 .sch-pin { font-size: 10.5px; fill: var(--muted); }

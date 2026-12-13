@@ -9,7 +9,7 @@ const prog = compileProgram({ lang: 'st', code: 'MOTOR := (START OR MOTOR) AND S
 describe('wired motor starter', () => {
   it('reads the drawing: NC stop and overload give TRUE at rest', () => {
     const p = wiredStarter.create() as WiredPlant;
-    expect(p.inputs()).toEqual({ STOP: true, START: false, OL: true, AUX: false });
+    expect(p.inputs()).toEqual({ STOP: true, START: false, OL: true, AUX: false, JOG: false });
     p.operate('S1', true);
     expect(p.inputs().START).toBe(true);
     p.operate('STOP', true);
@@ -51,6 +51,24 @@ describe('wired motor starter', () => {
         { at: 100, set: { START: false }, fault: { weldK1: true } },
         { at: 300, set: { STOP: true } },
         { at: 400, expect: { MOTOR: false, AUX: true, M1: true } },
+      ],
+    });
+    expect(r.checks.filter((c) => !c.passed)).toEqual([]);
+  });
+});
+
+describe('wired oven', () => {
+  it('heater runs from its output and lights the heater bank', async () => {
+    const { wiredOven } = await import('../plants');
+    const p = compileProgram({ lang: 'st', code: 'FAN := (FAN_START OR FAN) AND STOP AND OL; HEATER := FAN AND HEAT_SEL; LAMP_HEAT := HEATER;' }, wiredOven);
+    const r = runScenario(p, wiredOven, {
+      name: 'oven',
+      steps: [
+        { at: 0, set: { FAN_START: true } },
+        { at: 100, set: { FAN_START: false, HEAT_SEL: true } },
+        { at: 300, expect: { M1: true, E1: true, H1: true } },
+        { at: 400, set: { STOP: true } },
+        { at: 500, expect: { M1: false, E1: false } },
       ],
     });
     expect(r.checks.filter((c) => !c.passed)).toEqual([]);

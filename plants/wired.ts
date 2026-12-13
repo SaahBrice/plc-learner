@@ -68,6 +68,7 @@ export class WiredPlant extends BasePlant {
     const [tag, sub] = name.split('.');
     const kind = this.sim.kind(tag);
     if (!kind) return undefined;
+    if (kind === 'heater') return this.sim.motor(tag).state === 'run';
     if (kind === 'motor') {
       const m = this.sim.motor(tag);
       if (sub === 'dir') return m.state === 'stopped' || m.state === 'open' ? 0 : m.dir;

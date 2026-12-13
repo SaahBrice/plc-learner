@@ -28,7 +28,7 @@ export interface BuiltScene {
   callouts: Callout[];
   extras?: Extra[];
 }
-export type SceneBuilder = (scene: THREE.Scene, clickable: (obj: THREE.Object3D, op: Op) => void) => BuiltScene;
+export type SceneBuilder = (scene: THREE.Scene, clickable: (obj: THREE.Object3D, op: Op) => void, plant: PlantInstance) => BuiltScene;
 
 export function Scene3D({ plant, onOperate, build, fallback }: PlantViewProps & { build: SceneBuilder; fallback: JSX.Element }) {
   const host = useRef<HTMLDivElement>(null);
@@ -74,7 +74,7 @@ export function Scene3D({ plant, onOperate, build, fallback }: PlantViewProps & 
     const built = build(scene, (obj, op) => {
       obj.userData.op = op;
       clickables.push(obj);
-    });
+    }, plantRef.current);
     setViews(built.views);
     setExtras(built.extras ?? []);
     const leaders = makeLeaders(labels, built.callouts);

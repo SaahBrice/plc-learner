@@ -12,7 +12,7 @@ const LIGHT = '#e4e7eb';
 
 // ------------------------------------------------------------------ cabinet pieces
 
-function duct(len: number, horizontal: boolean, at: V3) {
+export function duct(len: number, horizontal: boolean, at: V3) {
   const W = 5;
   const D = 6;
   const slots = canvasTex(1, 1, 64, (g, w, h) => {

@@ -205,7 +205,7 @@ interface ElProps {
   hideTag?: boolean;
 }
 
-const halfOf = (e: ElDef) => (e.kind === 'motor3' ? 24 : e.kind === 'plcIn' || e.kind === 'plcOut' ? 16 : e.kind === 'coil' || e.kind === 'timerCoil' || e.kind === 'lamp' ? 13 : 15);
+const halfOf = (e: ElDef) => (e.kind === 'motor3' ? 24 : e.kind === 'heater3' ? 22 : e.kind === 'plcIn' || e.kind === 'plcOut' ? 16 : e.kind === 'coil' || e.kind === 'timerCoil' || e.kind === 'lamp' ? 13 : 15);
 
 const ACTUATED = new Set(['pbNo', 'pbNc', 'estop', 'selNo', 'selNc', 'lsNo', 'lsNc']);
 
@@ -221,11 +221,11 @@ function Element({ e, id, snap, live, flowing, powered, onAct, pick, power, moto
   const isLoad = LOAD_KINDS.has(e.kind);
   const half = halfOf(e);
   const leadTop = <line x1={x} y1={y0} x2={x} y2={ym - half} className={topLive ? 'sch-w live' : 'sch-w'} />;
-  const leadBot = e.kind === 'motor3' && !e.six ? null : <line x1={x} y1={ym + half} x2={x} y2={y1} className={botLive ? 'sch-w live' : 'sch-w'} />;
+  const leadBot = (e.kind === 'motor3' && !e.six) || e.kind === 'heater3' ? null : <line x1={x} y1={ym + half} x2={x} y2={y1} className={botLive ? 'sch-w live' : 'sch-w'} />;
   const flowLine = !flowing ? null : LOAD_KINDS.has(e.kind) ? (
     <g>
       <line x1={x} y1={y0} x2={x} y2={ym - half} className="sch-flow" />
-      {(e.kind !== 'motor3' || e.six) && <line x1={x} y1={ym + half} x2={x} y2={y1} className="sch-flow" />}
+      {((e.kind !== 'motor3' && e.kind !== 'heater3') || e.six) && <line x1={x} y1={ym + half} x2={x} y2={y1} className="sch-flow" />}
     </g>
   ) : (
     <line x1={x} y1={y0} x2={x} y2={y1} className="sch-flow" />
@@ -394,6 +394,21 @@ function Element({ e, id, snap, live, flowing, powered, onAct, pick, power, moto
       );
       break;
     }
+    case 'heater3': {
+      const hot = motor?.state === 'run';
+      sym = (
+        <g>
+          <rect x={x - 13} y={ym - 22} width={26} height={44} className={hot ? 'sch-heat on' : 'sch-coil'} />
+          <path d={`M ${x} ${ym - 16} L ${x - 6} ${ym - 11} L ${x + 6} ${ym - 5} L ${x - 6} ${ym + 1} L ${x + 6} ${ym + 7} L ${x - 6} ${ym + 13} L ${x} ${ym + 16}`} className="sch-sym thin" />
+          {hot && (
+            <text x={x + 20} y={ym + 4} className="sch-state heat">
+              heating
+            </text>
+          )}
+        </g>
+      );
+      break;
+    }
     case 'motor3': {
       const run = motor && motor.state !== 'stopped' && motor.state !== 'open';
       sym = (
@@ -441,7 +456,7 @@ function Element({ e, id, snap, live, flowing, powered, onAct, pick, power, moto
       {sym}
       {ticks}
       {flowLine}
-      {!hideTag && <text x={x - (e.kind === 'plcIn' || e.kind === 'plcOut' ? 40 : isLoad ? (e.kind === 'motor3' ? 30 : e.kind === 'timerCoil' ? 36 : 22) : ACTUATED.has(e.kind) || e.kind.startsWith('ol') ? 46 : e.kind === 'ol3' ? 16 : 22)} y={ym - (isLoad || e.kind === 'plcOut' ? -4 : 4)} textAnchor="end" className="sch-tag">
+      {!hideTag && <text x={x - (e.kind === 'plcIn' || e.kind === 'plcOut' ? 40 : isLoad ? (e.kind === 'motor3' ? 30 : e.kind === 'heater3' ? 19 : e.kind === 'timerCoil' ? 36 : 22) : ACTUATED.has(e.kind) || e.kind.startsWith('ol') ? 46 : e.kind === 'ol3' ? 16 : 22)} y={ym - (isLoad || e.kind === 'plcOut' ? -4 : 4)} textAnchor="end" className="sch-tag">
         -{e.tag}
       </text>}
       {e.pins && (

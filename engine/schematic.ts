@@ -37,9 +37,10 @@ export type ElKind =
   | 'main3' // contactor main contacts 1-2, 3-4, 5-6
   | 'ol3' // overload thermal elements
   | 'star3' // star-point bridge of a star contactor
-  | 'motor3';
+  | 'motor3'
+  | 'heater3'; // resistive heater bank, three elements
 
-export type DevKind = 'button' | 'estop' | 'selector' | 'limit' | 'relay' | 'contactor' | 'timer' | 'timerOff' | 'overload' | 'lamp' | 'motor' | 'fuse' | 'mcb' | 'plc';
+export type DevKind = 'button' | 'estop' | 'selector' | 'limit' | 'relay' | 'contactor' | 'timer' | 'timerOff' | 'overload' | 'lamp' | 'motor' | 'fuse' | 'mcb' | 'plc' | 'heater';
 
 export interface DeviceDef {
   tag: string; // without the leading '-', e.g. K1
@@ -216,7 +217,7 @@ export function sheetSegments(s: SheetDef): [string, string][] {
   return out;
 }
 
-export const LOAD_KINDS = new Set<ElKind>(['coil', 'timerCoil', 'lamp', 'motor3', 'plcIn']);
+export const LOAD_KINDS = new Set<ElKind>(['coil', 'timerCoil', 'lamp', 'motor3', 'heater3', 'plcIn']);
 
 export class DiagramSim {
   readonly def: DiagramDef;
@@ -343,7 +344,7 @@ export class DiagramSim {
       for (const sp of star) if (res.live.has(sp)) res.short = 'Short circuit: the star point is connected to the supply (star and delta contactors closed together).';
       const starSide = reach([...star]);
       for (const { id, e } of g.els) {
-        if (e.kind !== 'motor3') continue;
+        if (e.kind !== 'motor3' && e.kind !== 'heater3') continue;
         const a = pt(e.at[0], e.at[1]);
         const b = pt(e.at[0], e.at[1] + (e.len ?? 1));
         const oa = order.get(a);

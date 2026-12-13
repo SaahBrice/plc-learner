@@ -21,27 +21,29 @@ const VIEWS: Record<string, (p: PlantViewProps) => JSX.Element> = {
 const Plant3D = lazy(() => import('./three/Plant3D'));
 const IDS_3D = new Set(['motorStarter', 'conveyor', 'tank', 'trafficLight', 'panel']);
 
-const MODE_KEY = 'plc.plantView';
-const modeListeners = new Set<(m: string) => void>();
-function useViewMode(): [string, (m: string) => void] {
-  const [mode, setMode] = useState(() => localStorage.getItem(MODE_KEY) ?? '3d');
+const modeListeners = new Set<(k: string, m: string) => void>();
+/** The 2D/3D choice is remembered: one setting for machines (default 3D), one for drawings (default the drawing). */
+function useViewMode(key: string, dflt: string): [string, (m: string) => void] {
+  const [mode, setMode] = useState(() => localStorage.getItem(key) ?? dflt);
   useEffect(() => {
-    modeListeners.add(setMode);
-    return () => void modeListeners.delete(setMode);
-  }, []);
+    const f = (k: string, m: string) => k === key && setMode(m);
+    modeListeners.add(f);
+    return () => void modeListeners.delete(f);
+  }, [key]);
   return [
     mode,
     (m) => {
-      localStorage.setItem(MODE_KEY, m);
-      modeListeners.forEach((f) => f(m));
+      localStorage.setItem(key, m);
+      modeListeners.forEach((f) => f(key, m));
     },
   ];
 }
 
 export function PlantView({ plant, onOperate }: PlantViewProps) {
   const V = plant.def.diagram ? WiredView : VIEWS[plant.def.id];
-  const V3 = IDS_3D.has(plant.def.id) ? Plant3D : undefined;
-  const [mode, setMode] = useViewMode();
+  const V3 = IDS_3D.has(plant.def.id) || plant.def.diagram ? Plant3D : undefined;
+  const wired = !!plant.def.diagram;
+  const [mode, setMode] = useViewMode(wired ? 'plc.wiredView' : 'plc.plantView', wired ? '2d' : '3d');
   const flat = V ? <V plant={plant} onOperate={onOperate} /> : <div className="pv-missing">No drawing for {plant.def.title}</div>;
   return (
     <div className="pv">
@@ -57,7 +59,7 @@ export function PlantView({ plant, onOperate }: PlantViewProps) {
         <div className="pv-mode">
           {['2d', '3d'].map((m) => (
             <button key={m} className={mode === m ? 'on' : ''} onClick={() => setMode(m)}>
-              {m.toUpperCase()}
+              {m === '2d' && wired ? 'Drawing' : m.toUpperCase()}
             </button>
           ))}
         </div>

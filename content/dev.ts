@@ -37,6 +37,17 @@ export const devStage: Stage = {
               `,
               show: ['START', 'STOP', 'OL', 'AUX', 'MOTOR'],
             },
+            {
+              type: 'program',
+              body: 'The oven as a wired plant.',
+              plant: 'wiredOven',
+              src: ld()`
+                [FAN_START]  [STOP]  [OL]  (FAN)
+                [FAN] +.
+                [FAN]  [HEAT_SEL]  (HEATER)
+                [HEATER]  (LAMP_HEAT)
+              `,
+            },
             { type: 'schematic', body: 'A DOL starter you can operate.', diagram: dolStarter(), faults: true },
             {
               type: 'animation',
