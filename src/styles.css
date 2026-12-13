@@ -764,3 +764,5 @@ div.scn-head { cursor: default; }
 .sol-panel .ld-static { border: 0; margin: 0; border-radius: 0; }
 .scn-hidden-why { font-weight: 400; font-size: 16px; }
 .minilab-prog .codeblock { margin: 0; font-size: 15px; }
+.minilab-grid.stacked { grid-template-columns: 1fr; }
+.minilab-grid.stacked .minilab-plant { max-width: 620px; width: 100%; margin: 0 auto; }

@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { useMemo, useState } from 'react';
 import type { AnimSpec, Src } from '../../../content/types';
+import { findLesson } from '../../../content/course';
 import { toProgram } from '../../../content/helpers';
 import type { ProgramSource } from '../../../engine/program';
 import { Markdown } from '../../lib/Markdown';
@@ -21,7 +22,7 @@ export function TipCard({ body, from }: { body: string; from?: string }) {
     <motion.div className="callout tip" initial={{ scale: 0.98 }} animate={{ scale: 1 }}>
       <div className="callout-icon">💡</div>
       <div>
-        <div className="callout-title">{from ? `Remember · ${from}` : 'Tip'}</div>
+        <div className="callout-title">{from ? `Remember · ${findLesson(from)?.title ?? from}` : 'Tip'}</div>
         <Markdown>{body}</Markdown>
       </div>
     </motion.div>

@@ -18,7 +18,10 @@ Repo: https://github.com/SaahBrice/plc-learner (public, branch main). Commit + p
   - [x] s1.4 Analog signals (why 4–20 mA; raw counts to engineering units)
   - [x] s1.5 Tags and memory (types and addresses; RETAIN and power cuts)
   - [x] s1.6 Checkpoint: lift station exercise + troubleshooting mission
-- [ ] 9. Polish + verify (Playwright screenshots against the style rules)
+- [x] 9. Polish + verify: automated sweep of all 104 Stage 1 cards (no console errors; the only overflow hits are Monaco's internal clipped layers), tip cards name the lesson, long read-only programs stack above the plant, wiring and loop diagrams redrawn, tsc clean, 83 tests, check-content OK, build OK
+
+## Next
+- [ ] Stage 2 Ladder logic (plan it with the user first: edges, set/reset, timers, counters, interlocks, E-stop, command/feedback supervision)
 
 ## Notes
 - Files copied from c learner still reference C concepts (gcc runner, `output` quiz, Playground). They are adapted in steps 6–7; until then `npm run typecheck` is expected to fail in src/.
@@ -43,3 +46,4 @@ Repo: https://github.com/SaahBrice/plc-learner (public, branch main). Commit + p
 - Program cards accept `faults: true` to show the fault switches (used in 1.2.2 and 1.6.2).
 - Fill-in answers are matched case-insensitively.
 - Testing with Playwright writes to data/progress.json: reset it afterwards (POST /api/progress/reset, freenav off).
+- Card sweep: `node sweep.mjs '<json [[lessonId, cardCount], ...]>'` in the scratchpad (toggles free navigation on, then off again).
