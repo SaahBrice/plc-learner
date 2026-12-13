@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react';
 import type { Quiz } from '../../../content/types';
 import { schematicSnapshots } from '../../../content/schematicSim';
-import { SchematicView } from '../schematic/SchematicView';
+import { SchematicView, toggleProbe } from '../schematic/SchematicView';
 import type { KindProps } from './QuizCard';
 
 type Pick = Extract<Quiz, { kind: 'pick' }>;
@@ -13,6 +13,7 @@ export function PickQuiz({ quiz, checked, onChange }: KindProps<Pick>) {
     return schematicSnapshots(quiz.diagram, steps.length ? steps : [{}]).at(-1)!;
   }, [quiz]);
   const [sel, setSel] = useState<string[]>([]);
+  const [probes, setProbes] = useState<string[]>([]);
   const toggle = (id: string) => {
     if (checked) return;
     const next = sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id];
@@ -26,7 +27,14 @@ export function PickQuiz({ quiz, checked, onChange }: KindProps<Pick>) {
   }
   return (
     <div className="pick">
-      <SchematicView def={quiz.diagram} snap={snap} sheets={quiz.sheets} pick={{ selected: sel, onPick: toggle, marks }} />
+      {quiz.meter && <div className="meter-bar">Voltmeter: the black probe is on M. Click any terminal point to measure it; the last four readings stay on the drawing.</div>}
+      <SchematicView
+        def={quiz.diagram}
+        snap={snap}
+        sheets={quiz.sheets}
+        pick={{ selected: sel, onPick: toggle, marks }}
+        meter={quiz.meter && !checked ? { probes, onProbe: (k) => setProbes((p) => toggleProbe(p, k)) } : undefined}
+      />
       <div className="pick-count">
         {sel.length === 0 ? 'Click on the drawing to choose.' : `${sel.length} chosen · click again to unselect`}
         {quiz.answer.length > 1 && ' · more than one answer'}

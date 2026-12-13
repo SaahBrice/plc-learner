@@ -27,7 +27,16 @@ export interface SchematicViewProps {
   pick?: { selected: string[]; onPick: (id: string) => void; marks?: Record<string, 'ok' | 'bad' | 'missed'> };
   /** limit to these sheet ids */
   sheets?: string[];
+  /**
+   * meter mode, as a technician sees the panel: no live colouring, and a voltmeter whose black probe
+   * sits on M. Click a terminal point to put the red probe there; probes are 'sheetId:c,r'.
+   */
+  meter?: { probes: string[]; onProbe: (key: string) => void };
 }
+
+/** the last few probe points are kept on the drawing */
+export const MAX_PROBES = 4;
+export const toggleProbe = (probes: string[], key: string) => (probes.includes(key) ? probes.filter((k) => k !== key) : [...probes, key].slice(-MAX_PROBES));
 
 export function SchematicView(props: SchematicViewProps) {
   const sheets = props.def.sheets.filter((s) => !props.sheets || props.sheets.includes(s.id));
@@ -43,10 +52,12 @@ export function SchematicView(props: SchematicViewProps) {
   );
 }
 
-function Sheet({ sheet: s, def, snap, hl, onAct, pick }: SchematicViewProps & { sheet: SheetDef }) {
+function Sheet({ sheet: s, def, snap, hl, onAct, pick, meter }: SchematicViewProps & { sheet: SheetDef }) {
   const res = snap.results[s.id];
-  const live = res?.live ?? new Set<string>();
-  const flow = res?.flow ?? new Set<string>();
+  const realLive = res?.live ?? new Set<string>();
+  // with the meter, nothing is coloured: the voltages must be measured
+  const live = meter ? new Set<string>() : realLive;
+  const flow = meter ? new Set<string>() : res?.flow ?? new Set<string>();
   const power = s.kind === 'power';
   const W = ML + s.cols * CW + (power ? 96 : 18);
   const H = MT + s.rows * RH + (power ? 34 : 86);
@@ -144,6 +155,36 @@ function Sheet({ sheet: s, def, snap, hl, onAct, pick }: SchematicViewProps & { 
           const [x, y] = xy(p);
           return <circle key={`d${p}`} cx={x} cy={y} r={3.6} className={live.has(p) ? 'sch-dot live' : 'sch-dot'} />;
         })}
+        {/* voltmeter: probe points and readings against M */}
+        {meter && !power && (
+          <g className="sch-meter">
+            {[...degree.keys()].map((p) => {
+              const [x, y] = xy(p);
+              const key = `${s.id}:${p}`;
+              const on = meter.probes.includes(key);
+              return (
+                <circle key={`p${p}`} cx={x} cy={y} r={on ? 6 : 5} className={on ? 'sch-probe on' : 'sch-probe'} onPointerDown={(ev) => (ev.preventDefault(), meter.onProbe(key))}>
+                  <title>Measure here (against M)</title>
+                </circle>
+              );
+            })}
+            {meter.probes
+              .filter((k) => k.startsWith(`${s.id}:`))
+              .map((k) => {
+                const p = k.slice(s.id.length + 1);
+                const [x, y] = xy(p);
+                const v = realLive.has(p) ? '24 V' : '0 V';
+                return (
+                  <g key={`r${k}`} className="sch-reading" pointerEvents="none">
+                    <rect x={x + 9} y={y - 24} width={46} height={20} rx={4} className={realLive.has(p) ? 'hi' : ''} />
+                    <text x={x + 32} y={y - 9} textAnchor="middle">
+                      {v}
+                    </text>
+                  </g>
+                );
+              })}
+          </g>
+        )}
         {/* contact mirror under each coil */}
         {!power &&
           s.els

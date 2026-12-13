@@ -13,7 +13,7 @@ export type Card =
   | { type: 'tip'; body: string; from?: string } // "Remember…" reminder of an earlier concept
   | { type: 'caution'; body: string }
   /** a runnable program on a plant (a mini lab); the learner may edit it */
-  | { type: 'program'; body?: string; plant: string; src: Src; show?: string[]; editable?: boolean; faults?: boolean; /** a deliberately faulty program shown as a bug to find: compiler warnings are expected */ broken?: boolean }
+  | { type: 'program'; body?: string; plant: string; src: Src; show?: string[]; editable?: boolean; faults?: boolean; /** a deliberately faulty program shown as a bug to find: compiler warnings are expected */ broken?: boolean; /** hidden plant faults, present from the start (troubleshooting missions) */ inject?: Record<string, boolean> }
   // animations autoplay; loop (default true) restarts after a short pause. The body is the opening of step 1's note.
   | { type: 'animation'; body?: string; anim: AnimSpec; loop?: boolean; speedMs?: number }
   /** an electrical drawing the learner can operate (buttons, E-stops, overloads, welded contacts) */
@@ -33,7 +33,7 @@ export type Quiz =
    */
   | { kind: 'predict'; question: string; plant: string; src: Src; steps: ScenarioStep[]; ask: PredictAsk[]; show?: string[]; explain: string }
   /** click elements on a drawing; `answer` lists element ids (ElDef.id); `state` presets buttons/faults first */
-  | { kind: 'pick'; question: string; diagram: DiagramDef; sheets?: string[]; state?: Omit<SchStep, 'note'> | Omit<SchStep, 'note'>[]; answer: string[]; explain: string };
+  | { kind: 'pick'; question: string; diagram: DiagramDef; sheets?: string[]; state?: Omit<SchStep, 'note'> | Omit<SchStep, 'note'>[]; answer: string[]; explain: string; /** hide the live colouring and give the learner a voltmeter */ meter?: boolean };
 
 export interface PredictAsk {
   key: string; // signal or variable, e.g. MOTOR or T1.Q

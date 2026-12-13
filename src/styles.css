@@ -873,3 +873,12 @@ div.scn-head { cursor: default; }
 .pv-wired .sch-sheet { border: none; padding: 4px; }
 .pv-wired-bar { display: flex; align-items: center; gap: 12px; padding: 0 10px; }
 .pv-wired .live-sch-hint { flex: 1; }
+
+/* voltmeter mode on drawings: probe points and readings (black probe on M) */
+.sch-probe { fill: #fff; stroke: #94a3b8; stroke-width: 1.5; cursor: crosshair; }
+.sch-probe:hover { stroke: #dc2626; stroke-width: 2.2; }
+.sch-probe.on { fill: #dc2626; stroke: #991b1b; }
+.sch-reading rect { fill: #fff; stroke: #64748b; stroke-width: 1.4; }
+.sch-reading rect.hi { fill: #fef3c7; stroke: #b45309; }
+.sch-reading text { font: 700 12px ui-monospace, monospace; fill: #0f172a; }
+.meter-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 15px; color: #475569; }

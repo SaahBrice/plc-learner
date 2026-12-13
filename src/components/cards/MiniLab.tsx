@@ -19,13 +19,15 @@ interface Props {
   faults?: boolean;
   /** extra buttons placed after the run controls (e.g. Submit) */
   actions?: ReactNode;
+  /** hidden plant faults present from the start */
+  inject?: Record<string, boolean>;
 }
 
-export function MiniLab({ plantId, value, onChange, show, faults, actions }: Props) {
+export function MiniLab({ plantId, value, onChange, show, faults, actions, inject }: Props) {
   const plantDef = PLANTS[plantId];
   const compiled = useCompiled(value, plantDef, onChange ? 350 : 0);
   const record = useMemo(() => (show ?? []).filter((s) => !plantDef.io.some((p) => p.name === s)), [show, plantDef]);
-  const sim = useSim(compiled.program, plantDef, { windowMs: 15000, record });
+  const sim = useSim(compiled.program, plantDef, { windowMs: 15000, record, inject });
   const rt = sim.rt;
   const [showTiming, setShowTiming] = useState(true);
   const globals = plantDef.io.map((p) => ({ name: p.name, type: p.type, dir: p.dir, address: p.address, desc: p.desc }));

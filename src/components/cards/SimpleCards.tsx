@@ -44,7 +44,7 @@ export function CautionCard({ body }: { body: string }) {
 }
 
 /** A runnable program on a plant. Editable cards let the learner experiment; Reset restores the original. */
-export function ProgramCard({ body, plant, src, show, editable, faults }: { body?: string; plant: string; src: Src; show?: string[]; editable?: boolean; faults?: boolean }) {
+export function ProgramCard({ body, plant, src, show, editable, faults, inject }: { body?: string; plant: string; src: Src; show?: string[]; editable?: boolean; faults?: boolean; inject?: Record<string, boolean> }) {
   const original = useMemo(() => toProgram(src), [src]);
   const [value, setValue] = useState<ProgramSource>(original);
   return (
@@ -56,6 +56,7 @@ export function ProgramCard({ body, plant, src, show, editable, faults }: { body
         onChange={editable ? setValue : undefined}
         show={show}
         faults={faults}
+        inject={inject}
         actions={
           editable && value !== original ? (
             <button className="btn ghost" onClick={() => setValue(original)}>

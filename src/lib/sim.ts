@@ -25,8 +25,14 @@ export interface Sim {
 
 const MAX_SCANS_PER_FRAME = 400;
 
-export function useSim(program: CompiledProgram | null, plantDef: PlantDef, opts: { windowMs?: number; record?: string[] } = {}): Sim {
-  const plantRef = useRef<PlantInstance>(plantDef.create());
+export function useSim(program: CompiledProgram | null, plantDef: PlantDef, opts: { windowMs?: number; record?: string[]; inject?: Record<string, boolean> } = {}): Sim {
+  // hidden faults (troubleshooting missions) are present in every fresh plant
+  const make = () => {
+    const p = plantDef.create();
+    for (const [id, on] of Object.entries(opts.inject ?? {})) p.setFault(id, on);
+    return p;
+  };
+  const plantRef = useRef<PlantInstance>(make());
   const rtRef = useRef<Runtime | null>(null);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(1);
@@ -39,12 +45,12 @@ export function useSim(program: CompiledProgram | null, plantDef: PlantDef, opts
 
   // New plant type: fresh plant and runtime.
   useEffect(() => {
-    if (plantRef.current.def !== plantDef) plantRef.current = plantDef.create();
+    if (plantRef.current.def !== plantDef) plantRef.current = make();
   }, [plantDef]);
 
   // New program: "download" it. The plant keeps its physical state; PLC memory starts fresh.
   useEffect(() => {
-    if (plantRef.current.def !== plantDef) plantRef.current = plantDef.create();
+    if (plantRef.current.def !== plantDef) plantRef.current = make();
     if (!program) {
       rtRef.current = null;
       bump();
@@ -129,7 +135,7 @@ export function useSim(program: CompiledProgram | null, plantDef: PlantDef, opts
     },
     reset: () => {
       setRunning(false);
-      plantRef.current = plantDef.create();
+      plantRef.current = make();
       if (program) {
         try {
           rtRef.current = new Runtime(program, plantRef.current, { traceWindowMs: windowMs, record: opts.record });
