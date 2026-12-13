@@ -31,6 +31,9 @@ export type ElKind =
   // PLC terminals (device kind 'plc', tag A1): the program sits between them
   | 'plcIn' // input terminal: a load to M; the input bit `ch` is TRUE while it sees 24 V
   | 'plcOut' // sourcing output: a switch from L+ that the program's bit `ch` closes
+  // wiring (device kind 'wire')
+  | 'link' // a piece of field wiring: drawn as a plain wire; it conducts unless it is broken
+  | 'jumper' // a bridge fitted across a contact (e.g. left from commissioning): conducts while fitted
   // power circuit (one line = three phases)
   | 'fuse3'
   | 'mcb3'
@@ -40,7 +43,7 @@ export type ElKind =
   | 'motor3'
   | 'heater3'; // resistive heater bank, three elements
 
-export type DevKind = 'button' | 'estop' | 'selector' | 'limit' | 'relay' | 'contactor' | 'timer' | 'timerOff' | 'overload' | 'lamp' | 'motor' | 'fuse' | 'mcb' | 'plc' | 'heater';
+export type DevKind = 'button' | 'estop' | 'selector' | 'limit' | 'relay' | 'contactor' | 'timer' | 'timerOff' | 'overload' | 'lamp' | 'motor' | 'fuse' | 'mcb' | 'plc' | 'heater' | 'wire';
 
 export interface DeviceDef {
   tag: string; // without the leading '-', e.g. K1
@@ -81,6 +84,8 @@ export interface SheetDef {
 
 export interface DiagramDef {
   title?: string;
+  /** many current paths: let the power sheet go under the control sheet instead of shrinking both */
+  wrap?: boolean;
   devices: DeviceDef[];
   sheets: SheetDef[];
 }
@@ -101,6 +106,8 @@ export interface DevState {
   blown: boolean;
   /** PLC: output bits written by the program */
   bits?: Record<string, boolean>;
+  /** contactors: ms left of the arc that keeps main contacts conducting after they open under load */
+  arc?: number;
 }
 
 export type MotorState = { state: 'stopped' | 'run' | 'star' | 'delta' | 'open'; dir: 1 | -1 };
@@ -117,6 +124,8 @@ export interface SheetResult {
 }
 
 const PULL_MS: Partial<Record<DevKind, number>> = { contactor: 30, relay: 15, timer: 15, timerOff: 15 };
+/** after main contacts open under load, the arc carries current this long */
+export const ARC_MS = 15;
 
 export const pt = (c: number, r: number) => `${c},${r}`;
 export const segKey = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
@@ -156,9 +165,10 @@ export function elementConducts(e: ElDef, d: DevState | undefined): boolean {
   if (!d) return false;
   switch (e.kind) {
     case 'no':
+      return d.closed || d.welded;
     case 'main3':
     case 'star3':
-      return d.closed || d.welded;
+      return d.closed || d.welded || (d.arc ?? 0) > 0;
     case 'nc':
       return !(d.closed || d.welded);
     case 'tno':
@@ -186,6 +196,10 @@ export function elementConducts(e: ElDef, d: DevState | undefined): boolean {
       return true;
     case 'plcOut':
       return !!d.bits?.[e.ch ?? ''];
+    case 'link':
+      return !d.blown;
+    case 'jumper':
+      return d.pressed;
     default:
       return false;
   }
@@ -226,6 +240,8 @@ export class DiagramSim {
   results: Record<string, SheetResult> = {};
   /** a control short blows its fuse until reset */
   private blownSheets = new Set<string>();
+  /** breakers tripped by a power short */
+  private tripped3 = new Set<string>();
   private graphs: Record<string, { adj: Map<string, Edge[]>; els: { id: string; e: ElDef }[] }> = {};
 
   constructor(def: DiagramDef) {
@@ -383,6 +399,14 @@ export class DiagramSim {
         this.blownSheets.add(s.id);
         changed = true;
       }
+      // a short in the power circuit trips its breakers (or blows its fuses)
+      if (s.kind === 'power' && r.short)
+        for (const e of s.els)
+          if ((e.kind === 'mcb3' || e.kind === 'fuse3') && !this.dev[e.tag].blown) {
+            this.dev[e.tag].blown = true;
+            this.tripped3.add(e.tag);
+            changed = true;
+          }
       s.els.forEach((e, i) => {
         if (e.kind === 'coil' || e.kind === 'timerCoil') coilOn[e.tag] = coilOn[e.tag] || r.powered.has(elId(s, e, i));
       });
@@ -397,7 +421,12 @@ export class DiagramSim {
         st.since = 0;
         changed = true;
       } else st.since += dt;
+      if (st.arc) {
+        st.arc = Math.max(0, st.arc - dt);
+        if (!st.arc) changed = true;
+      }
       if (st.closed !== on && st.since >= pull) {
+        if (st.closed && d.kind === 'contactor') st.arc = ARC_MS;
         st.closed = on;
         changed = true;
       }
@@ -455,7 +484,14 @@ export class DiagramSim {
   /** Replace the blown control fuse. */
   replaceFuse() {
     this.blownSheets.clear();
+    for (const t of this.tripped3) this.dev[t].blown = false;
+    this.tripped3.clear();
     this.settle();
+  }
+
+  /** breakers or fuses tripped by a short in the power circuit */
+  trippedBreakers() {
+    return [...this.tripped3];
   }
 
   blown(sheetId: string) {
@@ -469,9 +505,36 @@ export class DiagramSim {
     return out;
   }
 
+  /** output channels whose transistor has failed short: they conduct whatever the program writes */
+  private stuck = new Set<string>();
+
   /** The program's write phase: set output bits on every PLC device. */
   setPlc(bits: Record<string, boolean>) {
-    for (const d of this.def.devices) if (d.kind === 'plc') this.dev[d.tag].bits = { ...this.dev[d.tag].bits, ...bits };
+    for (const d of this.def.devices)
+      if (d.kind === 'plc') {
+        const b = { ...this.dev[d.tag].bits, ...bits };
+        for (const ch of this.stuck) b[ch] = true;
+        this.dev[d.tag].bits = b;
+      }
+    this.settle();
+  }
+
+  /** A failed output: channel `ch` stays switched on. */
+  setStuck(ch: string, on: boolean) {
+    if (on) this.stuck.add(ch);
+    else this.stuck.delete(ch);
+    this.setPlc({ [ch]: false });
+  }
+
+  /** A broken wire (link) or a blown device. */
+  setBroken(tag: string, on: boolean) {
+    if (this.dev[tag]) this.dev[tag].blown = on;
+    this.settle();
+  }
+
+  /** Fit or remove a jumper. */
+  setJumper(tag: string, on: boolean) {
+    if (this.dev[tag]) this.dev[tag].pressed = on;
     this.settle();
   }
 
@@ -504,6 +567,7 @@ export class DiagramSim {
   short(): string | null {
     for (const s of this.def.sheets) if (this.results[s.id]?.short) return this.results[s.id].short;
     for (const s of this.def.sheets) if (this.blownSheets.has(s.id)) return 'The control fuse has blown. Replace it after you have found the short.';
+    if (this.tripped3.size) return `Short circuit in the power circuit: ${[...this.tripped3].map((t) => '-' + t).join(', ')} tripped. Find the cause before you reset it.`;
     return null;
   }
 }

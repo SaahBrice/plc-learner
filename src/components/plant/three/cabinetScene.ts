@@ -11,6 +11,7 @@ import { box, callout, canvasTex, cyl, flat, mat, plate, setText, text, tube, ty
 import { duct } from './motorStarterScene';
 import { ANTHRACITE, LED_OFF, LED_ON, ground, ioCard, led, ledOffMat as ledOff, ledOnMat as ledOn, legend, pedestalStation, pilotLamp, pushButton, screwRow, selector, type Clickable, type V3 } from './parts3d';
 import type { SceneBuilder } from './Scene3D';
+import { ADDONS } from './cabinetAddons';
 
 const LIGHT = '#e4e7eb';
 
@@ -30,7 +31,7 @@ function legendOf(d: DeviceDef) {
 
 // ------------------------------------------------------------------ cabinet modules
 
-function mcbModule(tag: string) {
+function mcbModule(tag: string, clickable: Clickable) {
   const face = canvasTex(5.4, 9, 40, (g, w, h) => {
     g.fillStyle = '#f5f5f2';
     g.fillRect(0, 0, w, h);
@@ -41,8 +42,19 @@ function mcbModule(tag: string) {
   });
   const g = new THREE.Group();
   g.add(plate(5.4, 9, 7, mat('#f5f5f2'), face));
-  g.add(box(1.2, 1.8, 1.6, mat('#1f2937'), [0, 0.8, 4.2]));
-  return g;
+  const lever = box(1.2, 1.8, 1.6, mat('#1f2937'), [0, 0.8, 4.2]);
+  g.add(lever);
+  clickable(lever, { name: 'RESET_BREAKER', kind: 'tap' });
+  // a tripped breaker drops its lever and shows a red flag
+  const flag = box(1.6, 0.8, 0.3, flat('#ef4444'), [1.8, 3.2, 3.6], false);
+  g.add(flag);
+  return {
+    g,
+    set(tripped: boolean) {
+      lever.position.y = tripped ? -0.8 : 0.8;
+      flag.visible = tripped;
+    },
+  };
 }
 
 function contactorModule(tag: string, desc: string) {
@@ -119,12 +131,12 @@ function overloadModule(tag: string, clickable: Clickable) {
 
 // ------------------------------------------------------------------ field equipment
 
-function motorModel(parent: THREE.Object3D, x: number, d: DeviceDef) {
+export function motorModel(parent: THREE.Object3D, x: number, d: DeviceDef, base = true) {
   const AY = 17;
   const g = new THREE.Group();
   g.position.x = x;
   parent.add(g);
-  g.add(box(56, 3, 26, mat('#4b525c', 0.6, 0.2), [8, 1.5, 0]));
+  if (base) g.add(box(56, 3, 26, mat('#4b525c', 0.6, 0.2), [8, 1.5, 0]));
   const body = mat('#2f5f9f', 0.55);
   g.add(cyl(10.5, 30, body, 'x', [0, AY, 0], 48));
   for (let i = 0; i < 22; i++) {
@@ -158,7 +170,9 @@ function motorModel(parent: THREE.Object3D, x: number, d: DeviceDef) {
   let speed = 0;
   let angle = 0;
   return {
+    g,
     anchor: [x, AY + 17.5, 3] as V3,
+    speed: () => speed,
     set(state: string, dir: number, dt: number) {
       const target = state === 'run' || state === 'delta' ? 1 : state === 'star' ? 0.55 : 0;
       speed += (target * dir - speed) * Math.min(1, dt * 1.6);
@@ -204,7 +218,6 @@ export const buildCabinet: SceneBuilder = (scene, clickable, p0) => {
   const plant = p0 as WiredPlant;
   const def = plant.sim.def;
   const io = plant.def.io;
-  ground(scene);
 
   // devices on the lower DIN rail, in the order of the power circuit
   const power = def.sheets.find((s) => s.kind === 'power');
@@ -291,6 +304,7 @@ export const buildCabinet: SceneBuilder = (scene, clickable, p0) => {
   // ---------------- lower rail: breakers, contactors (overloads hang under their contactor)
   const contactors: Record<string, ReturnType<typeof contactorModule>> = {};
   const overloads: Record<string, ReturnType<typeof overloadModule>> = {};
+  const breakers: Record<string, ReturnType<typeof mcbModule>> = {};
   const callouts: Callout[] = [];
   let x = -CWID / 2 + 10;
   const KY = -6;
@@ -309,9 +323,10 @@ export const buildCabinet: SceneBuilder = (scene, clickable, p0) => {
     const w = width(t);
     const cx = x + w / 2;
     if (d.kind === 'mcb') {
-      const m = mcbModule(t);
-      m.position.set(cx, -10, -6.1);
-      cab.add(m);
+      const m = mcbModule(t, clickable);
+      m.g.position.set(cx, -10, -6.1);
+      cab.add(m.g);
+      breakers[t] = m;
     } else {
       const k = contactorModule(t, d.desc);
       k.g.position.set(cx, KY, -4.6);
@@ -367,7 +382,8 @@ export const buildCabinet: SceneBuilder = (scene, clickable, p0) => {
   scene.add(tube([[CX + CWID / 2 - 6, CY - 38, 2], [CX + CWID / 2 - 6, 12, 4], [SX - 8, 1, 8], [SX, 1, 2], [SX, 3, 0]], 0.7, mat('#8a929c', 0.6)).mesh);
 
   // ---------------- machines in the room
-  const machines = def.devices.filter((d) => d.kind === 'motor' || d.kind === 'heater');
+  const addon = ADDONS[plant.def.id];
+  const machines = def.devices.filter((d) => (d.kind === 'motor' || d.kind === 'heater') && !addon?.claims.includes(d.tag));
   const powerFlow = canvasTex(4, 1, 32, (g, w, h) => {
     g.fillStyle = '#22262d';
     g.fillRect(0, 0, w, h);
@@ -392,8 +408,34 @@ export const buildCabinet: SceneBuilder = (scene, clickable, p0) => {
     return out;
   });
   powerFlow.repeat.set(30, 1);
+  const ad = addon?.build(scene, mx, clickable, plant);
+  if (ad) {
+    callouts.push(...ad.callouts);
+    mx = ad.end;
+  }
+  // limit switches no add-on has placed: a switch on a post, operated by clicking it
+  const placed = new Set(addon?.claims ?? []);
+  const limits = def.devices.filter((d) => d.kind === 'limit' && !placed.has(d.tag)).map((d) => {
+    const x = mx;
+    mx += 30;
+    scene.add(box(3, 40, 3, mat('#5a616b', 0.6, 0.2), [x, 20, 0]));
+    const body = box(6, 8, 5, mat('#e5b218', 0.6), [x, 44, 0]);
+    scene.add(body);
+    const arm = new THREE.Group();
+    arm.position.set(x, 48, 3);
+    scene.add(arm);
+    arm.add(box(0.8, 8, 0.8, mat('#30353d'), [0, 4, 0]));
+    arm.add(cyl(1.6, 1.2, mat('#1f2329'), 'z', [0, 8, 0]));
+    clickable(body, { name: d.tag, kind: 'toggle', get: (p) => (p as WiredPlant).sim.dev[d.tag].pressed });
+    clickable(arm, { name: d.tag, kind: 'toggle', get: (p) => (p as WiredPlant).sim.dev[d.tag].pressed });
+    callouts.push(callout(`<b>-${d.tag}</b> ${d.desc.split(',')[0].toLowerCase()}`, [x, 50, 3], 'bottom'));
+    return { d, arm };
+  });
 
   callouts.unshift(callout('<b>-A1</b> PLC', [CX + x0 + 27, CY + 26, -0.5]), callout(`<b>${ops.map((d) => d.tag).join(' ')}</b> station`, [SX + SW / 2 - 2, 82, 3]));
+  // the floor covers the whole layout
+  const half = Math.max(450, -(CX - CWID / 2) + 160, mx + 160);
+  ground(scene, 2 * half);
   const midX = (CX - CWID / 2 + mx) / 2;
   const spanX = mx - (CX - CWID / 2);
 
@@ -403,7 +445,7 @@ export const buildCabinet: SceneBuilder = (scene, clickable, p0) => {
       { label: 'Overview', pos: [midX, 120, spanX * 0.95 + 60], target: [midX, 44, 0] },
       { label: 'Cabinet', pos: [CX + 4, CY + 2, CWID * 1.05 + 62], target: [CX, CY, -4] },
       { label: 'Station', pos: [SX + 10, 76, 90], target: [SX, 66, 0] },
-      { label: 'Machines', pos: [(machineSet[0]?.x ?? 0) + spanX * 0.15, 70, 150], target: [machineSet.length ? (machineSet[0].x + mx - 60) / 2 : 0, 26, 0] },
+      { label: 'Machines', pos: [(SX + SW / 2 + mx) / 2, 125, Math.max(220, (mx - SX - SW / 2) * 1.05)], target: [(SX + SW / 2 + mx) / 2, 68, 0] },
     ],
     update(p0, dt) {
       const p = p0 as WiredPlant;
@@ -434,6 +476,9 @@ export const buildCabinet: SceneBuilder = (scene, clickable, p0) => {
         ms.state.className = on ? 'p3-ok' : 'p3-num';
       }
       if (anyOn) powerFlow.offset.x -= dt * 2.5;
+      for (const [t, b] of Object.entries(breakers)) b.set(sim.dev[t].blown);
+      for (const l of limits) l.arm.rotation.z = sim.dev[l.d.tag].pressed ? -0.6 : 0;
+      ad?.update(p, dt);
     },
   };
 }

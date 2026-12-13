@@ -16,7 +16,14 @@ export function WiredView({ plant, onOperate }: PlantViewProps) {
   return (
     <div className="pv-wired">
       <SchematicView def={p.sim.def} snap={snapOf(p.sim)} onAct={onAct} />
-      <div className="live-sch-hint">Hold a push button with the mouse · click the overload contact to trip or reset it</div>
+      <div className="pv-wired-bar">
+        <span className="live-sch-hint">Hold a push button with the mouse · click a selector, E-stop or limit switch to change it · click the overload contact to trip or reset it</span>
+        {p.sim.trippedBreakers().length > 0 && (
+          <button className="btn ghost small" onClick={() => onOperate('RESET_BREAKER', true)}>
+            Reset {p.sim.trippedBreakers().map((t) => '-' + t).join(' ')}
+          </button>
+        )}
+      </div>
     </div>
   );
 }

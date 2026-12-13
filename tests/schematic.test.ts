@@ -79,7 +79,7 @@ describe('schematic: seal-in starter', () => {
     sim.step(40);
     expect(sim.isPowered('K1')).toBe(true); // held by 13-14
     sim.operate('S0', true);
-    sim.step(40);
+    sim.step(60); // 30 ms drop-out, then the arc in the main contacts
     expect(sim.dev.K1.closed).toBe(false);
     expect(sim.motor('M1').state).toBe('stopped');
     sim.operate('S0', false);
@@ -184,17 +184,34 @@ describe('schematic: reversing power circuit', () => {
     sim.step(50);
     expect(sim.motor('M1')).toEqual({ state: 'run', dir: 1 });
     sim.operate('S1', false);
+    sim.step(60);
     sim.operate('S2', true);
     sim.step(50);
     expect(sim.motor('M1')).toEqual({ state: 'run', dir: -1 });
+  });
+  it('changing over in one instant shorts through the arc of the opening contactor', () => {
+    const sim = new DiagramSim(rev);
+    sim.operate('S1', true);
+    sim.step(50);
+    sim.operate('S1', false);
+    sim.operate('S2', true);
+    sim.step(50);
+    expect(sim.trippedBreakers()).toEqual(['F1']);
   });
   it('both contactors at once is a phase-to-phase short', () => {
     const sim = new DiagramSim(rev);
     sim.operate('S1', true);
     sim.operate('S2', true);
     sim.step(50);
-    expect(sim.short()).toMatch(/Phase-to-phase/);
+    expect(sim.short()).toMatch(/power circuit: -F1 tripped/);
+    expect(sim.trippedBreakers()).toEqual(['F1']);
     expect(sim.motor('M1').state).toBe('stopped');
+    sim.operate('S2', false);
+    sim.step(50); // K2 drops out first, or the reset re-trips at once
+    sim.replaceFuse();
+    sim.step(50);
+    expect(sim.short()).toBeNull();
+    expect(sim.motor('M1').state).toBe('run');
   });
 });
 

@@ -2,10 +2,10 @@
 // inputs, the PLC's outputs wired to the contactor coil and the lamps, and the power circuit.
 import type { DiagramDef } from '../engine/schematic.js';
 import { wiredPlant } from './wired.js';
-import { dev, inT, ioSheet, outT } from './wiredKit.js';
+import { dev, inPath, ioSheet, outPath, withWires } from './wiredKit.js';
 
 export function starterDrawing(): DiagramDef {
-  return {
+  return withWires({
     title: 'PLC motor starter',
     devices: [
       dev('Q1', 'mcb', 'Motor circuit breaker'),
@@ -21,22 +21,14 @@ export function starterDrawing(): DiagramDef {
     ],
     sheets: [
       ioSheet(8, [
-        { id: 'S0', kind: 'pbNc', tag: 'S0', at: [0, 0], pins: ['11', '12'] },
-        inT(0, 'STOP', '%IX0.0'),
-        { id: 'S1', kind: 'pbNo', tag: 'S1', at: [1, 0], pins: ['13', '14'] },
-        inT(1, 'START', '%IX0.1'),
-        { id: 'F2nc', kind: 'olNc', tag: 'F2', at: [2, 0], pins: ['95', '96'] },
-        inT(2, 'OL', '%IX0.2'),
-        { id: 'K1aux', kind: 'no', tag: 'K1', at: [3, 0], pins: ['13', '14'] },
-        inT(3, 'AUX', '%IX0.3'),
-        { id: 'S2', kind: 'selNo', tag: 'S2', at: [4, 0], pins: ['13', '14'] },
-        inT(4, 'JOG', '%IX0.4'),
-        outT(5, 'MOTOR', '%QX0.0'),
-        { id: 'K1coil', kind: 'coil', tag: 'K1', at: [5, 1], len: 2, pins: ['A1', 'A2'] },
-        outT(6, 'LAMP_RUN', '%QX0.1'),
-        { id: 'H1', kind: 'lamp', tag: 'H1', at: [6, 1], len: 2, pins: ['X1', 'X2'] },
-        outT(7, 'LAMP_FAULT', '%QX0.2'),
-        { id: 'H2', kind: 'lamp', tag: 'H2', at: [7, 1], len: 2, pins: ['X1', 'X2'] },
+        ...inPath(0, 3, [{ id: 'S0', kind: 'pbNc', tag: 'S0', pins: ['11', '12'] }], 'STOP', '%IX0.0'),
+        ...inPath(1, 3, [{ id: 'S1', kind: 'pbNo', tag: 'S1', pins: ['13', '14'] }], 'START', '%IX0.1'),
+        ...inPath(2, 3, [{ id: 'F2nc', kind: 'olNc', tag: 'F2', pins: ['95', '96'] }], 'OL', '%IX0.2'),
+        ...inPath(3, 3, [{ id: 'K1aux', kind: 'no', tag: 'K1', pins: ['13', '14'] }], 'AUX', '%IX0.3'),
+        ...inPath(4, 3, [{ id: 'S2', kind: 'selNo', tag: 'S2', pins: ['13', '14'] }], 'JOG', '%IX0.4'),
+        ...outPath(5, 3, 'MOTOR', '%QX0.0', [], { id: 'K1coil', kind: 'coil', tag: 'K1', pins: ['A1', 'A2'] }),
+        ...outPath(6, 3, 'LAMP_RUN', '%QX0.1', [], { id: 'H1', kind: 'lamp', tag: 'H1', pins: ['X1', 'X2'] }),
+        ...outPath(7, 3, 'LAMP_FAULT', '%QX0.2', [], { id: 'H2', kind: 'lamp', tag: 'H2', pins: ['X1', 'X2'] }),
       ]),
       {
         id: 'pwr',
@@ -54,7 +46,7 @@ export function starterDrawing(): DiagramDef {
         wires: [],
       },
     ],
-  };
+  });
 }
 
 export const wiredStarter = wiredPlant({

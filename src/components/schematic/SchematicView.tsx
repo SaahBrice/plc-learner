@@ -34,7 +34,7 @@ export function SchematicView(props: SchematicViewProps) {
   return (
     <div className="sch">
       {props.snap.short && <div className="sch-short">⚡ {props.snap.short}</div>}
-      <div className="sch-sheets">
+      <div className={`sch-sheets ${props.def.wrap ? 'wrap' : ''}`}>
         {sheets.map((s) => (
           <Sheet key={s.id} sheet={s} {...props} />
         ))}
@@ -205,7 +205,7 @@ interface ElProps {
   hideTag?: boolean;
 }
 
-const halfOf = (e: ElDef) => (e.kind === 'motor3' ? 24 : e.kind === 'heater3' ? 22 : e.kind === 'plcIn' || e.kind === 'plcOut' ? 16 : e.kind === 'coil' || e.kind === 'timerCoil' || e.kind === 'lamp' ? 13 : 15);
+const halfOf = (e: ElDef) => (e.kind === 'link' ? 0 : e.kind === 'jumper' ? 14 : e.kind === 'motor3' ? 24 : e.kind === 'heater3' ? 22 : e.kind === 'plcIn' || e.kind === 'plcOut' ? 16 : e.kind === 'coil' || e.kind === 'timerCoil' || e.kind === 'lamp' ? 13 : 15);
 
 const ACTUATED = new Set(['pbNo', 'pbNc', 'estop', 'selNo', 'selNc', 'lsNo', 'lsNc']);
 
@@ -220,9 +220,10 @@ function Element({ e, id, snap, live, flowing, powered, onAct, pick, power, moto
   const botLive = live.has(pt(e.at[0], e.at[1] + (e.len ?? 1)));
   const isLoad = LOAD_KINDS.has(e.kind);
   const half = halfOf(e);
-  const leadTop = <line x1={x} y1={y0} x2={x} y2={ym - half} className={topLive ? 'sch-w live' : 'sch-w'} />;
-  const leadBot = (e.kind === 'motor3' && !e.six) || e.kind === 'heater3' ? null : <line x1={x} y1={ym + half} x2={x} y2={y1} className={botLive ? 'sch-w live' : 'sch-w'} />;
-  const flowLine = !flowing ? null : LOAD_KINDS.has(e.kind) ? (
+  const noLeads = e.kind === 'jumper';
+  const leadTop = noLeads ? null : <line x1={x} y1={y0} x2={x} y2={ym - half} className={topLive ? 'sch-w live' : 'sch-w'} />;
+  const leadBot = (e.kind === 'motor3' && !e.six) || e.kind === 'heater3' || noLeads ? null : <line x1={x} y1={ym + half} x2={x} y2={y1} className={botLive ? 'sch-w live' : 'sch-w'} />;
+  const flowLine = !flowing || noLeads ? null : LOAD_KINDS.has(e.kind) ? (
     <g>
       <line x1={x} y1={y0} x2={x} y2={ym - half} className="sch-flow" />
       {((e.kind !== 'motor3' && e.kind !== 'heater3') || e.six) && <line x1={x} y1={ym + half} x2={x} y2={y1} className="sch-flow" />}
@@ -394,6 +395,11 @@ function Element({ e, id, snap, live, flowing, powered, onAct, pick, power, moto
       );
       break;
     }
+    case 'jumper':
+      sym = d?.pressed ? (
+        <path d={`M ${x} ${y0 + 8} L ${x + 22} ${y0 + 8} L ${x + 22} ${y1 - 8} L ${x} ${y1 - 8}`} className="sch-jumper" />
+      ) : null;
+      break;
     case 'heater3': {
       const hot = motor?.state === 'run';
       sym = (
@@ -456,7 +462,7 @@ function Element({ e, id, snap, live, flowing, powered, onAct, pick, power, moto
       {sym}
       {ticks}
       {flowLine}
-      {!hideTag && <text x={x - (e.kind === 'plcIn' || e.kind === 'plcOut' ? 40 : isLoad ? (e.kind === 'motor3' ? 30 : e.kind === 'heater3' ? 19 : e.kind === 'timerCoil' ? 36 : 22) : ACTUATED.has(e.kind) || e.kind.startsWith('ol') ? 46 : e.kind === 'ol3' ? 16 : 22)} y={ym - (isLoad || e.kind === 'plcOut' ? -4 : 4)} textAnchor="end" className="sch-tag">
+      {!hideTag && e.kind !== 'link' && e.kind !== 'jumper' && <text x={x - (e.kind === 'plcIn' || e.kind === 'plcOut' ? 40 : isLoad ? (e.kind === 'motor3' ? 30 : e.kind === 'heater3' ? 19 : e.kind === 'timerCoil' ? 36 : 22) : ACTUATED.has(e.kind) || e.kind.startsWith('ol') ? 46 : e.kind === 'ol3' ? 16 : 22)} y={ym - (isLoad || e.kind === 'plcOut' ? -4 : 4)} textAnchor="end" className="sch-tag">
         -{e.tag}
       </text>}
       {e.pins && (

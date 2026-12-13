@@ -2,10 +2,10 @@
 // or the elements overheat and the product scorches. Drawn as PLC wiring plus the power circuit.
 import type { DiagramDef } from '../engine/schematic.js';
 import { wiredPlant } from './wired.js';
-import { dev, inT, ioSheet, outT } from './wiredKit.js';
+import { dev, inPath, ioSheet, outPath, withWires } from './wiredKit.js';
 
 export function ovenDrawing(): DiagramDef {
-  return {
+  return withWires({
     title: 'Drying oven',
     devices: [
       dev('Q1', 'mcb', 'Fan motor circuit breaker'),
@@ -23,20 +23,13 @@ export function ovenDrawing(): DiagramDef {
     ],
     sheets: [
       ioSheet(7, [
-        { id: 'S0', kind: 'pbNc', tag: 'S0', at: [0, 0], pins: ['11', '12'] },
-        inT(0, 'STOP', '%IX0.0'),
-        { id: 'S1', kind: 'pbNo', tag: 'S1', at: [1, 0], pins: ['13', '14'] },
-        inT(1, 'FAN_START', '%IX0.1'),
-        { id: 'S2', kind: 'selNo', tag: 'S2', at: [2, 0], pins: ['13', '14'] },
-        inT(2, 'HEAT_SEL', '%IX0.2'),
-        { id: 'F2nc', kind: 'olNc', tag: 'F2', at: [3, 0], pins: ['95', '96'] },
-        inT(3, 'OL', '%IX0.3'),
-        outT(4, 'FAN', '%QX0.0'),
-        { id: 'K1coil', kind: 'coil', tag: 'K1', at: [4, 1], len: 2, pins: ['A1', 'A2'] },
-        outT(5, 'HEATER', '%QX0.1'),
-        { id: 'K2coil', kind: 'coil', tag: 'K2', at: [5, 1], len: 2, pins: ['A1', 'A2'] },
-        outT(6, 'LAMP_HEAT', '%QX0.2'),
-        { id: 'H1', kind: 'lamp', tag: 'H1', at: [6, 1], len: 2, pins: ['X1', 'X2'] },
+        ...inPath(0, 3, [{ id: 'S0', kind: 'pbNc', tag: 'S0', pins: ['11', '12'] }], 'STOP', '%IX0.0'),
+        ...inPath(1, 3, [{ id: 'S1', kind: 'pbNo', tag: 'S1', pins: ['13', '14'] }], 'FAN_START', '%IX0.1'),
+        ...inPath(2, 3, [{ id: 'S2', kind: 'selNo', tag: 'S2', pins: ['13', '14'] }], 'HEAT_SEL', '%IX0.2'),
+        ...inPath(3, 3, [{ id: 'F2nc', kind: 'olNc', tag: 'F2', pins: ['95', '96'] }], 'OL', '%IX0.3'),
+        ...outPath(4, 3, 'FAN', '%QX0.0', [], { id: 'K1coil', kind: 'coil', tag: 'K1', pins: ['A1', 'A2'] }),
+        ...outPath(5, 3, 'HEATER', '%QX0.1', [], { id: 'K2coil', kind: 'coil', tag: 'K2', pins: ['A1', 'A2'] }),
+        ...outPath(6, 3, 'LAMP_HEAT', '%QX0.2', [], { id: 'H1', kind: 'lamp', tag: 'H1', pins: ['X1', 'X2'] }),
       ]),
       {
         id: 'pwr',
@@ -62,7 +55,7 @@ export function ovenDrawing(): DiagramDef {
         ],
       },
     ],
-  };
+  });
 }
 
 export const wiredOven = wiredPlant({

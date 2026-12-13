@@ -27,6 +27,51 @@ export const devStage: Stage = {
           cards: [
             {
               type: 'program',
+              body: 'Star-delta.',
+              plant: 'wiredStarDelta',
+              src: ld([{ name: 'T1', type: 'TON' }])`
+                [START]  [STOP]  [OL]  (MAIN)
+                [MAIN]  +.
+
+                [MAIN]  {TON T1 PT=T#3s}  (DELTA)
+                .  .
+
+                [MAIN]  [/T1.Q]  (STAR)
+
+                [MAIN]  (LAMP_RUN)
+              `,
+              faults: true,
+            },
+            {
+              type: 'program',
+              body: 'Gate.',
+              plant: 'wiredGate',
+              src: ld()`
+                [OPEN]  ---  [STOP]  [LS_OPEN]  [/K_CLOSE]  [OL]  (K_OPEN)
+                [K_OPEN]  +.
+
+                [CLOSE]  ---  [STOP]  [LS_CLOSED]  [/K_OPEN]  [BEAM]  [OL]  (K_CLOSE)
+                [K_CLOSE]  +.
+
+                [K_OPEN]  (BEACON)
+                [K_CLOSE]  +.
+              `,
+              faults: true,
+            },
+            {
+              type: 'program',
+              body: 'Mixer.',
+              plant: 'wiredMixer',
+              src: ld()`
+                [START]  ---  [STOP]  [ESTOP_OK]  [GUARD]  [OL]  (MOTOR)
+                [MOTOR]  +.
+
+                [MOTOR]  (LAMP_RUN)
+              `,
+              faults: true,
+            },
+            {
+              type: 'program',
               body: 'A wired plant: the drawing is the plant.',
               plant: 'wiredStarter',
               src: ld()`

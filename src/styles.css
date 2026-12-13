@@ -806,6 +806,7 @@ div.scn-head { cursor: default; }
 .sch-short { border: 1px solid #f6c9cb; background: var(--bad-bg); color: var(--bad); font-weight: 700; padding: 8px 12px; border-radius: 8px; font-size: 15px; }
 .sch-sheets { display: flex; flex-wrap: nowrap; gap: 14px; align-items: flex-start; }
 .sch-sheets > .sch-sheet { min-width: 0; flex: 0 1 auto; }
+.sch-sheets.wrap { flex-wrap: wrap; }
 .sch-sheet { border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 8px 8px 4px; max-width: 100%; overflow-x: auto; }
 .sch-title { font-size: 13px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; padding: 0 4px 4px; }
 .sch-blown { color: var(--bad); text-transform: none; letter-spacing: 0; }
@@ -836,6 +837,7 @@ div.scn-head { cursor: default; }
 .sch-plc.on { fill: #dbeafe; }
 .sch-led { stroke: #64748b; stroke-width: 1.2; fill: #fff; }
 .sch-led.on { stroke: var(--power); fill: #22c55e; }
+.sch-jumper { fill: none; stroke: var(--bad); stroke-width: 2.2; stroke-dasharray: 5 3; }
 .sch-heat.on { stroke: #c2410c; stroke-width: 2; fill: #fed7aa; }
 .sch-state.heat { fill: #c2410c; }
 .sch-ch { font-size: 10.5px; font-weight: 700; fill: #1e3a8a; }
@@ -869,4 +871,5 @@ div.scn-head { cursor: default; }
 .pv-wired { padding: 8px 4px; display: flex; flex-direction: column; gap: 6px; background: #fff; }
 .pv-wired .sch-sheets { gap: 6px; }
 .pv-wired .sch-sheet { border: none; padding: 4px; }
-.pv-wired .live-sch-hint { flex: none; padding: 0 10px; }
+.pv-wired-bar { display: flex; align-items: center; gap: 12px; padding: 0 10px; }
+.pv-wired .live-sch-hint { flex: 1; }
