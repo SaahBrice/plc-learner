@@ -21,7 +21,28 @@ Repo: https://github.com/SaahBrice/plc-learner (public, branch main). Commit + p
 - [x] 9. Polish + verify: automated sweep of all 104 Stage 1 cards (no console errors; the only overflow hits are Monaco's internal clipped layers), tip cards name the lesson, long read-only programs stack above the plant, wiring and loop diagrams redrawn, tsc clean, 83 tests, check-content OK, build OK
 
 ## Next
-- [ ] Stage 2 Ladder logic (plan it with the user first: edges, set/reset, timers, counters, interlocks, E-stop, command/feedback supervision)
+- [ ] Stage 2 Ladder and electrical drawings: approved 2026-12-13, plan and checklist below
+
+## Stage 2 plan (approved 2026-12-13)
+User wants MUCH more detail, animation and practice than Stage 1 ("i need lots of details!!!!"), plus the ability to read electrical drawings well. Every ladder pattern is tied to its IEC drawing.
+
+Platform:
+- [ ] S2-1 Schematic engine (`engine/schematic.ts`): IEC control and power circuits on a grid (current paths), devices (buttons, E-stop, selector, relays, contactors, timer relays, overload), relay solver with pull-in delays, current paths, 3-phase power circuits (DOL, reversing with phase-swap short detection, star-delta with star/delta/short), tests
+- [ ] S2-2 Schematic renderer: IEC 60617 symbols drawn vertically, path numbers, device tags (-S1, -K1), terminal numbers, contact mirror under coils, live potential colouring and moving current, press/hold buttons on the drawing; new card `schematic`, animation kind `schematic`, quiz kind `pick` (click elements on the drawing)
+- [ ] S2-3 New plants: reversing motor (gate with limit switches), star-delta starter, E-stop/guard machine (mixer)
+- [ ] S2-4 Practice page: endless generated drills (drawing → ladder, ladder → predict, timer timing, read-the-drawing picks), mistakes come back more often, daily counter
+Content (each substage: several lessons, many animations, many graded exercises):
+- [ ] 2.1 Reading electrical drawings: symbols, device tags, power vs control, current paths, cross-references, terminals
+- [ ] 2.2 Contacts and coils in ladder: drawing ↔ ladder both ways, start/stop priority
+- [ ] 2.3 Latching: seal-in vs set/reset, behaviour after power loss
+- [ ] 2.4 Edges: one-shots, counting presses once
+- [ ] 2.5 Timers TON/TOF/TP: delays, pulses, star-delta drawn then programmed
+- [ ] 2.6 Counters: batching on the conveyor
+- [ ] 2.7 Interlocks: forward/reverse, permissives, mechanical + electrical interlock
+- [ ] 2.8 E-stop and fail-safe: hardwired safety, safety relays, what the PLC may and may not do
+- [ ] 2.9 Troubleshooting with the drawing and live ladder
+- [ ] 2.10 Checkpoint project: spec → drawing → ladder → commissioning
+- [ ] Ask the user whether Stage 1 should be enriched to the same depth
 
 ## Notes
 - Files copied from c learner still reference C concepts (gcc runner, `output` quiz, Playground). They are adapted in steps 6–7; until then `npm run typecheck` is expected to fail in src/.
