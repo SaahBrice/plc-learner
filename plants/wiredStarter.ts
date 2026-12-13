@@ -67,5 +67,6 @@ export const wiredStarter = wiredPlant({
   faults: [
     { id: 'weldK1', label: 'K1 contacts welded', desc: 'The contacts of K1 have welded shut: the motor runs whatever the coil does.', apply: (sim, on) => sim.setWelded('K1', on) },
     { id: 'trip', label: 'Motor overloaded', desc: 'The motor is jammed and the overload relay F2 trips.', apply: (sim, on) => sim.setTrip('F2', on) },
+    { id: 'dip', label: 'Supply dip at K1', desc: 'The supply to the contactor circuit drops out (the PLC itself is on a UPS and keeps running).', apply: (sim, on) => sim.setBroken('W_MOTOR', on) },
   ],
 });

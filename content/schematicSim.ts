@@ -19,6 +19,10 @@ export interface SchStep {
   fuse?: boolean;
   /** PLC output bits, as the program would write them */
   plc?: Record<string, boolean>;
+  /** break (true) or repair field wires and devices: { W_MOTOR: true } */
+  brk?: Record<string, boolean>;
+  /** fit (true) or remove jumpers */
+  jumper?: Record<string, boolean>;
   /** ms to let pass after the actions (default 60, enough for contactors to pull in) */
   wait?: number;
   /** device tags to highlight */
@@ -38,6 +42,8 @@ export function applyStep(sim: DiagramSim, st: Omit<SchStep, 'note'>) {
   for (const [t, v] of Object.entries(st.trip ?? {})) sim.setTrip(t, v);
   for (const [t, v] of Object.entries(st.weld ?? {})) sim.setWelded(t, v);
   if (st.plc) sim.setPlc(st.plc);
+  for (const [t, v] of Object.entries(st.brk ?? {})) sim.setBroken(t, v);
+  for (const [t, v] of Object.entries(st.jumper ?? {})) sim.setJumper(t, v);
   if (st.fuse) sim.replaceFuse();
   sim.step(st.wait ?? 60);
 }

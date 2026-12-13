@@ -45,7 +45,9 @@ function fences(md: string | undefined, where: string) {
   if (!md) return;
   for (const m of md.matchAll(/```ladder\n([\s\S]*?)```/g)) {
     try {
-      ladderSnapshots(m[1], [], [{ note: '' }]);
+      // FB boxes in a fence ({RS RUN_L}) declare their own instance
+      const fbs = [...m[1].matchAll(/\{(\w+)\s+(\w+)/g)].filter(([, t]) => !/^(MOVE|ADD|SUB|MUL|DIV)$/i.test(t)).map(([, type, name]) => ({ name, type }));
+      ladderSnapshots(m[1], fbs, [{ note: '' }]);
     } catch (e) {
       fail(where, `ladder fence: ${(e as Error).message}`);
     }
