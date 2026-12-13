@@ -1,0 +1,111 @@
+// Plays a list of cards one at a time. Wrong quiz answers are re-queued at the end.
+import { AnimatePresence, motion } from 'framer-motion';
+import { useEffect, useMemo, useState } from 'react';
+import type { Card } from '../../../content/types';
+import { QuizCard } from '../quiz/QuizCard';
+import { ExerciseCard } from './ExerciseCard';
+import { AnimationCard, CautionCard, CodeCard, TextCard, TipCard } from './SimpleCards';
+
+export interface LessonOutcome { mistakes: string[]; usedSolution: boolean; stars: number }
+
+interface Props {
+  cards: Card[];
+  title: string;
+  onExit: () => void;
+  onFinish: (o: LessonOutcome) => void;
+  onItemResult?: (id: string, correct: boolean) => void;
+  startAt?: number; // jump straight to a card (URL ?card=N), handy for review
+}
+
+export function LessonPlayer({ cards, title, onExit, onFinish, onItemResult, startAt = 0 }: Props) {
+  const [queue, setQueue] = useState<number[]>(() => cards.map((_, i) => i));
+  const [pos, setPos] = useState(() => Math.max(0, Math.min(startAt, cards.length - 1)));
+  const [done, setDone] = useState<Record<number, boolean>>({}); // position -> completed
+  const [mistakes, setMistakes] = useState<string[]>([]);
+  const [usedSolution, setUsedSolution] = useState(false);
+  const [dir, setDir] = useState(1);
+
+  const cardIdx = queue[pos];
+  const card = cards[cardIdx];
+  const isRetry = queue.indexOf(cardIdx) < pos;
+  const interactive = card.type === 'quiz' || card.type === 'exercise';
+  const canContinue = !interactive || done[pos];
+  const progress = (pos + (canContinue ? 1 : 0)) / queue.length;
+
+  const result = (correct: boolean, id: string) => {
+    setDone((d) => ({ ...d, [pos]: true }));
+    onItemResult?.(id, correct);
+    if (!correct) {
+      setMistakes((m) => (m.includes(id) ? m : [...m, id]));
+      setQueue((q) => [...q, cardIdx]);
+    }
+  };
+
+  const next = () => {
+    if (!canContinue) return;
+    if (pos + 1 < queue.length) { setDir(1); setPos(pos + 1); return; }
+    const stars = usedSolution ? 1 : mistakes.length ? 2 : 3;
+    onFinish({ mistakes, usedSolution, stars });
+  };
+  const back = () => { if (pos > 0) { setDir(-1); setPos(pos - 1); } };
+
+  // Enter = continue (only when not typing in an editor/input)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement;
+      if (e.key !== 'Enter' || e.ctrlKey || el.closest('input, textarea, .monaco-editor')) return;
+      if (canContinue) { e.preventDefault(); next(); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  const body = useMemo(() => {
+    switch (card.type) {
+      case 'text': return <TextCard {...card} />;
+      case 'tip': return <TipCard {...card} />;
+      case 'caution': return <CautionCard {...card} />;
+      case 'code': return <CodeCard {...card} />;
+      case 'animation': return <AnimationCard {...card} />;
+      case 'quiz': return <QuizCard quiz={card.quiz} retry={isRetry} onResult={(ok) => result(ok, card.id)} />;
+      case 'exercise': return <ExerciseCard id={card.id} exercise={card.exercise} onResult={(ok, sol) => { if (sol) setUsedSolution(true); result(ok, card.id); }} />;
+    }
+  }, [pos, cardIdx]);
+
+  const wide = card.type === 'exercise' || card.type === 'animation' || card.type === 'code';
+
+  return (
+    <div className="player">
+      <div className="player-top">
+        <button className="icon-btn" onClick={onExit} title="Leave lesson">✕</button>
+        <div className="player-title">{title}</div>
+        <div className="pbar"><motion.div className="pbar-fill" animate={{ width: `${progress * 100}%` }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} /></div>
+        <div className="player-count">{Math.min(pos + 1, queue.length)}/{queue.length}</div>
+      </div>
+
+      <div className={`player-stage ${wide ? 'wide' : ''}`}>
+        <AnimatePresence mode="wait" custom={dir}>
+          <motion.div
+            key={pos}
+            className={`card card-${card.type}`}
+            custom={dir}
+            initial={{ opacity: 0, x: dir * 60 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: dir * -60 }}
+            transition={{ duration: 0.18, ease: 'easeOut' }}
+          >
+            {body}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
+      <div className="player-foot">
+        <button className="btn ghost" onClick={back} disabled={pos === 0}>← Back</button>
+        <span className="foot-hint">{interactive && !canContinue ? (card.type === 'exercise' ? 'Pass the tests to continue' : 'Answer to continue') : 'Press Enter ↵'}</span>
+        <motion.button className="btn primary big" onClick={next} disabled={!canContinue} animate={canContinue && interactive ? { scale: [1, 1.06, 1] } : {}}>
+          {pos + 1 === queue.length && canContinue ? 'Finish' : 'Continue'}
+        </motion.button>
+      </div>
+    </div>
+  );
+}
