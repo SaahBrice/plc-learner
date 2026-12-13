@@ -93,7 +93,8 @@ export class GatePlant extends WiredPlant {
     super.step(dt);
     const m = this.sim.motor('M1');
     const s = this.state;
-    if (m.state === 'run') {
+    if (m.state === 'run' && this.fault.blocked) s.stall = 0; // a slipping clutch: the motor turns, the leaf does not
+    else if (m.state === 'run') {
       const next = s.pos + (m.dir * GATE_SPEED * dt) / 1000;
       // the end stops sit a little beyond the limit switches
       s.pos = Math.max(-3, Math.min(103, next));
@@ -139,6 +140,8 @@ export const wiredGate = wiredPlant({
   ],
   faults: [
     { id: 'trip', label: 'Gate jammed', desc: 'Something blocks the gate and F2 trips.', apply: (sim, on) => sim.setTrip('F2', on) },
+    { id: 'blocked', label: 'Leaf blocked, clutch slipping', desc: 'A stone wedges the leaf; the slip clutch lets the motor turn without moving it, so the overload does not trip.', apply: () => {} },
+    { id: 'weldK1', label: 'K1 contacts welded', desc: 'The main contacts of the open contactor K1 have welded shut; its mirror contact 21-22 stays open.', apply: (sim, on) => sim.setWelded('K1', on) },
     {
       id: 'jumpers',
       label: 'Interlock bridged',

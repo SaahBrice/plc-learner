@@ -6,10 +6,11 @@ import { s2_3 } from './s2_3';
 import { s2_4 } from './s2_4';
 import { s2_5 } from './s2_5';
 import { s2_6 } from './s2_6';
+import { s2_7 } from './s2_7';
 
 export const stage2: Stage = {
   id: 's2',
   title: 'Stage 2 · Ladder and electrical drawings',
   desc: 'Read electrical drawings fluently, then turn every classic relay circuit into ladder: latches, edges, timers, counters, interlocks, E-stop and fault-finding.',
-  substages: [s2_1, s2_2, s2_3, s2_4, s2_5, s2_6],
+  substages: [s2_1, s2_2, s2_3, s2_4, s2_5, s2_6, s2_7],
 };
