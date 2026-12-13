@@ -47,3 +47,10 @@ Repo: https://github.com/SaahBrice/plc-learner (public, branch main). Commit + p
 - Fill-in answers are matched case-insensitively.
 - Testing with Playwright writes to data/progress.json: reset it afterwards (POST /api/progress/reset, freenav off).
 - Card sweep: `node sweep.mjs '<json [[lessonId, cardCount], ...]>'` in the scratchpad (toggles free navigation on, then off again).
+
+## Visuals pilot (branch `visuals-3d`, 2026-12-13)
+- [x] three.js scene host (`src/components/plant/three/Scene3D.tsx`): gentle orbit (no wheel zoom, so the lesson still scrolls), camera presets, HTML labels, press-and-hold on 3D buttons, renders only while visible, falls back to 2D without WebGL
+- [x] Motor starter in 3D: open cabinet (PSU, CPU, DI/DO cards with live channel LEDs, MCB, K1 with O/I contact indicator and coil LED, F2 with trip flag, heat bar and clickable reset), push-button station, pump set with spinning coupling, discharge gauge, power-flow dashes on the motor cable, jam shake, burnt-winding smoke
+- [x] 2D/3D toggle in the plant footer (remembered); three.js lazy-loaded as its own chunk
+- [x] Verified with screenshots: overview and presets, START press latches a seal-in, STOP, jam → F2 trip, lesson card layout, 2D fallback toggle
+- [ ] User review of the pilot, then 3D for conveyor, tank and traffic lights

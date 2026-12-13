@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, Suspense, lazy, useEffect, useState, type LazyExoticComponent } from 'react';
 import type { PlantInstance } from '../../../engine/plant';
 import { formatValue, type Value } from '../../../engine/types';
 import type { PlantViewProps } from './parts';
@@ -16,9 +16,54 @@ const VIEWS: Record<string, (p: PlantViewProps) => JSX.Element> = {
   trafficLight: TrafficView,
 };
 
+// 3D scenes load on demand, so three.js stays out of the main bundle.
+const VIEWS_3D: Partial<Record<string, LazyExoticComponent<(p: PlantViewProps) => JSX.Element>>> = {
+  motorStarter: lazy(() => import('./three/MotorStarter3D')),
+};
+
+const MODE_KEY = 'plc.plantView';
+const modeListeners = new Set<(m: string) => void>();
+function useViewMode(): [string, (m: string) => void] {
+  const [mode, setMode] = useState(() => localStorage.getItem(MODE_KEY) ?? '3d');
+  useEffect(() => {
+    modeListeners.add(setMode);
+    return () => void modeListeners.delete(setMode);
+  }, []);
+  return [
+    mode,
+    (m) => {
+      localStorage.setItem(MODE_KEY, m);
+      modeListeners.forEach((f) => f(m));
+    },
+  ];
+}
+
 export function PlantView({ plant, onOperate }: PlantViewProps) {
   const V = VIEWS[plant.def.id];
-  return <div className="pv">{V ? <V plant={plant} onOperate={onOperate} /> : <div className="pv-missing">No drawing for {plant.def.title}</div>}</div>;
+  const V3 = VIEWS_3D[plant.def.id];
+  const [mode, setMode] = useViewMode();
+  const flat = V ? <V plant={plant} onOperate={onOperate} /> : <div className="pv-missing">No drawing for {plant.def.title}</div>;
+  return (
+    <div className="pv">
+      {V3 && mode === '3d' ? (
+        <Suspense fallback={<div className="p3-loading">Loading the 3D plant…</div>}>
+          <V3 plant={plant} onOperate={onOperate} />
+        </Suspense>
+      ) : (
+        flat
+      )}
+      {V3 && mode !== '3d' && <div className="p3-bar" />}
+      {V3 && (
+        <div className="pv-mode">
+          {['2d', '3d'].map((m) => (
+            <button key={m} className={mode === m ? 'on' : ''} onClick={() => setMode(m)}>
+              {m.toUpperCase()}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 /** The plant's I/O list with live values. In the Lab, a click on the value forces a signal. */
