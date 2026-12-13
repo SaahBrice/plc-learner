@@ -97,7 +97,8 @@ function checkCard(card: Card, where: string) {
     }
     if (q.kind === 'order' && q.lines.length < 3) fail(where, 'order quiz needs at least 3 lines');
     if (q.kind === 'pick') {
-      drawing(q.diagram, where, [...Object.keys(q.state?.ops ?? {}), ...Object.keys(q.state?.trip ?? {})]);
+      const st = Array.isArray(q.state) ? q.state : q.state ? [q.state] : [];
+      drawing(q.diagram, where, st.flatMap((x) => [...Object.keys(x.ops ?? {}), ...Object.keys(x.trip ?? {}), ...Object.keys(x.weld ?? {})]));
       const known = elementIds(q.diagram);
       for (const a of q.answer) if (!known.has(a)) fail(where, `pick answer ${a} is not an element id`);
       if (!q.answer.length) fail(where, 'pick quiz needs at least one answer');

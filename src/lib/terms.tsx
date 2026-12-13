@@ -51,10 +51,17 @@ export function Term({ k, children }: { k: string; children: ReactNode }) {
 
 /** Render already-split segments. Split in the parent's render, never inside a child,
  *  so React's double render in StrictMode cannot see a half-filled `seen` set. */
+/** Plain-text pieces may carry **bold**; a pair split by a glossary term just loses its stars. */
+function bold(s: string) {
+  const parts = s.split('**');
+  if (parts.length === 1) return s;
+  return parts.map((p, i) => (i % 2 ? <strong key={i}>{p}</strong> : <Fragment key={i}>{p}</Fragment>));
+}
+
 export function Segs({ segs }: { segs: Seg[] }) {
   return (
     <>
-      {segs.map((s, i) => (typeof s === 'string' ? <Fragment key={i}>{s}</Fragment> : <Term key={i} k={s.key}>{s.text}</Term>))}
+      {segs.map((s, i) => (typeof s === 'string' ? <Fragment key={i}>{bold(s)}</Fragment> : <Term key={i} k={s.key}>{s.text}</Term>))}
     </>
   );
 }

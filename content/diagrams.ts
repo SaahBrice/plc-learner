@@ -66,3 +66,74 @@ export function dolStarter(): DiagramDef {
     ],
   };
 }
+
+/** One device of every kind, each driving its own lamp: for learning the symbols by operating them. */
+export function symbolBoard(): DiagramDef {
+  return {
+    title: 'Symbol board',
+    devices: [
+      dev('S1', 'button', 'Push button, normally open (13-14)'),
+      dev('S2', 'button', 'Push button, normally closed (11-12)'),
+      dev('S3', 'selector', 'Selector switch, contact 13-14'),
+      dev('B1', 'limit', 'Position (limit) switch, contact 13-14'),
+      dev('S4', 'estop', 'Emergency stop, latching, NC contact 11-12'),
+      dev('F2', 'overload', 'Overload relay auxiliary contact 95-96'),
+      ...['H1', 'H2', 'H3', 'H4', 'H5', 'H6'].map((t) => dev(t, 'lamp', `Lamp ${t}`)),
+    ],
+    sheets: [
+      controlSheet(
+        6,
+        3,
+        [
+          { id: 'S1', kind: 'pbNo', tag: 'S1', at: [0, 0], len: 2, pins: ['13', '14'] },
+          { id: 'S2', kind: 'pbNc', tag: 'S2', at: [1, 0], len: 2, pins: ['11', '12'] },
+          { id: 'S3', kind: 'selNo', tag: 'S3', at: [2, 0], len: 2, pins: ['13', '14'] },
+          { id: 'B1', kind: 'lsNo', tag: 'B1', at: [3, 0], len: 2, pins: ['13', '14'] },
+          { id: 'S4', kind: 'estop', tag: 'S4', at: [4, 0], len: 2, pins: ['11', '12'] },
+          { id: 'F2', kind: 'olNc', tag: 'F2', at: [5, 0], len: 2, pins: ['95', '96'] },
+          ...[0, 1, 2, 3, 4, 5].map((c) => ({ id: `H${c + 1}`, kind: 'lamp' as const, tag: `H${c + 1}`, at: [c, 2] as [number, number], pins: ['X1', 'X2'] as [string, string] })),
+        ],
+        [],
+        'Symbol board 24 V DC',
+      ),
+    ],
+  };
+}
+
+/**
+ * Fan and heater: the fan K1 has a seal-in starter; the heater K2 may only switch on while the fan
+ * runs, because K1 43-44 sits in the heater's path (a permissive). H1 shows the heater is on.
+ */
+export function fanHeater(): DiagramDef {
+  return {
+    title: 'Fan and heater',
+    devices: [
+      dev('F2', 'overload', 'Fan motor overload relay'),
+      dev('S0', 'button', 'Stop (NC)'),
+      dev('S1', 'button', 'Fan start (NO)'),
+      dev('K1', 'contactor', 'Fan contactor'),
+      dev('S2', 'selector', 'Heater on/off selector'),
+      dev('K2', 'contactor', 'Heater contactor'),
+      dev('H1', 'lamp', 'Heater-on lamp'),
+    ],
+    sheets: [
+      controlSheet(
+        4,
+        5,
+        [
+          { id: 'F2', kind: 'olNc', tag: 'F2', at: [0, 0], pins: ['95', '96'] },
+          { id: 'S0', kind: 'pbNc', tag: 'S0', at: [0, 1], pins: ['11', '12'] },
+          { id: 'S1', kind: 'pbNo', tag: 'S1', at: [0, 2], pins: ['13', '14'] },
+          { id: 'K1coil', kind: 'coil', tag: 'K1', at: [0, 3], len: 2, pins: ['A1', 'A2'] },
+          { id: 'K1hold', kind: 'no', tag: 'K1', at: [1, 2], pins: ['13', '14'] },
+          { id: 'K1perm', kind: 'no', tag: 'K1', at: [2, 0], len: 2, pins: ['43', '44'] },
+          { id: 'S2', kind: 'selNo', tag: 'S2', at: [2, 2], pins: ['13', '14'] },
+          { id: 'K2coil', kind: 'coil', tag: 'K2', at: [2, 3], len: 2, pins: ['A1', 'A2'] },
+          { id: 'K2lamp', kind: 'no', tag: 'K2', at: [3, 0], len: 3, pins: ['13', '14'] },
+          { id: 'H1', kind: 'lamp', tag: 'H1', at: [3, 3], len: 2, pins: ['X1', 'X2'] },
+        ],
+        [jumper(2, 0, 1), jumper(3, 0, 1)],
+      ),
+    ],
+  };
+}

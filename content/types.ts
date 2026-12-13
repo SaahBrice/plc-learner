@@ -33,7 +33,7 @@ export type Quiz =
    */
   | { kind: 'predict'; question: string; plant: string; src: Src; steps: ScenarioStep[]; ask: PredictAsk[]; show?: string[]; explain: string }
   /** click elements on a drawing; `answer` lists element ids (ElDef.id); `state` presets buttons/faults first */
-  | { kind: 'pick'; question: string; diagram: DiagramDef; sheets?: string[]; state?: Omit<SchStep, 'note'>; answer: string[]; explain: string };
+  | { kind: 'pick'; question: string; diagram: DiagramDef; sheets?: string[]; state?: Omit<SchStep, 'note'> | Omit<SchStep, 'note'>[]; answer: string[]; explain: string };
 
 export interface PredictAsk {
   key: string; // signal or variable, e.g. MOTOR or T1.Q

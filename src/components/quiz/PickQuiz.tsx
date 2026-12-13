@@ -8,7 +8,10 @@ import type { KindProps } from './QuizCard';
 type Pick = Extract<Quiz, { kind: 'pick' }>;
 
 export function PickQuiz({ quiz, checked, onChange }: KindProps<Pick>) {
-  const snap = useMemo(() => schematicSnapshots(quiz.diagram, [quiz.state ?? {}])[0], [quiz]);
+  const snap = useMemo(() => {
+    const steps = Array.isArray(quiz.state) ? quiz.state : [quiz.state ?? {}];
+    return schematicSnapshots(quiz.diagram, steps.length ? steps : [{}]).at(-1)!;
+  }, [quiz]);
   const [sel, setSel] = useState<string[]>([]);
   const toggle = (id: string) => {
     if (checked) return;

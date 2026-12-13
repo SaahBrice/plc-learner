@@ -1,0 +1,10 @@
+// Stage 2 Ladder and electrical drawings: one file per substage, registered here in course order.
+import type { Stage } from '../types';
+import { s2_1 } from './s2_1';
+
+export const stage2: Stage = {
+  id: 's2',
+  title: 'Stage 2 · Ladder and electrical drawings',
+  desc: 'Read electrical drawings fluently, then turn every classic relay circuit into ladder: latches, edges, timers, counters, interlocks, E-stop and fault-finding.',
+  substages: [s2_1],
+};

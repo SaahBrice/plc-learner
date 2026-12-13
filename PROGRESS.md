@@ -32,7 +32,7 @@ Platform:
 - [ ] S2-3 New plants: reversing motor (gate with limit switches), star-delta starter, E-stop/guard machine (mixer)
 - [ ] S2-4 Practice page: endless generated drills (drawing → ladder, ladder → predict, timer timing, read-the-drawing picks), mistakes come back more often, daily counter
 Content (each substage: several lessons, many animations, many graded exercises):
-- [ ] 2.1 Reading electrical drawings: symbols, device tags, power vs control, current paths, cross-references, terminals
+- [x] 2.1 Reading electrical drawings: 5 lessons, 42 cards (two circuits on one drawing; symbols by operating them; device tags and terminal numbers; current paths and the contact mirror; tracing a fault). Swept: no console errors, no overflow
 - [ ] 2.2 Contacts and coils in ladder: drawing ↔ ladder both ways, start/stop priority
 - [ ] 2.3 Latching: seal-in vs set/reset, behaviour after power loss
 - [ ] 2.4 Edges: one-shots, counting presses once

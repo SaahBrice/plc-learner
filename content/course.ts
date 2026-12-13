@@ -1,12 +1,13 @@
 import { devStage } from './dev';
 import { stage1 } from './stage1';
+import { stage2 } from './stage2';
 import type { Card, Exercise, Lesson, Stage } from './types';
 
 const soon = (id: string, title: string, desc: string): Stage => ({ id, title, desc, substages: [], comingSoon: true });
 
 export const course: Stage[] = [
   stage1,
-  soon('s2', 'Stage 2 · Ladder logic', 'Seal-in, set and reset, edges, timers, counters, interlocks, and a fail-safe E-stop.'),
+  stage2,
   soon('s3', 'Stage 3 · Structured Text and sequences', 'ST in depth, SFC, state machines, analog scaling and a first PID loop.'),
   soon('s4', 'Stage 4 · Machine projects', 'Whole machines from specification to tested program.'),
   soon('s5', 'Stage 5 · Communication', 'Modbus RTU and TCP, OPC UA, MQTT.'),
