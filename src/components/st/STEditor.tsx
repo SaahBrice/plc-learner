@@ -1,20 +1,30 @@
 import Editor, { type OnMount } from '@monaco-editor/react';
 import { useEffect, useRef } from 'react';
-import type { Diagnostic } from '../../../server/errorHints';
 import { monaco } from '../../monaco';
+
+export interface Diag {
+  line: number;
+  col?: number;
+  message: string;
+  severity?: 'error' | 'warning';
+}
 
 interface Props {
   value: string;
   onChange?: (v: string) => void;
   onRun?: () => void;
   onSave?: () => void;
-  diags?: Diagnostic[];
+  diags?: Diag[];
+  /** line being executed when stepping (highlighted) */
+  activeLine?: number;
   height?: number | string;
   readOnly?: boolean;
+  fileName?: string;
 }
 
-export function CodeEditor({ value, onChange, onRun, onSave, diags = [], height, readOnly }: Props) {
+export function STEditor({ value, onChange, onRun, onSave, diags = [], activeLine, height, readOnly, fileName = 'main.st' }: Props) {
   const editorRef = useRef<Parameters<OnMount>[0] | null>(null);
+  const decoRef = useRef<any>(null);
   const runRef = useRef(onRun);
   const saveRef = useRef(onSave);
   runRef.current = onRun;
@@ -25,9 +35,11 @@ export function CodeEditor({ value, onChange, onRun, onSave, diags = [], height,
 
   const onMount: OnMount = (editor) => {
     editorRef.current = editor;
+    decoRef.current = editor.createDecorationsCollection([]);
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => runRef.current?.());
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => saveRef.current?.());
     applyMarkers();
+    applyActive();
   };
 
   const applyMarkers = () => {
@@ -35,50 +47,50 @@ export function CodeEditor({ value, onChange, onRun, onSave, diags = [], height,
     if (!model) return;
     monaco.editor.setModelMarkers(
       model as any,
-      'gcc',
+      'plc',
       diags
-        .filter((d) => d.line <= model.getLineCount())
+        .filter((d) => d.line >= 1 && d.line <= model.getLineCount())
         .map((d) => ({
           startLineNumber: d.line,
-          startColumn: d.col,
+          startColumn: d.col ?? 1,
           endLineNumber: d.line,
           endColumn: model.getLineMaxColumn(d.line),
-          message: d.hint ? `${d.hint}\n\ngcc: ${d.message}` : d.message,
-          severity: d.severity === 'error' ? monaco.MarkerSeverity.Error : monaco.MarkerSeverity.Warning,
+          message: d.message,
+          severity: d.severity === 'warning' ? monaco.MarkerSeverity.Warning : monaco.MarkerSeverity.Error,
         })),
     );
   };
+  const applyActive = () => {
+    decoRef.current?.set(
+      activeLine ? [{ range: new monaco.Range(activeLine, 1, activeLine, 1), options: { isWholeLine: true, className: 'st-active-line' } }] : [],
+    );
+  };
   useEffect(applyMarkers, [diags]);
+  useEffect(applyActive, [activeLine]);
 
   return (
     <div className="editor-frame">
       <div className="editor-tabbar">
-        <span className="dot r" /><span className="dot y" /><span className="dot g" />
-        <span className="editor-file">main.c</span>
+        <span className="editor-file">{fileName}</span>
         {onRun && <span className="editor-kbd">Ctrl+Enter to run</span>}
       </div>
       <Editor
         height={h}
-        language="c"
-        theme="c-learner"
+        language="iecst"
+        theme="plc-dark"
         value={value}
         onChange={(v) => onChange?.(v ?? '')}
         onMount={onMount}
         options={{
           readOnly,
-          fontSize: 16,
+          fontSize: 17,
           fontFamily: "'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, monospace",
-          fontLigatures: true,
           minimap: { enabled: false },
           scrollBeyondLastLine: false,
           tabSize: 4,
           automaticLayout: true,
           padding: { top: 10, bottom: 10 },
           renderLineHighlight: 'line',
-          smoothScrolling: true,
-          cursorBlinking: 'smooth',
-          cursorSmoothCaretAnimation: 'on',
-          bracketPairColorization: { enabled: true },
           scrollbar: { alwaysConsumeMouseWheel: false },
         }}
       />

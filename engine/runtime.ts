@@ -30,6 +30,8 @@ export interface RuntimeOptions {
   record?: string[];
   /** live mode: keep only this much history in the trace */
   traceWindowMs?: number;
+  /** extra global tags declared before the program's own variables (I/O without a plant) */
+  globals?: VarDecl[];
 }
 
 export class Runtime {
@@ -58,6 +60,7 @@ export class Runtime {
       for (const p of plant.def.io)
         this.mem.declare({ name: p.name, type: p.type, address: p.address, section: 'VAR_GLOBAL', comment: p.desc }, p.dir);
     }
+    for (const g of opts.globals ?? []) this.mem.declare({ ...g, section: 'VAR_GLOBAL' });
     for (const d of program.vars) {
       const s = this.mem.declare(d);
       if (s.io === 'in' && d.init !== undefined) throw new PlcError(`${d.name} is a plant input; it cannot have an initial value.`);
