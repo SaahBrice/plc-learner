@@ -4,7 +4,7 @@ Resume: say "continue". Brief and style rules: `CLAUDE.md`. Full plan: `~/.claud
 Repo: https://github.com/SaahBrice/plc-learner (public, branch main). Commit + push after each step.
 
 - [x] 0. Scaffold: git, public repo, npm deps, reusable files copied from `~/Desktop/c learner` (not yet adapted)
-- [ ] 1. Engine core (engine/): tags + I/O image, scan cycle with virtual clock, stdlib FBs (TON TOF TP CTU CTD CTUD R_TRIG F_TRIG SR RS), scenario runner + vitest
+- [x] 1. Engine core (engine/): tags + I/O image, scan cycle with virtual clock, stdlib FBs (TON TOF TP CTU CTD CTUD R_TRIG F_TRIG SR RS), scenario runner + vitest
 - [ ] 2. ST: lexer, parser, interpreter, plain-English errors, Monaco ST language + tests
 - [ ] 3. Ladder: grid model + evaluator with per-cell power-flow trace + tests
 - [ ] 4. Ladder grid editor UI (palette + keys, branches, live power flow, ET/CV on boxes)
@@ -22,3 +22,4 @@ Repo: https://github.com/SaahBrice/plc-learner (public, branch main). Commit + p
 
 ## Notes
 - Files copied from c learner still reference C concepts (gcc runner, `output` quiz, Playground). They are adapted in steps 6–7; until then `npm run typecheck` is expected to fail in src/.
+- Engine semantics (step 1): a scenario check at time t sees the state *before* that step's `set` is applied, so write expectations a little after the action (or use `within`). Scan = READ → EXECUTE → WRITE → plant.step(scanMs) → time += scanMs. FB hidden state fields start with `_` and may be undefined on the first call (use `!!`).
