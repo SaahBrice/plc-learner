@@ -1,12 +1,11 @@
-// Hosts a three.js plant scene: renderer, camera with gentle orbit, HTML labels, camera presets,
+// Hosts a three.js plant scene: renderer, camera with gentle orbit, callout labels, camera presets,
 // press-and-hold on 3D push buttons, and a render loop that reads the live plant every frame.
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import type { PlantInstance } from '../../../../engine/plant';
 import type { PlantViewProps } from '../parts';
-import { disposeScene } from './kit';
+import { disposeScene, type Callout } from './kit';
 
 export interface Op {
   name: string;
@@ -20,6 +19,7 @@ export interface CamView {
 export interface BuiltScene {
   update(plant: PlantInstance, dt: number, t: number): void;
   views: CamView[];
+  callouts: Callout[];
 }
 export type SceneBuilder = (scene: THREE.Scene, clickable: (obj: THREE.Object3D, op: Op) => void) => BuiltScene;
 
@@ -48,9 +48,9 @@ export function Scene3D({ plant, onOperate, build, fallback }: PlantViewProps & 
     const canvas = renderer.domElement;
     canvas.className = 'p3-canvas';
     el.appendChild(canvas);
-    const labels = new CSS2DRenderer();
-    labels.domElement.className = 'p3-labels';
-    el.appendChild(labels.domElement);
+    const labels = document.createElement('div');
+    labels.className = 'p3-labels';
+    el.appendChild(labels);
 
     const scene = new THREE.Scene();
     scene.add(new THREE.HemisphereLight(0xffffff, 0xd5dbe4, 2.1));
@@ -67,6 +67,7 @@ export function Scene3D({ plant, onOperate, build, fallback }: PlantViewProps & 
       clickables.push(obj);
     });
     setViews(built.views);
+    const leaders = makeLeaders(labels, built.callouts);
 
     // Buttons first: this listener must run before OrbitControls' own, so a press does not orbit.
     const ray = new THREE.Raycaster();
@@ -133,7 +134,6 @@ export function Scene3D({ plant, onOperate, build, fallback }: PlantViewProps & 
       const h = el.clientHeight;
       if (!w || !h) return;
       renderer.setSize(w, h, false);
-      labels.setSize(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
     };
@@ -164,7 +164,7 @@ export function Scene3D({ plant, onOperate, build, fallback }: PlantViewProps & 
       controls.update();
       built.update(plantRef.current, dt, t);
       renderer.render(scene, camera);
-      labels.render(scene, camera);
+      leaders.layout(camera, el.clientWidth, el.clientHeight);
     };
     raf = requestAnimationFrame(loop);
 
@@ -182,7 +182,7 @@ export function Scene3D({ plant, onOperate, build, fallback }: PlantViewProps & 
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();
-      labels.domElement.remove();
+      labels.remove();
     };
   }, [build]);
 
@@ -199,4 +199,61 @@ export function Scene3D({ plant, onOperate, build, fallback }: PlantViewProps & 
       </div>
     </div>
   );
+}
+
+const SVG = 'http://www.w3.org/2000/svg';
+let uid = 0;
+
+/** Keeps callout text in two bands (top, bottom edge), spread apart so none overlaps, with a
+ *  hairline arrow from each label to its anchor. Labels whose anchor is off-screen are hidden. */
+function makeLeaders(host: HTMLElement, callouts: Callout[]) {
+  const id = `p3-arrow-${++uid}`;
+  const svg = document.createElementNS(SVG, 'svg');
+  svg.setAttribute('class', 'p3-leaders');
+  svg.innerHTML = `<defs><marker id="${id}" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L8,4 L0,7 z" fill="#5b6880"/></marker></defs>`;
+  host.appendChild(svg);
+  const items = callouts.map((c) => {
+    host.appendChild(c.el);
+    const line = document.createElementNS(SVG, 'line');
+    line.setAttribute('marker-end', `url(#${id})`);
+    svg.appendChild(line);
+    return { c, line, x: 0, y: 0, w: 0, h: 0, on: false };
+  });
+  const v = new THREE.Vector3();
+  const PAD = 6;
+  return {
+    layout(camera: THREE.Camera, W: number, H: number) {
+      for (const it of items) {
+        v.copy(it.c.anchor).project(camera);
+        it.x = ((v.x + 1) / 2) * W;
+        it.y = ((1 - v.y) / 2) * H;
+        it.on = v.z < 1 && it.x > 2 && it.x < W - 2 && it.y > 2 && it.y < H - 2;
+        it.w = it.c.el.offsetWidth;
+        it.h = it.c.el.offsetHeight;
+      }
+      for (const side of ['top', 'bottom'] as const) {
+        const row = items.filter((it) => it.on && it.c.side === side).sort((a, b) => a.x - b.x);
+        const left = row.map((it) => Math.min(Math.max(it.x - it.w / 2, PAD), W - it.w - PAD));
+        for (let k = 1; k < row.length; k++) left[k] = Math.max(left[k], left[k - 1] + row[k - 1].w + 10);
+        for (let k = row.length - 1; k >= 0; k--) {
+          const max = k === row.length - 1 ? W - row[k].w - PAD : left[k + 1] - row[k].w - 10;
+          left[k] = Math.max(PAD, Math.min(left[k], max));
+        }
+        row.forEach((it, k) => {
+          const top = side === 'top' ? PAD : H - it.h - PAD;
+          it.c.el.style.transform = `translate(${Math.round(left[k])}px, ${Math.round(top)}px)`;
+          const sx = Math.min(Math.max(it.x, left[k] + 8), left[k] + it.w - 8);
+          const sy = side === 'top' ? top + it.h + 1 : top - 1;
+          it.line.setAttribute('x1', sx.toFixed(1));
+          it.line.setAttribute('y1', sy.toFixed(1));
+          it.line.setAttribute('x2', it.x.toFixed(1));
+          it.line.setAttribute('y2', it.y.toFixed(1));
+        });
+      }
+      for (const it of items) {
+        it.c.el.style.visibility = it.on ? 'visible' : 'hidden';
+        it.line.style.visibility = it.on ? 'visible' : 'hidden';
+      }
+    },
+  };
 }

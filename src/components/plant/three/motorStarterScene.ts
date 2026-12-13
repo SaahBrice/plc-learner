@@ -3,7 +3,7 @@
 // and the pump set (motor M1, coupling, pump, discharge gauge). Units are centimetres.
 import * as THREE from 'three';
 import type { MotorStarter } from '../../../../plants/motorStarter';
-import { box, canvasTex, cyl, flat, label, mat, plate, setText, text, tube } from './kit';
+import { box, callout, canvasTex, cyl, flat, mat, plate, setText, text, tube } from './kit';
 import type { SceneBuilder } from './Scene3D';
 
 const ANTHRACITE = '#30353d';
@@ -512,12 +512,13 @@ export const buildMotorStarter: SceneBuilder = (scene, clickable) => {
   scene.add(needle);
 
   // ---------------- labels
-  const lPlc = label('<b>PLC</b> I/O cards', [CX - 0.5, CY + 37, 4]);
-  const lK1 = label('<b>K1</b> contactor', [CX + KX, CY + 2.5, 6]);
-  const lF2 = label('<b>F2</b> overload', [CX + KX, CY - 30.5, 6]);
-  const lSt = label('<b>S1 S0</b> push buttons', [SX, 88, 0]);
-  const lM1 = label('<b>M1</b> pump motor', [42, AY + 24, 0]);
-  for (const l of [lPlc, lK1, lF2, lSt, lM1]) scene.add(l.obj);
+  // anchors sit on the parts; the text stays in the top or bottom band, clear of the equipment
+  const lPlc = callout('<b>PLC</b> I/O cards', [CX - 0.5, CY + 22, -0.5]);
+  const lK1 = callout('<b>K1</b> contactor', [CX + KX + 3, CY + KY - 2, 1.5], 'bottom');
+  const lF2 = callout('<b>F2</b> overload', [CX + KX - 3, CY + KY - 13, 1], 'bottom');
+  const lSt = callout('<b>S1 S0</b> push buttons', [SX + 9, 80, 3]);
+  const lM1 = callout('<b>M1</b> motor', [30, AY + 17.5, 3]);
+  const lPI = callout('<b>PI</b> pressure', [67.5 + 3.8, AY + 32, 13], 'bottom');
   const f2State = document.createElement('span');
   lF2.el.append(' ', f2State);
   const m1State = document.createElement('span');
@@ -528,6 +529,7 @@ export const buildMotorStarter: SceneBuilder = (scene, clickable) => {
   let angle = 0;
   let flagY = 0;
   return {
+    callouts: [lPlc, lSt, lM1, lK1, lF2, lPI],
     views: [
       { label: 'Overview', pos: [16, 108, 250], target: [8, 48, 0] },
       { label: 'Cabinet', pos: [CX + 6, CY + 2, 86], target: [CX + 2, CY + 1, -4] },

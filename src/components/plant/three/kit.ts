@@ -1,7 +1,6 @@
 // Small helpers for the 3D plant scenes: matte materials with crisp outline edges, canvas-drawn
 // faceplates and HTML labels. The look stays flat and bright: no cast shadows, no bloom.
 import * as THREE from 'three';
-import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 
 const EDGE = new THREE.LineBasicMaterial({ color: 0x1b2330, transparent: true, opacity: 0.32 });
 
@@ -80,14 +79,18 @@ export function text(g: CanvasRenderingContext2D, s: string, x: number, y: numbe
   g.fillText(s, x, y);
 }
 
-/** An HTML label pinned to a point in the scene. */
-export function label(html: string, at: [number, number, number], cls = '') {
+export interface Callout {
+  el: HTMLDivElement;
+  anchor: THREE.Vector3;
+  side: 'top' | 'bottom';
+}
+
+/** A callout: small text kept in a band along the top or bottom edge, with a hairline arrow to `anchor`. */
+export function callout(html: string, anchor: [number, number, number], side: Callout['side'] = 'top'): Callout {
   const el = document.createElement('div');
-  el.className = `p3-tag ${cls}`;
+  el.className = 'p3-tag';
   el.innerHTML = html;
-  const obj = new CSS2DObject(el);
-  obj.position.set(...at);
-  return { obj, el };
+  return { el, anchor: new THREE.Vector3(...anchor), side };
 }
 
 /** Sets a label's text only when it changes, to keep the DOM quiet at 60 fps. */
