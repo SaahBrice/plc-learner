@@ -16,7 +16,7 @@ export function WiringView({ sensor, card, step }: Props) {
   const yP = 40; // +24 V rail
   const yM = 300; // 0 V rail
   const sx = 170; // sensor body centre x
-  const cx = 640; // card x
+  const cx = 610; // card x
   const yOut = 170; // signal wire height
   const comY = card === 'sinking' ? yM : yP; // where the card common goes
 
@@ -25,16 +25,16 @@ export function WiringView({ sensor, card, step }: Props) {
   const path =
     sensor === 'PNP'
       ? `${P} 60 ${yP} L ${sx - 40} ${yP} L ${sx - 40} 150 L ${sx + 22} 170 L ${cx} ${yOut} L ${L} ${yOut} L ${L} ${yM} L 60 ${yM}`
-      : `${P} 60 ${yP} L ${cx + 140} ${yP} L ${cx + 140} 256 L ${L} 256 L ${L} ${yOut} L ${cx} ${yOut} L ${sx + 10} ${yOut} L ${sx} 200 L ${sx} ${yM} L 60 ${yM}`;
+      : `${P} 60 ${yP} L ${cx + 215} ${yP} L ${cx + 215} 276 L ${L} 276 L ${L} ${yOut} L ${cx} ${yOut} L ${sx + 10} ${yOut} L ${sx} 200 L ${sx} ${yM} L 60 ${yM}`;
 
   return (
     <svg viewBox="0 0 860 340" className="wv-svg">
       {/* rails */}
-      <line x1={40} y1={yP} x2={820} y2={yP} className="wv-rail plus" />
+      <line x1={40} y1={yP} x2={845} y2={yP} className="wv-rail plus" />
       <text x={40} y={yP - 10} className="wv-label plus">
         +24 V
       </text>
-      <line x1={40} y1={yM} x2={820} y2={yM} className="wv-rail minus" />
+      <line x1={40} y1={yM} x2={845} y2={yM} className="wv-rail minus" />
       <text x={40} y={yM + 24} className="wv-label minus">
         0 V
       </text>
@@ -105,12 +105,12 @@ export function WiringView({ sensor, card, step }: Props) {
         {card === 'sinking' ? 'M (common)' : 'COM'}
       </text>
       <line x1={cx + 90} y1={246} x2={cx + 90} y2={comY === yM ? yM : 256} className="wv-wire" />
-      {card === 'sourcing' && <path d={`M ${cx + 90} 256 L ${cx + 140} 256 L ${cx + 140} ${yP}`} className="wv-wire" fill="none" />}
+      {card === 'sourcing' && <path d={`M ${cx + 90} 246 L ${cx + 90} 276 L ${cx + 215} 276 L ${cx + 215} ${yP}`} className="wv-wire" fill="none" />}
       <circle cx={cx + 170} cy={yOut} r={9} className={flowing ? 'wv-ind on' : 'wv-ind'} />
       <text x={cx + 170} y={yOut + 26} textAnchor="middle" className="wv-small">
         I0 LED
       </text>
-      <text x={cx - 34} y={250} textAnchor="end" className={flowing ? 'wv-state on' : 'wv-state'}>
+      <text x={cx + 78} y={288} textAnchor="end" className={flowing ? 'wv-state on' : 'wv-state'}>
         %IX0.0 = {flowing ? 'TRUE' : 'FALSE'}
       </text>
 

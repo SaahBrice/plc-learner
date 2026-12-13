@@ -38,6 +38,7 @@ export function simulatePredict(q: Predict): PredictRun {
     }
     while (si < steps.length && steps[si].at <= rt.time) {
       const st = steps[si++];
+      if (st.powerCycle) rt.powerCycle();
       for (const [id, on] of Object.entries(st.fault ?? {})) plant.setFault(id, on);
       for (const [k, v] of Object.entries(st.set ?? {})) {
         if (plant.operate(k, v)) continue;

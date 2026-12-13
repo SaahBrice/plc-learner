@@ -11,13 +11,13 @@ Repo: https://github.com/SaahBrice/plc-learner (public, branch main). Commit + p
 - [x] 5. Plants (plants/): framework, motorStarter, conveyor, tank (4–20 mA), trafficLight, fault hooks
 - [x] 6. Lab page: plant + editor + run/pause/step scan/step phase, tag table, timing diagram
 - [x] 7. Lesson engine port: program card, predict quiz, scenario-graded exercises, new animations (scan, ladder/relay, timing, wiring, loop), check-content rework. Verified with the hidden sampler lesson `/lesson/dev.sampler` (every card kind), screenshots of each animation, quiz, program card and both exercises, tsc clean, 82 tests, check-content OK, build OK
-- [ ] 8. Stage 1 Foundations content (content/stage1/, one file per substage)
-  - [ ] s1.1 What a PLC is
-  - [ ] s1.2 Digital I/O and 24 V
-  - [ ] s1.3 Relay logic to ladder
-  - [ ] s1.4 Analog signals
-  - [ ] s1.5 Tags and memory
-  - [ ] s1.6 Checkpoint: pump-station panel
+- [x] 8. Stage 1 Foundations content (content/stage1/, one file per substage): 14 lessons, 13 graded exercises, 9 predict quizzes. check-content all OK, 83 tests, screenshots of new animations and cards, one lesson completed end to end (stars, retry queue, Review)
+  - [x] s1.1 What a PLC is (why PLCs; the scan cycle up close)
+  - [x] s1.2 Digital I/O and 24 V (the 24 V world; NC stop and fail-safe; PNP/NPN, sinking/sourcing)
+  - [x] s1.3 Relay logic to ladder (series/parallel; hold-in circuit; reading a relay schematic)
+  - [x] s1.4 Analog signals (why 4–20 mA; raw counts to engineering units)
+  - [x] s1.5 Tags and memory (types and addresses; RETAIN and power cuts)
+  - [x] s1.6 Checkpoint: lift station exercise + troubleshooting mission
 - [ ] 9. Polish + verify (Playwright screenshots against the style rules)
 
 ## Notes
@@ -35,3 +35,11 @@ Repo: https://github.com/SaahBrice/plc-learner (public, branch main). Commit + p
 - `ramp(t0, v0, t1, v1)` in helpers draws a climbing number lane (timer ET) in timing animations; number lanes are stepped otherwise.
 - Hidden stages (`hidden: true`) are off the map and always unlocked; `courseLessons` drives unlocking and "next lesson".
 - Screenshots: `node shot.mjs "/lesson/<id>?card=N" out.png script.json` jumps straight to a card.
+
+### Stage 1 content (step 8)
+- Scenario and predict steps support `powerCycle: true` (non-RETAIN variables restart; plant keeps running).
+- Avoid naming a program variable like a plant probe (the tank has a `level` probe, so programs use `level_pct`).
+- Analog checks right after a `set: { level }` must be at the first scan (at: 10): a running pump moves the level by 0.06 % per scan.
+- Program cards accept `faults: true` to show the fault switches (used in 1.2.2 and 1.6.2).
+- Fill-in answers are matched case-insensitively.
+- Testing with Playwright writes to data/progress.json: reset it afterwards (POST /api/progress/reset, freenav off).

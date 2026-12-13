@@ -763,3 +763,4 @@ div.scn-head { cursor: default; }
 .la.schematic .la-rungs { width: auto; }
 .sol-panel .ld-static { border: 0; margin: 0; border-radius: 0; }
 .scn-hidden-why { font-weight: 400; font-size: 16px; }
+.minilab-prog .codeblock { margin: 0; font-size: 15px; }

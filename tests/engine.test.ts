@@ -265,3 +265,16 @@ describe('scenario runner', () => {
     expect(r.error?.message).toMatch(/already a plant I\/O tag/);
   });
 });
+
+describe('scenario power cycle', () => {
+  it('a power cycle clears ordinary variables and keeps RETAIN ones', async () => {
+    const { compileST } = await import('../engine/st/compile');
+    const { runScenario } = await import('../engine/scenario');
+    const prog = compileST('VAR n : INT; END_VAR\nVAR RETAIN r : INT; END_VAR\nn := n + 1; r := r + 1;', { globals: [] });
+    const res = runScenario(prog, undefined, {
+      name: 'pc',
+      steps: [{ at: 100, powerCycle: true }, { at: 100, expect: { n: { min: 10 }, r: { min: 10 } } }, { at: 150, expect: { n: { max: 6 }, r: { min: 14 } } }],
+    });
+    expect(res.checks.map((c) => c.passed)).toEqual([true, true, true, true]);
+  });
+});

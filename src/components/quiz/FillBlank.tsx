@@ -3,7 +3,7 @@ import type { Quiz } from '../../../content/types';
 import type { KindProps } from './QuizCard';
 
 type Q = Extract<Quiz, { kind: 'fill' }>;
-const norm = (s: string) => s.trim().replace(/\s+/g, ' ');
+const norm = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
 export const accepts = (spec: string, v: string) => spec.split('|').some((a) => norm(a) === norm(v));
 
 export function FillBlank({ quiz, checked, onChange }: KindProps<Q>) {
@@ -28,7 +28,7 @@ export function FillBlank({ quiz, checked, onChange }: KindProps<Q>) {
                   disabled={checked}
                   autoFocus={k === 0}
                   spellCheck={false}
-                  style={{ width: `${Math.max(4, vals[k].length + 1, quiz.answers[k].split('|')[0].length + 1)}ch` }}
+                  style={{ width: `${Math.max(5, vals[k].length + 3, quiz.answers[k].split('|')[0].length + 3)}ch` }}
                   onChange={(e) => update(k, e.target.value)}
                 />
                 {checked && !accepts(quiz.answers[k], vals[k]) && <span className="blank-fix">{quiz.answers[k].split('|')[0]}</span>}

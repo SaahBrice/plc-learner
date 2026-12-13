@@ -12,6 +12,8 @@ export interface ScenarioStep {
   at: number;
   /** operator actions or inputs: { START: true } presses Start */
   set?: Record<string, Value>;
+  /** switch the PLC off and on again: non-retentive variables restart from their initial values */
+  powerCycle?: boolean;
   /** fault injection: { wireBreak: true } */
   fault?: Record<string, boolean>;
   /** checks on outputs, variables (T1.Q) or plant probes (level) */
@@ -121,6 +123,7 @@ export function runScenario(program: CompiledProgram, plantDef: PlantDef | undef
     evaluate(rt.time);
     while (si < steps.length && steps[si].at <= rt.time) {
       const st = steps[si++];
+      if (st.powerCycle) rt.powerCycle();
       for (const [id, on] of Object.entries(st.fault ?? {})) plant?.setFault(id, on);
       for (const [k, v] of Object.entries(st.set ?? {})) {
         if (plant?.operate(k, v)) continue;

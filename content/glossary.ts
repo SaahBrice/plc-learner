@@ -60,4 +60,12 @@ export const glossary: Record<string, GlossaryEntry> = {
   forcing: { match: ['force', 'forcing', 'forced'], def: 'Overriding an I/O signal from the programming tool, regardless of the wiring or the program. Powerful for testing, dangerous on a live machine.' },
   interlock: { match: ['interlock', 'interlocks', 'interlocking'], def: 'A condition that prevents an action when it would be unsafe or damaging, e.g. a pump may not run while its tank is empty.' },
   hysteresis: { match: ['hysteresis', 'deadband'], def: 'Using two different thresholds for switching on and off, so a signal near one threshold does not make the output chatter.' },
+  optocoupler: { match: ['optocoupler', 'optocouplers', 'opto-isolator'], def: 'An LED and a phototransistor in one package. The input current lights the LED; the CPU side only sees light, so field wiring faults and noise cannot reach the processor.' },
+  selector: { match: ['selector switch', 'selector switches'], def: 'A rotary switch on a panel that stays where you turn it, e.g. Off/Auto. Unlike a push button it has no spring return.' },
+  pilotLamp: { match: ['pilot lamp', 'pilot lamps'], def: 'A small indicator light on a control panel: green for running, red or amber for fault. It tells the operator what the machine is doing.' },
+  jog: { match: ['jog', 'jogging', 'inching'], def: 'Running a motor only while a button is held, for positioning or testing. Release the button and the motor stops.' },
+  estop: { match: ['emergency stop', 'E-stop'], def: 'The red mushroom-head button that stops a machine in a hazard. It is wired normally closed and, on real machines, through a safety relay, not only through the PLC.' },
+  namur: { match: ['NAMUR NE 43', 'NE 43'], def: 'A process-industry recommendation for 4–20 mA signals: values below about 3.8 mA or above about 20.5 mA mean the measurement is not valid.' },
+  dataType: { match: ['data type', 'data types'], def: 'What kind of value a tag holds and how many bits it uses: BOOL (1 bit), INT (16-bit signed), DINT (32-bit signed), REAL (32-bit float), TIME (a duration).' },
+  startStop: { match: ['stop-dominant', 'start-dominant'], def: 'What a latching circuit does when Start and Stop are both pressed. In a stop-dominant circuit Stop wins, which is what any machine with people near it needs.' },
 };

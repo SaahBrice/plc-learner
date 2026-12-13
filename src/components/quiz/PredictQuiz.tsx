@@ -38,7 +38,7 @@ export function PredictQuiz({ quiz, checked, onChange }: KindProps<Q>) {
         <div className="predict-label">What happens</div>
         <ol>
           {quiz.steps
-            .filter((s) => s.set || s.fault || s.note)
+            .filter((s) => s.set || s.fault || s.powerCycle || s.note)
             .map((s, i) => (
               <li key={i}>
                 <span className="mono pt-at">{sec(s.at)}</span>
@@ -51,6 +51,7 @@ export function PredictQuiz({ quiz, checked, onChange }: KindProps<Q>) {
                         {k} := {formatValue(v)}
                       </code>
                     ))}
+                    {s.powerCycle && <code>PLC power cycled</code>}
                     {Object.keys(s.fault ?? {}).map((f) => (
                       <code key={f}>fault: {f}</code>
                     ))}
