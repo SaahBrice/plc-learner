@@ -47,7 +47,10 @@ function fences(md: string | undefined, where: string) {
     try {
       // FB boxes in a fence ({RS RUN_L}) declare their own instance
       const fbs = [...m[1].matchAll(/\{(\w+)\s+(\w+)/g)].filter(([, t]) => !/^(MOVE|ADD|SUB|MUL|DIV)$/i.test(t)).map(([, type, name]) => ({ name, type }));
-      ladderSnapshots(m[1], fbs, [{ note: '' }]);
+      // tags in math boxes ({ADD COUNT 1 -> COUNT}) are INTs
+      const ints = new Set<string>();
+      for (const [, body] of m[1].matchAll(/\{(?:MOVE|ADD|SUB|MUL|DIV)\s+([^}]*)\}/gi)) for (const w of body.match(/[A-Za-z_]\w*/g) ?? []) ints.add(w);
+      ladderSnapshots(m[1], [...fbs, ...[...ints].map((name) => ({ name, type: 'INT' }))], [{ note: '' }]);
     } catch (e) {
       fail(where, `ladder fence: ${(e as Error).message}`);
     }

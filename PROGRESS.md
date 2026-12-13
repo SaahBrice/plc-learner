@@ -37,7 +37,7 @@ Content (each substage: several lessons, many animations, many graded exercises)
 - [x] 2.1 Reading electrical drawings: 5 lessons, 42 cards (two circuits on one drawing; symbols by operating them; device tags and terminal numbers; current paths and the contact mirror; tracing a fault). Swept: no console errors, no overflow
 - [x] 2.2 From the drawing to the PLC: 3 lessons, 26 cards (where the logic went: PLC I/O drawing, status LEDs, feedback contact, welded-contactor discrepancy; translating a relay drawing to ladder by method on the oven; one coil one rung: double coil and jog/run). 3 graded exercises on wired plants. Swept: no console errors, no overflow
 - [x] 2.3 Latching (3 lessons, 26 cards): Set/Reset coils and rung-order dominance (jammed-Start story), SR/RS blocks, the supply-dip restart trap fixed by sealing with the feedback contact, RETAIN and power cycles, fault memory on the mixer. 3 exercises, 5 predicts; starters fail their scenarios; sweep clean
-- [ ] 2.4 Edges: one-shots, counting presses once
+- [x] 2.4 Edges (3 lessons, 25 cards): counting boxes not scans (level counter → 97), a hand-built edge from one memory bit, P/N contacts, the one-button toggle (two bugs), anti-tie-down Start combined with the feedback seal. Engine fix: edge memories now live in the runtime memory (they leaked between scenarios and restarts), with a test. Conveyor boxes are now placed on the entry eye
 - [ ] 2.5 Timers TON/TOF/TP: delays, pulses, star-delta drawn then programmed
 - [ ] 2.6 Counters: batching on the conveyor
 - [ ] 2.7 Interlocks: forward/reverse, permissives, mechanical + electrical interlock

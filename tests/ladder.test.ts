@@ -206,4 +206,17 @@ describe('ladder errors and warnings', () => {
     const p = compileLadder(ladder([], '[START]  (MOTOR)\n\n[PE]  (MOTOR)'), { globals: IO });
     expect(p.warnings[0].message).toMatch(/MOTOR is driven by 2 coils \(rungs 1, 2\)/);
   });
+
+  it('keeps edge memories per run, not per compiled program', () => {
+    const p = compileLadder(ladder([], '[P START]  (S MOTOR)'), { globals: IO });
+    const a = new Runtime(p, undefined, { globals: IO });
+    a.mem.set('START', true);
+    a.scan();
+    expect(a.mem.get('MOTOR')).toBe(true);
+    // a second run of the same compiled program must see the press as a fresh edge
+    const b = new Runtime(p, undefined, { globals: IO });
+    b.mem.set('START', true);
+    b.scan();
+    expect(b.mem.get('MOTOR')).toBe(true);
+  });
 });

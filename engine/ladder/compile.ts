@@ -159,6 +159,7 @@ export function compileLadder(src: LadderSource, opts: { globals?: GlobalTag[] }
   // Each returns a function (mem, now, powerIn) => powerOut. FB boxes are handled per column.
   type CellFn = (mem: Memory, now: number, p: boolean) => boolean;
 
+  const edgeStore = new WeakMap<Memory, Map<string, boolean>>();
   const rungFns = src.rungs.map((rung, ri) => compileRung(rung, ri));
 
   function compileRung(rung: Rung, ri: number) {
@@ -166,14 +167,19 @@ export function compileLadder(src: LadderSource, opts: { globals?: GlobalTag[] }
     const C = rung.cols;
     const fns: (CellFn | null)[][] = Array.from({ length: R }, () => Array(C).fill(null));
     const boxes: { r: number; c: number; run: (mem: Memory, now: number, pin: boolean[], out: boolean[]) => void }[] = [];
-    const edgeMem = new Map<string, boolean>();
+    // edge memories live with the runtime's memory, so every run (and every scenario) starts fresh
+    const edgeMem = (m: Memory) => {
+      let e = edgeStore.get(m);
+      if (!e) edgeStore.set(m, (e = new Map()));
+      return e;
+    };
 
     for (let r = 0; r < R; r++)
       for (let c = 0; c < C; c++) {
         const cell = rung.cells[cellKey(r, c)];
         if (!cell) continue;
                 const k = cellKey(r, c);
-        fns[r][c] = compileCell(cell, ri, r, c, k, edgeMem);
+        fns[r][c] = compileCell(cell, ri, r, c, `${ri}:${k}`, edgeMem);
         if (cell.t === 'fb') {
           const n = boxRows(cell.fbType);
           if (r + n > R) throw new LadderError(`The ${cell.fbType} box needs ${n} rows; add rows to this rung.`, ri, r, c);
@@ -223,7 +229,7 @@ export function compileLadder(src: LadderSource, opts: { globals?: GlobalTag[] }
     return { run, trace };
   }
 
-  function compileCell(cell: Cell, ri: number, r: number, c: number, key: string, edgeMem: Map<string, boolean>): CellFn | null {
+  function compileCell(cell: Cell, ri: number, r: number, c: number, key: string, edgeMem: (m: Memory) => Map<string, boolean>): CellFn | null {
     switch (cell.t) {
       case 'wire':
         return (_m, _n, p) => p;
@@ -236,8 +242,9 @@ export function compileLadder(src: LadderSource, opts: { globals?: GlobalTag[] }
         const rising = cell.kind === 'P';
         return (m, _n, p) => {
           const v = g(m) as boolean;
-          const prev = edgeMem.get(key) ?? false;
-          edgeMem.set(key, v);
+          const e = edgeMem(m);
+          const prev = e.get(key) ?? false;
+          e.set(key, v);
           return p && (rising ? v && !prev : !v && prev);
         };
       }
@@ -261,8 +268,9 @@ export function compileLadder(src: LadderSource, opts: { globals?: GlobalTag[] }
           default: {
             const rising = cell.kind === 'P';
             return (m, _n, p) => {
-              const prev = edgeMem.get(key) ?? false;
-              edgeMem.set(key, p);
+              const e = edgeMem(m);
+              const prev = e.get(key) ?? false;
+              e.set(key, p);
               set(m, rising ? p && !prev : !p && prev);
               return p;
             };

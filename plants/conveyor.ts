@@ -31,7 +31,8 @@ export class Conveyor extends BasePlant {
   private addBox() {
     const s = this.state;
     if (s.boxes.some((b) => b.x < BOX_CM * 1.6)) return false;
-    s.boxes.push({ id: s.nextId++, x: BOX_CM / 2 });
+    // placed on the entry eye, so PE_IN sees it even while the belt stands
+    s.boxes.push({ id: s.nextId++, x: BOX_CM / 2 + 1 });
     return true;
   }
 
