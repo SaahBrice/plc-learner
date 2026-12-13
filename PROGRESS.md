@@ -47,3 +47,18 @@ Repo: https://github.com/SaahBrice/plc-learner (public, branch main). Commit + p
 - Fill-in answers are matched case-insensitively.
 - Testing with Playwright writes to data/progress.json: reset it afterwards (POST /api/progress/reset, freenav off).
 - Card sweep: `node sweep.mjs '<json [[lessonId, cardCount], ...]>'` in the scratchpad (toggles free navigation on, then off again).
+
+## Visuals pilot (branch `visuals-3d`, 2026-12-13)
+- [x] three.js scene host (`src/components/plant/three/Scene3D.tsx`): gentle orbit (no wheel zoom, so the lesson still scrolls), camera presets, HTML labels, press-and-hold on 3D buttons, renders only while visible, falls back to 2D without WebGL
+- [x] Motor starter in 3D: open cabinet (PSU, CPU, DI/DO cards with live channel LEDs, MCB, K1 with O/I contact indicator and coil LED, F2 with trip flag, heat bar and clickable reset), push-button station, pump set with spinning coupling, discharge gauge, power-flow dashes on the motor cable, jam shake, burnt-winding smoke
+- [x] 2D/3D toggle in the plant footer (remembered); three.js lazy-loaded as its own chunk
+- [x] Labels as callouts: small text in top and bottom bands, spread so none overlaps, hairline arrows to the parts, hidden when the part is off-screen (user feedback: tags were too big and covered parts)
+- [x] Verified with screenshots: overview and presets, START press latches a seal-in, STOP, jam → F2 trip, lesson card layout, 2D fallback toggle
+- [x] User approved the pilot ("it is beautiful")
+- [x] Shared 3D parts (`three/parts3d.ts`): push buttons, pilot lamps, selector switches, beacon, I/O cards, mini PLC, pedestal station, liquid streams; footer actions (buttons, sliders) and toggle ops in the scene host
+- [x] Conveyor 3D: belt with scrolling texture and turning drums (slip shows as drum faster than belt), gear motor, photo-eyes with beams that stop at a box, dirty-lens fault, boxes dropping into the bin, Place-a-box and Feeder actions
+- [x] Pump station 3D: cut-away tank with see-through water, inlet valve XV1 with stream, process inflow slider, floats LSH/LSL that lift, LT1 with pulses and a live mA display, drain pump P1 with outflow, AUTO/OFF selector, alarm beacon, overflow and dry-run warnings
+- [x] Traffic lights 3D: crossroads, four signal heads, walk heads, PED button, NIGHT switch, cars that obey the lights (dark signals hold them), a pedestrian who crosses on WALK, conflict alert
+- [x] Training panel 3D: sloped desk with S1–S3, PB1–PB3, H1–H4, wired to a mini PLC with live LEDs; PB3 wire-break shows a cut
+- [x] Verified with live runs and screenshots on every plant; tsc, 83 tests, check-content and build all pass
+- [ ] Merge `visuals-3d` into `main` once the user is happy

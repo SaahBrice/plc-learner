@@ -766,3 +766,37 @@ div.scn-head { cursor: default; }
 .minilab-prog .codeblock { margin: 0; font-size: 15px; }
 .minilab-grid.stacked { grid-template-columns: 1fr; }
 .minilab-grid.stacked .minilab-plant { max-width: 620px; width: 100%; margin: 0 auto; }
+
+/* ---------- 3D plant scenes (three.js): flat, bright, outlined; no shadows or glows ---------- */
+.pv { position: relative; }
+.pv-mode { position: absolute; bottom: 8px; right: 10px; z-index: 3; display: flex; border: 1px solid var(--line2); border-radius: 8px; overflow: hidden; background: #fff; }
+.pv-mode button { border: 0; background: #fff; padding: 5px 12px; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; font-family: var(--mono); }
+.pv-mode button + button { border-left: 1px solid var(--line2); }
+.pv-mode button.on { background: var(--accent-bg); color: var(--accent); }
+.p3 { display: flex; flex-direction: column; }
+.p3-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; touch-action: none; }
+.p3-canvas { display: block; width: 100% !important; height: 100% !important; cursor: grab; }
+.p3-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.p3-leaders { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.p3-leaders line { stroke: #5b6880; stroke-width: .8; opacity: .85; }
+.p3-tag { position: absolute; left: 0; top: 0; font-size: 11.5px; line-height: 1.25; padding: 1px 5px; border-radius: 4px; background: rgba(255, 255, 255, .88); color: var(--muted); white-space: nowrap; }
+.p3-tag b { color: var(--text); font-family: var(--mono); margin-right: 2px; }
+.p3-tag .p3-ok { color: var(--ok); font-weight: 700; }
+.p3-tag .p3-bad { color: var(--bad); font-weight: 700; }
+.p3-tag .p3-num { color: var(--text); font-family: var(--mono); font-weight: 700; }
+.p3-bar { min-height: 46px; padding-right: 100px !important; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--line); background: var(--soft); }
+.p3-bar button { border: 1px solid var(--line2); background: #fff; border-radius: 7px; padding: 3px 11px; font-size: 13.5px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.p3-bar button.on { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+.p3-hint { margin-left: auto; font-size: 12.5px; color: var(--dim); }
+.p3-loading { display: grid; place-items: center; aspect-ratio: 16 / 9; color: var(--muted); font-size: 15px; }
+.p3-stage { container-type: inline-size; }
+@container (max-width: 560px) { .p3-tag { font-size: 10.5px; } }
+.p3-sep { width: 1px; align-self: stretch; background: var(--line2); margin: 0 4px; }
+.p3-bar button.act { color: var(--text); }
+.p3-bar button.act.on { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+.p3-range { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.p3-range input { width: 110px; accent-color: var(--accent); }
+.p3-range span { font-family: var(--mono); color: var(--text); min-width: 58px; }
+.p3-tag .p3-warn { color: var(--warn); font-weight: 700; }
+.p3-tag.p3-alert { background: var(--bad-bg); color: var(--bad); border: 1px solid #f6c9cb; font-weight: 700; }
+.p3-tag.p3-alert b { color: var(--bad); }
