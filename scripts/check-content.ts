@@ -30,11 +30,11 @@ const seen = (id: string, where: string) => {
   ids.add(id);
 };
 
-function compiles(src: Src, plant: string, where: string) {
+function compiles(src: Src, plant: string, where: string, warnOk = false) {
   if (!PLANTS[plant]) return fail(where, `unknown plant ${plant}`);
   try {
     const p = compileProgram(toProgram(src), PLANTS[plant]);
-    if ('warnings' in p && p.warnings.length) fail(where, `ladder warnings: ${p.warnings.map((w) => w.message).join('; ')}`);
+    if (!warnOk && 'warnings' in p && p.warnings.length) fail(where, `ladder warnings: ${p.warnings.map((w) => w.message).join('; ')}`);
   } catch (e) {
     fail(where, `does not compile: ${(e as Error).message}`);
   }
@@ -56,7 +56,7 @@ function checkCard(card: Card, where: string) {
   if (card.type === 'text' || card.type === 'tip' || card.type === 'caution') fences(card.body, where);
   if (card.type === 'program') {
     fences(card.body, where);
-    compiles(card.src, card.plant, where);
+    compiles(card.src, card.plant, where, card.broken);
   }
   if (card.type === 'schematic') {
     fences(card.body, where);

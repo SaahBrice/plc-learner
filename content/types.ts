@@ -13,7 +13,7 @@ export type Card =
   | { type: 'tip'; body: string; from?: string } // "Remember…" reminder of an earlier concept
   | { type: 'caution'; body: string }
   /** a runnable program on a plant (a mini lab); the learner may edit it */
-  | { type: 'program'; body?: string; plant: string; src: Src; show?: string[]; editable?: boolean; faults?: boolean }
+  | { type: 'program'; body?: string; plant: string; src: Src; show?: string[]; editable?: boolean; faults?: boolean; /** a deliberately faulty program shown as a bug to find: compiler warnings are expected */ broken?: boolean }
   // animations autoplay; loop (default true) restarts after a short pause. The body is the opening of step 1's note.
   | { type: 'animation'; body?: string; anim: AnimSpec; loop?: boolean; speedMs?: number }
   /** an electrical drawing the learner can operate (buttons, E-stops, overloads, welded contacts) */

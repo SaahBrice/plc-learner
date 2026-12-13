@@ -804,7 +804,8 @@ div.scn-head { cursor: default; }
 /* ---------- electrical drawings (IEC style) ---------- */
 .sch { display: flex; flex-direction: column; gap: 8px; }
 .sch-short { border: 1px solid #f6c9cb; background: var(--bad-bg); color: var(--bad); font-weight: 700; padding: 8px 12px; border-radius: 8px; font-size: 15px; }
-.sch-sheets { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; overflow-x: auto; }
+.sch-sheets { display: flex; flex-wrap: nowrap; gap: 14px; align-items: flex-start; }
+.sch-sheets > .sch-sheet { min-width: 0; flex: 0 1 auto; }
 .sch-sheet { border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 8px 8px 4px; max-width: 100%; overflow-x: auto; }
 .sch-title { font-size: 13px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; padding: 0 4px 4px; }
 .sch-blown { color: var(--bad); text-transform: none; letter-spacing: 0; }
@@ -866,6 +867,6 @@ div.scn-head { cursor: default; }
 /* wired plants: the drawing is the plant */
 .minilab-grid.stacked.wired .minilab-plant { max-width: none; }
 .pv-wired { padding: 8px 4px; display: flex; flex-direction: column; gap: 6px; background: #fff; }
-.pv-wired .sch-sheets { flex-wrap: nowrap; gap: 6px; }
-.pv-wired .sch-sheet { border: none; padding: 4px; min-width: 0; flex: 0 1 auto; }
+.pv-wired .sch-sheets { gap: 6px; }
+.pv-wired .sch-sheet { border: none; padding: 4px; }
 .pv-wired .live-sch-hint { flex: none; padding: 0 10px; }
