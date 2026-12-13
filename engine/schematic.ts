@@ -114,7 +114,6 @@ export const pt = (c: number, r: number) => `${c},${r}`;
 export const segKey = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 export const elId = (sheet: SheetDef, e: ElDef, i: number) => e.id ?? `${sheet.id}.${e.tag}.${i}`;
 
-const LOADS = new Set<ElKind>(['coil', 'timerCoil', 'lamp', 'motor3']);
 
 interface Edge {
   to: string;
@@ -143,6 +142,72 @@ export function checkDiagram(d: DiagramDef): string[] {
   return errs;
 }
 
+/** Does an element conduct, given its device's state? Loads never "conduct". */
+export function elementConducts(e: ElDef, d: DevState | undefined): boolean {
+  if (!d) return false;
+  switch (e.kind) {
+    case 'no':
+    case 'main3':
+    case 'star3':
+      return d.closed || d.welded;
+    case 'nc':
+      return !(d.closed || d.welded);
+    case 'tno':
+      return d.timed;
+    case 'tnc':
+      return !d.timed;
+    case 'pbNo':
+    case 'selNo':
+    case 'lsNo':
+      return d.pressed;
+    case 'pbNc':
+    case 'selNc':
+    case 'lsNc':
+    case 'estop':
+      return !d.pressed;
+    case 'olNc':
+      return !d.tripped;
+    case 'olNo':
+      return d.tripped;
+    case 'fuse':
+    case 'fuse3':
+    case 'mcb3':
+      return !d.blown;
+    case 'ol3':
+      return true;
+    default:
+      return false;
+  }
+}
+
+/** Unit wire segments of a sheet, rails included, as [pointA, pointB]. */
+export function sheetSegments(s: SheetDef): [string, string][] {
+  const out: [string, string][] = [];
+  const poly = (w: [number, number][]) => {
+    for (let k = 1; k < w.length; k++) {
+      const [c0, r0] = w[k - 1];
+      const [c1, r1] = w[k];
+      const n = Math.max(Math.abs(c1 - c0), Math.abs(r1 - r0));
+      for (let j = 0; j < n; j++) {
+        out.push([pt(c0 + Math.sign(c1 - c0) * j, r0 + Math.sign(r1 - r0) * j), pt(c0 + Math.sign(c1 - c0) * (j + 1), r0 + Math.sign(r1 - r0) * (j + 1))]);
+      }
+    }
+  };
+  poly([
+    [0, 0],
+    [s.cols - 1, 0],
+  ]);
+  if (s.kind === 'control')
+    poly([
+      [0, s.rows],
+      [s.cols - 1, s.rows],
+    ]);
+  for (const w of s.wires) poly(w);
+  return out;
+}
+
+export const LOAD_KINDS = new Set<ElKind>(['coil', 'timerCoil', 'lamp', 'motor3']);
+
 export class DiagramSim {
   readonly def: DiagramDef;
   dev: Record<string, DevState> = {};
@@ -165,73 +230,17 @@ export class DiagramSim {
 
   private buildWires(s: SheetDef) {
     const adj = new Map<string, Edge[]>();
-    const link = (a: string, b: string) => {
+    for (const [a, b] of sheetSegments(s)) {
       const key = segKey(a, b);
       (adj.get(a) ?? adj.set(a, []).get(a)!).push({ to: b, key });
       (adj.get(b) ?? adj.set(b, []).get(b)!).push({ to: a, key });
-    };
-    const poly = (w: [number, number][]) => {
-      for (let k = 1; k < w.length; k++) {
-        const [c0, r0] = w[k - 1];
-        const [c1, r1] = w[k];
-        const n = Math.max(Math.abs(c1 - c0), Math.abs(r1 - r0));
-        for (let j = 0; j < n; j++) {
-          const a = pt(c0 + Math.sign(c1 - c0) * j, r0 + Math.sign(r1 - r0) * j);
-          const b = pt(c0 + Math.sign(c1 - c0) * (j + 1), r0 + Math.sign(r1 - r0) * (j + 1));
-          link(a, b);
-        }
-      }
-    };
-    poly([
-      [0, 0],
-      [s.cols - 1, 0],
-    ]);
-    if (s.kind === 'control')
-      poly([
-        [0, s.rows],
-        [s.cols - 1, s.rows],
-      ]);
-    for (const w of s.wires) poly(w);
+    }
     return { adj, els: s.els.map((e, i) => ({ id: elId(s, e, i), e })) };
   }
 
   /** is this element conducting right now? */
   conducts(e: ElDef): boolean {
-    const d = this.dev[e.tag];
-    if (!d) return false;
-    switch (e.kind) {
-      case 'no':
-      case 'main3':
-      case 'star3':
-        return d.closed || d.welded;
-      case 'nc':
-        return !(d.closed || d.welded);
-      case 'tno':
-        return d.timed;
-      case 'tnc':
-        return !d.timed;
-      case 'pbNo':
-      case 'selNo':
-      case 'lsNo':
-        return d.pressed;
-      case 'pbNc':
-      case 'selNc':
-      case 'lsNc':
-      case 'estop':
-        return !d.pressed;
-      case 'olNc':
-        return !d.tripped;
-      case 'olNo':
-        return d.tripped;
-      case 'fuse':
-      case 'fuse3':
-      case 'mcb3':
-        return !d.blown;
-      case 'ol3':
-        return true;
-      default:
-        return false;
-    }
+    return elementConducts(e, this.dev[e.tag]);
   }
 
   /** Solves one sheet: potentials, powered loads, the current's route, shorts and motors. */
@@ -249,7 +258,7 @@ export class DiagramSim {
       const a = pt(e.at[0], e.at[1]);
       const b = pt(e.at[0], e.at[1] + len);
       if (e.kind === 'star3') star.add(b);
-      if (!LOADS.has(e.kind) && this.conducts(e)) add(a, b, id, e.swap);
+      if (!LOAD_KINDS.has(e.kind) && this.conducts(e)) add(a, b, id, e.swap);
     }
     const res: SheetResult = { live: new Set(), flow: new Set(), powered: new Set(), short: null, motors: {} };
     const dead = this.blownSheets.has(s.id);
@@ -307,7 +316,7 @@ export class DiagramSim {
       } else if (!dead) {
         const neg = reach([bottom]);
         for (const { id, e } of g.els) {
-          if (!LOADS.has(e.kind)) continue;
+          if (!LOAD_KINDS.has(e.kind)) continue;
           const a = pt(e.at[0], e.at[1]);
           const b = pt(e.at[0], e.at[1] + (e.len ?? 1));
           const on = (res.live.has(a) && neg.has(b)) || (res.live.has(b) && neg.has(a));
@@ -445,7 +454,7 @@ export class DiagramSim {
   /** Where each coil's contacts are used: the contact mirror printed under the coil. */
   mirror(tag: string): { kind: ElKind; pins?: [string, string]; sheet: string; col: number }[] {
     const out: { kind: ElKind; pins?: [string, string]; sheet: string; col: number }[] = [];
-    for (const s of this.def.sheets) for (const e of s.els) if (e.tag === tag && !LOADS.has(e.kind)) out.push({ kind: e.kind, pins: e.pins, sheet: s.id, col: e.at[0] + 1 });
+    for (const s of this.def.sheets) for (const e of s.els) if (e.tag === tag && !LOAD_KINDS.has(e.kind)) out.push({ kind: e.kind, pins: e.pins, sheet: s.id, col: e.at[0] + 1 });
     return out;
   }
 

@@ -7,12 +7,13 @@ import { Markdown } from '../../lib/Markdown';
 import { TermText } from '../../lib/terms';
 import { FillBlank } from './FillBlank';
 import { MultipleChoice } from './MultipleChoice';
+import { PickQuiz } from './PickQuiz';
 import { PredictQuiz } from './PredictQuiz';
 import { ReorderLines } from './ReorderLines';
 
 export interface KindProps<Q> { quiz: Q; checked: boolean; onChange: (correct: boolean | null) => void }
 
-const LABEL: Record<Quiz['kind'], string> = { mcq: 'Choose one', fill: 'Fill in the blanks', order: 'Put in order', predict: 'Predict what the PLC does' };
+const LABEL: Record<Quiz['kind'], string> = { mcq: 'Choose one', fill: 'Fill in the blanks', order: 'Put in order', predict: 'Predict what the PLC does', pick: 'Click on the drawing' };
 
 export function QuizCard({ quiz, onResult, retry }: { quiz: Quiz; onResult: (correct: boolean) => void; retry?: boolean }) {
   const [value, setValue] = useState<boolean | null>(null);
@@ -29,6 +30,7 @@ export function QuizCard({ quiz, onResult, retry }: { quiz: Quiz; onResult: (cor
       {quiz.kind === 'fill' && <FillBlank quiz={quiz} checked={checked} onChange={setValue} />}
       {quiz.kind === 'order' && <ReorderLines quiz={quiz} checked={checked} onChange={setValue} />}
       {quiz.kind === 'predict' && <PredictQuiz quiz={quiz} checked={checked} onChange={setValue} />}
+      {quiz.kind === 'pick' && <PickQuiz quiz={quiz} checked={checked} onChange={setValue} />}
       {!checked && (
         <button className="btn primary check" disabled={value === null} onClick={check}>Check</button>
       )}

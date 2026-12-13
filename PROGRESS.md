@@ -27,8 +27,8 @@ Repo: https://github.com/SaahBrice/plc-learner (public, branch main). Commit + p
 User wants MUCH more detail, animation and practice than Stage 1 ("i need lots of details!!!!"), plus the ability to read electrical drawings well. Every ladder pattern is tied to its IEC drawing.
 
 Platform:
-- [ ] S2-1 Schematic engine (`engine/schematic.ts`): IEC control and power circuits on a grid (current paths), devices (buttons, E-stop, selector, relays, contactors, timer relays, overload), relay solver with pull-in delays, current paths, 3-phase power circuits (DOL, reversing with phase-swap short detection, star-delta with star/delta/short), tests
-- [ ] S2-2 Schematic renderer: IEC 60617 symbols drawn vertically, path numbers, device tags (-S1, -K1), terminal numbers, contact mirror under coils, live potential colouring and moving current, press/hold buttons on the drawing; new card `schematic`, animation kind `schematic`, quiz kind `pick` (click elements on the drawing)
+- [x] S2-1 Schematic engine (`engine/schematic.ts`): IEC control and power circuits on a grid (current paths), devices (buttons, E-stop, selector, relays, contactors, timer relays, overload), relay solver with pull-in delays, current paths, 3-phase power circuits (DOL, reversing with phase-swap short detection, star-delta with star/delta/short), tests
+- [x] S2-2 Schematic renderer: IEC 60617 symbols drawn vertically, path numbers, device tags (-S1, -K1), terminal numbers, contact mirror under coils, live potential colouring and moving current, press/hold buttons on the drawing; new card `schematic`, animation kind `schematic`, quiz kind `pick` (click elements on the drawing)
 - [ ] S2-3 New plants: reversing motor (gate with limit switches), star-delta starter, E-stop/guard machine (mixer)
 - [ ] S2-4 Practice page: endless generated drills (drawing → ladder, ladder → predict, timer timing, read-the-drawing picks), mistakes come back more often, daily counter
 Content (each substage: several lessons, many animations, many graded exercises):

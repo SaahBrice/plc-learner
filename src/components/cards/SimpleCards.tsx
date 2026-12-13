@@ -1,3 +1,5 @@
+import type { DiagramDef } from '../../../engine/schematic';
+import { LiveSchematic } from '../schematic/LiveSchematic';
 import { motion } from 'framer-motion';
 import { useMemo, useState } from 'react';
 import type { AnimSpec, Src } from '../../../content/types';
@@ -70,6 +72,15 @@ export function AnimationCard({ body, anim, loop, speedMs }: { body?: string; an
   return (
     <div className="card-anim">
       <AnimationView anim={anim} loop={loop} speedMs={speedMs} intro={body} />
+    </div>
+  );
+}
+
+export function SchematicCard({ body, diagram, sheets, faults }: { body?: string; diagram: DiagramDef; sheets?: string[]; faults?: boolean }) {
+  return (
+    <div className="card-program">
+      {body && <Markdown>{body}</Markdown>}
+      <LiveSchematic def={diagram} sheets={sheets} faults={faults} />
     </div>
   );
 }

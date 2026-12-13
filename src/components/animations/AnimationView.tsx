@@ -1,6 +1,9 @@
 // Picks the right animation for a spec and wraps it in the shared player.
 import type { AnimSpec } from '../../../content/types';
 import { TimingDiagram } from '../timing/TimingDiagram';
+import { useMemo } from 'react';
+import { schematicSnapshots } from '../../../content/schematicSim';
+import { SchematicView } from '../schematic/SchematicView';
 import { LadderAnim } from './LadderAnim';
 import { LoopView } from './LoopView';
 import { ScanView } from './ScanView';
@@ -38,7 +41,18 @@ export function AnimationView({ anim, loop, speedMs, intro }: { anim: AnimSpec; 
       );
     case 'wiring':
       return <StepPlayer {...common} speedMs={speedMs ?? 3000}>{(i) => <WiringView sensor={anim.sensor} card={anim.card} step={anim.steps[i]} />}</StepPlayer>;
+    case 'schematic':
+      return <SchematicAnim anim={anim} common={common} speedMs={speedMs} />;
     case 'loop':
       return <StepPlayer {...common} speedMs={speedMs ?? 3000}>{(i) => <LoopView step={anim.steps[i]} />}</StepPlayer>;
   }
+}
+
+function SchematicAnim({ anim, common, speedMs }: { anim: Extract<AnimSpec, { kind: 'schematic' }>; common: Omit<Parameters<typeof StepPlayer>[0], 'children'>; speedMs?: number }) {
+  const snaps = useMemo(() => schematicSnapshots(anim.diagram, anim.steps), [anim]);
+  return (
+    <StepPlayer {...common} speedMs={speedMs ?? 3200}>
+      {(i) => <SchematicView def={anim.diagram} snap={snaps[i]} hl={anim.steps[i].hl} sheets={anim.sheets} />}
+    </StepPlayer>
+  );
 }

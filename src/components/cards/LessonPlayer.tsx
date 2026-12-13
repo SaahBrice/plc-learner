@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Card } from '../../../content/types';
 import { QuizCard } from '../quiz/QuizCard';
 import { ExerciseCard } from './ExerciseCard';
-import { AnimationCard, CautionCard, ProgramCard, TextCard, TipCard } from './SimpleCards';
+import { AnimationCard, SchematicCard, CautionCard, ProgramCard, TextCard, TipCard } from './SimpleCards';
 
 export interface LessonOutcome { mistakes: string[]; usedSolution: boolean; stars: number }
 
@@ -67,12 +67,13 @@ export function LessonPlayer({ cards, title, onExit, onFinish, onItemResult, sta
       case 'caution': return <CautionCard {...card} />;
       case 'program': return <ProgramCard {...card} />;
       case 'animation': return <AnimationCard {...card} />;
+      case 'schematic': return <SchematicCard {...card} />;
       case 'quiz': return <QuizCard quiz={card.quiz} retry={isRetry} onResult={(ok) => result(ok, card.id)} />;
       case 'exercise': return <ExerciseCard id={card.id} exercise={card.exercise} onResult={(ok, sol) => { if (sol) setUsedSolution(true); result(ok, card.id); }} />;
     }
   }, [pos, cardIdx]);
 
-  const wide = card.type === 'exercise' || card.type === 'animation' || card.type === 'program' || (card.type === 'quiz' && card.quiz.kind === 'predict');
+  const wide = card.type === 'exercise' || card.type === 'animation' || card.type === 'program' || card.type === 'schematic' || (card.type === 'quiz' && (card.quiz.kind === 'predict' || card.quiz.kind === 'pick'));
 
   return (
     <div className="player">

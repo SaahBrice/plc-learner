@@ -2,6 +2,8 @@
 // Card rule: a short optional title + body. Keep it lean.
 import type { ScenarioStep, Scenario } from '../engine/scenario';
 import type { Value, VarDecl } from '../engine/types';
+import type { DiagramDef } from '../engine/schematic';
+import type { SchStep } from './schematicSim';
 
 /** A program as lessons write it: ST source, or ladder in the text notation (see engine/ladder/model.ts). */
 export type Src = { lang: 'st'; code: string } | { lang: 'ladder'; text: string; vars?: VarDecl[] };
@@ -14,6 +16,8 @@ export type Card =
   | { type: 'program'; body?: string; plant: string; src: Src; show?: string[]; editable?: boolean; faults?: boolean }
   // animations autoplay; loop (default true) restarts after a short pause. The body is the opening of step 1's note.
   | { type: 'animation'; body?: string; anim: AnimSpec; loop?: boolean; speedMs?: number }
+  /** an electrical drawing the learner can operate (buttons, E-stops, overloads, welded contacts) */
+  | { type: 'schematic'; body?: string; diagram: DiagramDef; sheets?: string[]; faults?: boolean }
   | { type: 'quiz'; id: string; quiz: Quiz }
   | { type: 'exercise'; id: string; exercise: Exercise };
 
@@ -27,7 +31,9 @@ export type Quiz =
    * Predict: the program runs against the plant (or bare I/O) with the given input timeline; the learner
    * predicts each asked signal. The answer key comes from the simulation itself, so it is always right.
    */
-  | { kind: 'predict'; question: string; plant: string; src: Src; steps: ScenarioStep[]; ask: PredictAsk[]; show?: string[]; explain: string };
+  | { kind: 'predict'; question: string; plant: string; src: Src; steps: ScenarioStep[]; ask: PredictAsk[]; show?: string[]; explain: string }
+  /** click elements on a drawing; `answer` lists element ids (ElDef.id); `state` presets buttons/faults first */
+  | { kind: 'pick'; question: string; diagram: DiagramDef; sheets?: string[]; state?: Omit<SchStep, 'note'>; answer: string[]; explain: string };
 
 export interface PredictAsk {
   key: string; // signal or variable, e.g. MOTOR or T1.Q
@@ -62,7 +68,9 @@ export type AnimSpec =
   /** a 3-wire sensor wired to a digital input card, with the current path */
   | { kind: 'wiring'; sensor: 'PNP' | 'NPN'; card: 'sinking' | 'sourcing'; steps: WiringStep[] }
   /** a 4–20 mA current loop from transmitter to analog card, with scaling */
-  | { kind: 'loop'; steps: LoopStep[] };
+  | { kind: 'loop'; steps: LoopStep[] }
+  /** an electrical drawing operated step by step: buttons, trips, welds, waits */
+  | { kind: 'schematic'; diagram: DiagramDef; sheets?: string[]; steps: SchStep[] };
 
 export interface ScanStep {
   /** the phase that is happening in this step; 'idle' = between scans */

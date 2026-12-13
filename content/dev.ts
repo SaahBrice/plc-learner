@@ -2,6 +2,7 @@
 // It is not on the stage map; it exists so the lesson engine can be checked end to end.
 import { ld, ramp, st } from './helpers';
 import type { Stage } from './types';
+import { dolStarter } from './diagrams';
 
 const sealIn = ld()`
 // Start pulls the motor in; its own contact holds it in
@@ -24,6 +25,26 @@ export const devStage: Stage = {
           id: 'dev.sampler',
           title: 'Sampler of every card',
           cards: [
+            { type: 'schematic', body: 'A DOL starter you can operate.', diagram: dolStarter(), faults: true },
+            {
+              type: 'animation',
+              body: 'The starter, step by step.',
+              anim: {
+                kind: 'schematic',
+                diagram: dolStarter(),
+                steps: [
+                  { note: 'At rest.', hl: ['S1'] },
+                  { ops: { S1: true }, note: 'S1 pressed: K1 pulls in.', hl: ['S1', 'K1'] },
+                  { ops: { S1: false }, note: 'S1 released: 13-14 holds.', hl: ['K1'] },
+                  { trip: { F2: true }, note: 'F2 trips.', hl: ['F2'] },
+                ],
+              },
+            },
+            {
+              type: 'quiz',
+              id: 'dev.pick',
+              quiz: { kind: 'pick', question: 'Click the contact that keeps K1 in after S1 is released.', diagram: dolStarter(), sheets: ['ctl'], answer: ['K1hold'], explain: 'K1 13-14 in path 2.' },
+            },
             {
               type: 'text',
               title: 'Text with code',

@@ -8,6 +8,14 @@ import { simulatePredict } from '../content/predict';
 import type { Card, Src } from '../content/types';
 import { compileProgram } from '../engine/program';
 import { PLANTS } from '../plants';
+import { checkDiagram, elId, type DiagramDef } from '../engine/schematic';
+import { schematicSnapshots } from '../content/schematicSim';
+
+function drawing(d: DiagramDef, where: string, tags: string[] = []) {
+  for (const e of checkDiagram(d)) fail(where, `drawing: ${e}`);
+  for (const t of tags) if (!d.devices.some((x) => x.tag === t)) fail(where, `drawing has no device ${t}`);
+}
+const elementIds = (d: DiagramDef) => new Set(d.sheets.flatMap((s) => s.els.map((e, i) => elId(s, e, i))));
 
 const only = process.argv[2]; // optional: lesson id prefix, e.g. s1.2
 let errors = 0;
@@ -50,9 +58,21 @@ function checkCard(card: Card, where: string) {
     fences(card.body, where);
     compiles(card.src, card.plant, where);
   }
+  if (card.type === 'schematic') {
+    fences(card.body, where);
+    drawing(card.diagram, where);
+  }
   if (card.type === 'animation') {
     const a = card.anim;
     if (a.steps.length < 2) fail(where, 'animation needs at least 2 steps');
+    if (a.kind === 'schematic') {
+      drawing(a.diagram, where, a.steps.flatMap((s) => [...Object.keys(s.ops ?? {}), ...Object.keys(s.trip ?? {}), ...Object.keys(s.weld ?? {}), ...(s.hl ?? [])]));
+      try {
+        schematicSnapshots(a.diagram, a.steps);
+      } catch (e) {
+        fail(where, `drawing animation: ${(e as Error).message}`);
+      }
+    }
     if (a.kind === 'ladder') {
       try {
         ladderSnapshots(a.src.text, a.src.vars ?? [], a.steps, a.schematic);
@@ -76,6 +96,12 @@ function checkCard(card: Card, where: string) {
       if (blanks !== q.answers.length) fail(where, `fill has ${blanks} blanks but ${q.answers.length} answers`);
     }
     if (q.kind === 'order' && q.lines.length < 3) fail(where, 'order quiz needs at least 3 lines');
+    if (q.kind === 'pick') {
+      drawing(q.diagram, where, [...Object.keys(q.state?.ops ?? {}), ...Object.keys(q.state?.trip ?? {})]);
+      const known = elementIds(q.diagram);
+      for (const a of q.answer) if (!known.has(a)) fail(where, `pick answer ${a} is not an element id`);
+      if (!q.answer.length) fail(where, 'pick quiz needs at least one answer');
+    }
     if (q.kind === 'predict') {
       try {
         const r = simulatePredict(q);

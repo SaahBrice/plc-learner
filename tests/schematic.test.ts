@@ -144,7 +144,7 @@ const selectors: SheetDef = {
   ],
   wires: [],
 };
-const devs = ['S1', 'S2', 'S3'].map((t) => ({ tag: t, kind: 'selector' as const, desc: t })).concat(['K1', 'K2', 'K3'].map((t) => ({ tag: t, kind: 'contactor' as const, desc: t })));
+const devs: DiagramDef['devices'] = [...['S1', 'S2', 'S3'].map((t) => ({ tag: t, kind: 'selector' as const, desc: t })), ...['K1', 'K2', 'K3'].map((t) => ({ tag: t, kind: 'contactor' as const, desc: t }))];
 
 describe('schematic: reversing power circuit', () => {
   const rev: DiagramDef = {
