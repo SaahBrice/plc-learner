@@ -791,3 +791,12 @@ div.scn-head { cursor: default; }
 .p3-loading { display: grid; place-items: center; aspect-ratio: 16 / 9; color: var(--muted); font-size: 15px; }
 .p3-stage { container-type: inline-size; }
 @container (max-width: 560px) { .p3-tag { font-size: 10.5px; } }
+.p3-sep { width: 1px; align-self: stretch; background: var(--line2); margin: 0 4px; }
+.p3-bar button.act { color: var(--text); }
+.p3-bar button.act.on { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+.p3-range { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.p3-range input { width: 110px; accent-color: var(--accent); }
+.p3-range span { font-family: var(--mono); color: var(--text); min-width: 58px; }
+.p3-tag .p3-warn { color: var(--warn); font-weight: 700; }
+.p3-tag.p3-alert { background: var(--bad-bg); color: var(--bad); border: 1px solid #f6c9cb; font-weight: 700; }
+.p3-tag.p3-alert b { color: var(--bad); }

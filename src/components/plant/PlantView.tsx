@@ -1,4 +1,4 @@
-import { Fragment, Suspense, lazy, useEffect, useState, type LazyExoticComponent } from 'react';
+import { Fragment, Suspense, lazy, useEffect, useState } from 'react';
 import type { PlantInstance } from '../../../engine/plant';
 import { formatValue, type Value } from '../../../engine/types';
 import type { PlantViewProps } from './parts';
@@ -17,9 +17,8 @@ const VIEWS: Record<string, (p: PlantViewProps) => JSX.Element> = {
 };
 
 // 3D scenes load on demand, so three.js stays out of the main bundle.
-const VIEWS_3D: Partial<Record<string, LazyExoticComponent<(p: PlantViewProps) => JSX.Element>>> = {
-  motorStarter: lazy(() => import('./three/MotorStarter3D')),
-};
+const Plant3D = lazy(() => import('./three/Plant3D'));
+const IDS_3D = new Set(['motorStarter', 'conveyor', 'tank', 'trafficLight', 'panel']);
 
 const MODE_KEY = 'plc.plantView';
 const modeListeners = new Set<(m: string) => void>();
@@ -40,7 +39,7 @@ function useViewMode(): [string, (m: string) => void] {
 
 export function PlantView({ plant, onOperate }: PlantViewProps) {
   const V = VIEWS[plant.def.id];
-  const V3 = VIEWS_3D[plant.def.id];
+  const V3 = IDS_3D.has(plant.def.id) ? Plant3D : undefined;
   const [mode, setMode] = useViewMode();
   const flat = V ? <V plant={plant} onOperate={onOperate} /> : <div className="pv-missing">No drawing for {plant.def.title}</div>;
   return (

@@ -1,6 +1,6 @@
 // Hosts a three.js plant scene: renderer, camera with gentle orbit, callout labels, camera presets,
 // press-and-hold on 3D push buttons, and a render loop that reads the live plant every frame.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { PlantInstance } from '../../../../engine/plant';
@@ -9,8 +9,14 @@ import { disposeScene, type Callout } from './kit';
 
 export interface Op {
   name: string;
-  kind: 'hold' | 'tap';
+  /** hold: TRUE while pressed · tap: a TRUE/FALSE pulse · toggle: flips the value `get` reads */
+  kind: 'hold' | 'tap' | 'toggle';
+  get?: (p: PlantInstance) => boolean;
 }
+/** Operator actions shown in the footer bar, for things that are not panel devices. */
+export type Extra =
+  | { kind: 'button'; label: (p: PlantInstance) => string; active?: (p: PlantInstance) => boolean; run: (p: PlantInstance, op: PlantViewProps['onOperate']) => void }
+  | { kind: 'range'; label: string; unit: string; min: number; max: number; step: number; get: (p: PlantInstance) => number; set: (op: PlantViewProps['onOperate'], v: number) => void };
 export interface CamView {
   label: string;
   pos: [number, number, number];
@@ -20,6 +26,7 @@ export interface BuiltScene {
   update(plant: PlantInstance, dt: number, t: number): void;
   views: CamView[];
   callouts: Callout[];
+  extras?: Extra[];
 }
 export type SceneBuilder = (scene: THREE.Scene, clickable: (obj: THREE.Object3D, op: Op) => void) => BuiltScene;
 
@@ -31,6 +38,8 @@ export function Scene3D({ plant, onOperate, build, fallback }: PlantViewProps & 
   opRef.current = onOperate;
   const [failed, setFailed] = useState(false);
   const [views, setViews] = useState<CamView[]>([]);
+  const [extras, setExtras] = useState<Extra[]>([]);
+  const [, bump] = useReducer((x: number) => x + 1, 0);
   const [active, setActive] = useState(0);
   const go = useRef<(i: number) => void>(() => {});
 
@@ -67,6 +76,7 @@ export function Scene3D({ plant, onOperate, build, fallback }: PlantViewProps & 
       clickables.push(obj);
     });
     setViews(built.views);
+    setExtras(built.extras ?? []);
     const leaders = makeLeaders(labels, built.callouts);
 
     // Buttons first: this listener must run before OrbitControls' own, so a press does not orbit.
@@ -89,6 +99,8 @@ export function Scene3D({ plant, onOperate, build, fallback }: PlantViewProps & 
       if (op.kind === 'hold') {
         held = op.name;
         opRef.current(op.name, true);
+      } else if (op.kind === 'toggle') {
+        opRef.current(op.name, !op.get?.(plantRef.current));
       } else {
         opRef.current(op.name, true);
         opRef.current(op.name, false);
@@ -196,6 +208,39 @@ export function Scene3D({ plant, onOperate, build, fallback }: PlantViewProps & 
             {v.label}
           </button>
         ))}
+        {extras.length > 0 && <span className="p3-sep" />}
+        {extras.map((x, i) =>
+          x.kind === 'button' ? (
+            <button
+              key={i}
+              className={x.active?.(plant) ? 'act on' : 'act'}
+              onClick={() => {
+                x.run(plantRef.current, opRef.current);
+                bump();
+              }}
+            >
+              {x.label(plant)}
+            </button>
+          ) : (
+            <label key={i} className="p3-range">
+              {x.label}
+              <input
+                type="range"
+                min={x.min}
+                max={x.max}
+                step={x.step}
+                value={x.get(plant)}
+                onChange={(e) => {
+                  x.set(opRef.current, Number(e.target.value));
+                  bump();
+                }}
+              />
+              <span>
+                {x.get(plant)} {x.unit}
+              </span>
+            </label>
+          ),
+        )}
       </div>
     </div>
   );
@@ -227,7 +272,7 @@ function makeLeaders(host: HTMLElement, callouts: Callout[]) {
         v.copy(it.c.anchor).project(camera);
         it.x = ((v.x + 1) / 2) * W;
         it.y = ((1 - v.y) / 2) * H;
-        it.on = v.z < 1 && it.x > 2 && it.x < W - 2 && it.y > 2 && it.y < H - 2;
+        it.on = !it.c.hidden && v.z < 1 && it.x > 2 && it.x < W - 2 && it.y > 2 && it.y < H - 2;
         it.w = it.c.el.offsetWidth;
         it.h = it.c.el.offsetHeight;
       }

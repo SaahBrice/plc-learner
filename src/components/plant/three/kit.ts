@@ -83,6 +83,8 @@ export interface Callout {
   el: HTMLDivElement;
   anchor: THREE.Vector3;
   side: 'top' | 'bottom';
+  /** set to hide the callout, e.g. a warning that only matters in a fault */
+  hidden?: boolean;
 }
 
 /** A callout: small text kept in a band along the top or bottom edge, with a hairline arrow to `anchor`. */

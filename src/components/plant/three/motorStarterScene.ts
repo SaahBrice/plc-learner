@@ -4,14 +4,11 @@
 import * as THREE from 'three';
 import type { MotorStarter } from '../../../../plants/motorStarter';
 import { box, callout, canvasTex, cyl, flat, mat, plate, setText, text, tube } from './kit';
+import { ANTHRACITE, LED_OFF, LED_ON, ground, ioCard, led, ledOffMat as ledOff, ledOnMat as ledOn, legend, pedestalStation, pilotLamp, pushButton, screwRow, type V3 } from './parts3d';
 import type { SceneBuilder } from './Scene3D';
 
-const ANTHRACITE = '#30353d';
 const LIGHT = '#e4e7eb';
-const LED_ON = '#22e07a';
-const LED_OFF = '#4a515c';
 
-type V3 = [number, number, number];
 
 // ------------------------------------------------------------------ cabinet pieces
 
@@ -36,65 +33,10 @@ function duct(len: number, horizontal: boolean, at: V3) {
   return box(horizontal ? len : W, horizontal ? W : len, D, m, at);
 }
 
-function screwRow(g: CanvasRenderingContext2D, y: number, n: number, W: number, light = false) {
-  const step = W / n;
-  for (let i = 0; i < n; i++) {
-    const x = step * (i + 0.5);
-    g.fillStyle = light ? '#9aa2ad' : '#1b1f25';
-    g.fillRect(x - step * 0.36, y - step * 0.36, step * 0.72, step * 0.72);
-    g.fillStyle = light ? '#d7dbe0' : '#6b737e';
-    g.beginPath();
-    g.arc(x, y, step * 0.22, 0, Math.PI * 2);
-    g.fill();
-  }
-}
-
-/** A DI or DO card: 8 channel LEDs with their address and tag printed beside them. */
-function ioCard(title: string, rows: string[], at: V3) {
-  const W = 9;
-  const H = 18;
-  const rowY = (i: number) => 0.27 + i * 0.075;
-  const face = canvasTex(W, H, 40, (g, w, h) => {
-    g.fillStyle = ANTHRACITE;
-    g.fillRect(0, 0, w, h);
-    screwRow(g, h * 0.05, 5, w);
-    screwRow(g, h * 0.95, 5, w);
-    text(g, title, w * 0.08, h * 0.16, 30, '#ffffff', { weight: 800 });
-    for (let i = 0; i < 8; i++) {
-      g.fillStyle = '#1b1f25';
-      g.fillRect(w * 0.08, h * rowY(i) - 11, 34, 22);
-      text(g, rows[i] ?? '', w * 0.3, h * rowY(i), 25, rows[i] ? '#e6e9ee' : '#7b8390', { mono: true, weight: 600 });
-    }
-  });
-  const g = new THREE.Group();
-  g.position.set(...at);
-  g.add(plate(W, H, 9, mat(ANTHRACITE), face));
-  const leds: THREE.Mesh[] = [];
-  for (let i = 0; i < 8; i++) {
-    const led = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.45, 0.3), flat(LED_OFF));
-    led.position.set(-W / 2 + 0.08 * W + 0.42, H / 2 - rowY(i) * H, 4.6);
-    g.add(led);
-    leds.push(led);
-  }
-  return { g, leds };
-}
-
-function led(at: V3, color: string, size = 0.7) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(size, size * 0.6, 0.3), flat(color));
-  m.position.set(...at);
-  return m;
-}
-
 // ------------------------------------------------------------------ the scene
 
 export const buildMotorStarter: SceneBuilder = (scene, clickable) => {
-  // floor
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(900, 600), mat('#f4f6f9', 0.95));
-  floor.rotation.x = -Math.PI / 2;
-  scene.add(floor);
-  const grid = new THREE.GridHelper(600, 60, 0xe1e5eb, 0xe8ebf0);
-  grid.position.y = 0.05;
-  scene.add(grid);
+  ground(scene);
 
   // ---------------- cabinet: 64 × 76 × 24, on a stand, door open
   const CX = -58;
@@ -196,8 +138,6 @@ export const buildMotorStarter: SceneBuilder = (scene, clickable) => {
   const di = ioCard('DI 8', ['I0.0 START', 'I0.1 STOP', 'I0.2 OL', 'I0.3 AUX'], [-0.5, 16.5, rowZ]);
   const dq = ioCard('DO 8', ['Q0.0 MOTOR', 'Q0.1 RUN', 'Q0.2 FAULT'], [9.5, 16.5, rowZ]);
   cab.add(di.g, dq.g);
-  const ledOn = flat(LED_ON);
-  const ledOff = flat(LED_OFF);
 
   // control wiring from the cards down into the middle duct
   const blue = mat('#1f4fbf', 0.55);
@@ -354,52 +294,15 @@ export const buildMotorStarter: SceneBuilder = (scene, clickable) => {
 
   // ---------------- push-button station on a pedestal
   const SX = -12;
-  const st = new THREE.Group();
-  st.position.set(SX, 64, 0);
-  scene.add(st);
-  scene.add(box(3.2, 44, 3.2, steel, [SX, 22, 0]));
-  scene.add(box(12, 0.8, 12, steel, [SX, 0.4, 0]));
-  st.add(box(18, 40, 10, mat('#e2e5e9', 0.65)));
-  const legend = (s: string, at: V3) => {
-    const t = canvasTex(7, 2, 40, (g, w, h) => {
-      g.fillStyle = '#f8f8f6';
-      g.fillRect(0, 0, w, h);
-      text(g, s, w / 2, h / 2 + 2, 40, '#111827', { align: 'center', weight: 800 });
-    });
-    st.add(plate(7, 2, 0.3, mat('#d4d8de'), t, at));
-  };
-  const ring = mat('#1f2329', 0.5, 0.2);
-  // lamps H1 (green) and H2 (red)
-  const lens = (on: string, off: string) => ({ on: new THREE.MeshStandardMaterial({ color: on, emissive: on, emissiveIntensity: 0.85, roughness: 0.35 }), off: mat(off, 0.35) });
-  const h1m = lens('#4ade80', '#245c3b');
-  const h2m = lens('#f87171', '#6b2a2a');
-  const lamp = (x: number, m: THREE.Material) => {
-    st.add(cyl(2.7, 1.2, ring, 'z', [x, 13, 5.6]));
-    const l = new THREE.Mesh(new THREE.SphereGeometry(2.1, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), m);
-    l.rotation.x = Math.PI / 2;
-    l.position.set(x, 13, 6.1);
-    st.add(l);
-    return l;
-  };
-  const h1 = lamp(-4.4, h1m.off);
-  const h2 = lamp(4.4, h2m.off);
-  legend('RUN', [-4.4, 8.6, 5.15]);
-  legend('FAULT', [4.4, 8.6, 5.15]);
-  // START S1 (green, flush) and STOP S0 (red mushroom)
-  st.add(cyl(3.3, 1.2, ring, 'z', [0, 1, 5.6]));
-  const start = cyl(2.5, 1.6, mat('#16a34a', 0.45), 'z', [0, 1, 6.6]);
-  st.add(start);
-  clickable(start, { name: 'START', kind: 'hold' });
-  legend('START', [0, -3.6, 5.15]);
-  st.add(cyl(3.3, 1.2, ring, 'z', [0, -11, 5.6]));
-  const stop = new THREE.Group();
-  stop.position.set(0, -11, 6.4);
-  stop.add(cyl(1.6, 1.6, mat('#991b1b', 0.5), 'z', [0, 0, 0.4], 32, false));
-  stop.add(cyl(4.3, 1.8, mat('#dc2626', 0.45), 'z', [0, 0, 1.6], 48, true, 3.9));
-  st.add(stop);
-  clickable(stop, { name: 'STOP', kind: 'hold' });
-  legend('STOP', [0, -16.6, 5.15]);
-  const START_Z = 6.6;
+  const st = pedestalStation(scene, SX, 0, 18, 40, 84);
+  const h1 = pilotLamp(st, [-4.4, 13, 0], '#4ade80', '#245c3b');
+  const h2 = pilotLamp(st, [4.4, 13, 0], '#f87171', '#6b2a2a');
+  legend(st, 'RUN', [-4.4, 8.6, 0]);
+  legend(st, 'FAULT', [4.4, 8.6, 0]);
+  const start = pushButton(st, [0, 1, 0], '#16a34a', { name: 'START', kind: 'hold' }, clickable);
+  legend(st, 'START', [0, -3.6, 0]);
+  const stop = pushButton(st, [0, -11, 0], '#dc2626', { name: 'STOP', kind: 'hold' }, clickable, true);
+  legend(st, 'STOP', [0, -16.6, 0]);
 
   // ---------------- pump set: base frame, motor M1, coupling, pump, pipes
   const AY = 17; // shaft height
@@ -554,10 +457,10 @@ export const buildMotorStarter: SceneBuilder = (scene, clickable) => {
       setText(f2State, s.tripped ? 'TRIPPED' : 'healthy');
       f2State.className = s.tripped ? 'p3-bad' : 'p3-ok';
 
-      h1.material = p.out.LAMP_RUN ? h1m.on : h1m.off;
-      h2.material = p.out.LAMP_FAULT ? h2m.on : h2m.off;
-      start.position.z = p.operator.START ? START_Z - 0.9 : START_Z;
-      stop.position.z = p.operator.STOP ? 5.3 : 6.4;
+      h1.set(!!p.out.LAMP_RUN);
+      h2.set(!!p.out.LAMP_FAULT);
+      start.set(!!p.operator.START);
+      stop.set(!!p.operator.STOP);
 
       // the shaft turns at a visible fraction of real speed (24 rev/s would only strobe)
       angle += (s.speed / 1450) * Math.PI * 2 * 2.2 * dt;
