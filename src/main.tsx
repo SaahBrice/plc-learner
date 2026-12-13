@@ -4,14 +4,11 @@ import { BrowserRouter } from 'react-router-dom';
 import './monaco';
 import './styles.css';
 import App from './App';
-import { ProgressProvider } from './lib/progress';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <ProgressProvider>
-        <App />
-      </ProgressProvider>
+      <App />
     </BrowserRouter>
   </React.StrictMode>,
 );

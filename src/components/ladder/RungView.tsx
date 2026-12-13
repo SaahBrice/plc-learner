@@ -6,7 +6,7 @@ import { fbType } from '../../../engine/stdlib';
 import { formatValue, type Value } from '../../../engine/types';
 
 export const W = 124; // cell width
-export const H = 78; // row height
+export const H = 86; // row height
 export const RAIL = 16; // left rail x
 const ON = 'var(--power)';
 const OFF = 'var(--wire)';

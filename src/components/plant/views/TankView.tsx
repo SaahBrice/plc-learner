@@ -19,8 +19,11 @@ export function TankView({ plant, onOperate }: PlantViewProps) {
     <g>
       <line x1={TX + TW} y1={yOf(pct)} x2={TX + TW + 26} y2={yOf(pct)} stroke="var(--text)" strokeWidth={2} />
       <rect x={TX + TW - 34} y={yOf(pct) + (on ? -16 : 2)} width={26} height={14} rx={7} fill={on ? 'var(--power-bg)' : '#fff'} stroke="var(--text)" strokeWidth={2} />
-      <text x={TX + TW + 32} y={yOf(pct) + 5} className="pv-label">
-        {name} {on ? 'TRUE' : 'FALSE'}
+      <text x={TX + TW + 32} y={yOf(pct) - 2} className="pv-label">
+        {name}
+      </text>
+      <text x={TX + TW + 32} y={yOf(pct) + 14} className={on ? 'pv-sub on' : 'pv-sub'}>
+        {on ? 'TRUE' : 'FALSE'}
       </text>
     </g>
   );
@@ -68,8 +71,8 @@ export function TankView({ plant, onOperate }: PlantViewProps) {
       <text x={TX + 120} y={TY - 26} textAnchor="middle" className="pv-sub">
         LT
       </text>
-      <Readout x={420} y={44} label="LT1 loop current" value={`${mA.toFixed(2)} mA`} w={190} />
-      <Readout x={420} y={96} label="LEVEL_RAW %IW0" value={String(inp.LEVEL_RAW)} w={190} />
+      <Readout x={470} y={44} label="LT1 current" value={`${mA.toFixed(2)} mA`} w={142} />
+      <Readout x={470} y={96} label="LEVEL_RAW %IW0" value={String(inp.LEVEL_RAW)} w={142} />
 
       {/* outlet with pump */}
       <line x1={TX + 30} y1={TY + TH} x2={TX + 30} y2={TY + TH + 22} className="pv-pipe" />
@@ -87,17 +90,14 @@ export function TankView({ plant, onOperate }: PlantViewProps) {
       )}
 
       {/* operator side */}
-      <ToggleSwitch x={460} y={200} on={!!t.operator.AUTO} label="AUTO" name="AUTO" onOperate={onOperate} offText="OFF" onText="AUTO" />
-      <Lamp x={560} y={200} on={!!t.out.ALARM} color="#dc2626" label="ALARM" />
-      <text x={420} y={276} className="pv-sub">
-        inflow
+      <ToggleSwitch x={505} y={200} on={!!t.operator.AUTO} label="AUTO" name="AUTO" onOperate={onOperate} offText="OFF" onText="AUTO" />
+      <Lamp x={585} y={200} on={!!t.out.ALARM} color="#dc2626" label="ALARM" />
+      <text x={470} y={282} className="pv-sub">
+        inflow {s.inflow} %/s
       </text>
-      <foreignObject x={470} y={260} width={150} height={30}>
-        <input type="range" min={0} max={8} step={0.5} value={s.inflow} onChange={(e) => onOperate('inflow', Number(e.target.value))} style={{ width: 140 }} />
+      <foreignObject x={466} y={286} width={150} height={26}>
+        <input type="range" min={0} max={8} step={0.5} value={s.inflow} onChange={(e) => onOperate('inflow', Number(e.target.value))} style={{ width: 144 }} />
       </foreignObject>
-      <text x={420} y={300} className="pv-sub">
-        {s.inflow} %/s
-      </text>
     </svg>
   );
 }

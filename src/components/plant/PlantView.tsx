@@ -34,6 +34,7 @@ export function IoTable({
   onForce?: (name: string, v: Value | undefined) => void;
 }) {
   const rows = plant.def.io;
+  const field = plant.inputs();
   return (
     <table className="io-table">
       <thead>
@@ -65,6 +66,11 @@ export function IoTable({
                         <span className={`io-led ${v ? 'on' : ''}`}>{v ? 'TRUE' : 'FALSE'}</span>
                       ) : (
                         <span className="io-num">{formatValue(v, r.type)}</span>
+                      )}
+                      {r.dir === 'in' && field[r.name] !== undefined && field[r.name] !== v && (
+                        <span className="io-field" title="The wire already carries a new value; the PLC sees it at its next READ phase">
+                          field {formatValue(field[r.name], r.type)}
+                        </span>
                       )}
                     </td>
                     <td className="io-desc">{r.desc}</td>

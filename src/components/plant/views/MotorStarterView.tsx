@@ -30,9 +30,9 @@ export function MotorStarterView({ plant, onOperate }: PlantViewProps) {
       <text x={303} y={38} textAnchor="middle" className="pv-title">
         Contactor K1
       </text>
-      <rect x={258} y={52} width={90} height={34} rx={4} fill={coil ? 'var(--power-bg)' : '#fff'} stroke={coil ? 'var(--power)' : 'var(--text)'} strokeWidth={2} />
+      <rect x={248} y={52} width={110} height={34} rx={4} fill={coil ? 'var(--power-bg)' : '#fff'} stroke={coil ? 'var(--power)' : 'var(--text)'} strokeWidth={2} />
       <text x={303} y={74} textAnchor="middle" className="pv-sub">
-        coil A1–A2 {coil ? '24 V' : '0 V'}
+        coil {coil ? '24 V' : '0 V'}
       </text>
       {[0, 1, 2].map((i) => (
         <g key={i}>

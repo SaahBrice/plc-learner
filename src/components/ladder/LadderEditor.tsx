@@ -1,6 +1,7 @@
 // Grid ladder editor in the style of CODESYS / OpenPLC: select a cell, then pick an element from the
 // palette or press its key; edit the element's tag in the properties bar. Online mode animates power flow.
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { LadderWarning, RungTrace } from '../../../engine/ladder/compile';
 import { cellKey, type Cell, type CmpOp, type ContactKind, type CoilKind, type LadderSource, type MathOp } from '../../../engine/ladder/model';
 import { fbType } from '../../../engine/stdlib';
@@ -171,9 +172,9 @@ export function LadderEditor({ value, onChange, globals, live, readOnly, error, 
     if (t) {
       e.preventDefault();
       const res = place(value, sel, t.make());
-      commit(res.prog, res.error);
-      if (!res.error && t.id !== 'wire')
-        setTimeout(() => (rootRef.current?.querySelector('.ld-props input') as HTMLInputElement | null)?.focus(), 0);
+      // render synchronously so the tag box exists and has focus before the next key arrives
+      flushSync(() => commit(res.prog, res.error));
+      if (!res.error && t.id !== 'wire') (rootRef.current?.querySelector('.ld-props input:not([readonly])') as HTMLInputElement | null)?.focus();
     }
   };
 
