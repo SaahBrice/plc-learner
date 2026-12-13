@@ -31,7 +31,7 @@ export function MiniLab({ plantId, value, onChange, show, faults, actions }: Pro
   const globals = plantDef.io.map((p) => ({ name: p.name, type: p.type, dir: p.dir, address: p.address, desc: p.desc }));
   const signals = show ?? plantDef.io.map((p) => p.name);
   // read-only code with long lines would be clipped beside the plant: put the plant underneath
-  const stacked = !onChange && value.lang === 'st' && Math.max(...value.code.split('\n').map((l) => l.length)) > 52;
+  const stacked = !!plantDef.diagram || (!onChange && value.lang === 'st' && Math.max(...value.code.split('\n').map((l) => l.length)) > 52);
   const live =
     value.lang === 'ladder' && rt && compiled.program?.lang === 'ladder' && !compiled.stale
       ? { traces: (compiled.program as CompiledLadder).lastTrace, read: (r: string) => rt.read(r) }
@@ -39,7 +39,7 @@ export function MiniLab({ plantId, value, onChange, show, faults, actions }: Pro
 
   return (
     <div className="minilab">
-      <div className={`minilab-grid ${stacked ? 'stacked' : ''}`}>
+      <div className={`minilab-grid ${stacked ? 'stacked' : ''} ${plantDef.diagram ? 'wired' : ''}`}>
         <div className="minilab-prog">
           {value.lang === 'ladder' ? (
             <LadderEditor

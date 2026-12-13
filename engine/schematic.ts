@@ -28,6 +28,9 @@ export type ElKind =
   | 'coil'
   | 'timerCoil'
   | 'lamp'
+  // PLC terminals (device kind 'plc', tag A1): the program sits between them
+  | 'plcIn' // input terminal: a load to M; the input bit `ch` is TRUE while it sees 24 V
+  | 'plcOut' // sourcing output: a switch from L+ that the program's bit `ch` closes
   // power circuit (one line = three phases)
   | 'fuse3'
   | 'mcb3'
@@ -36,7 +39,7 @@ export type ElKind =
   | 'star3' // star-point bridge of a star contactor
   | 'motor3';
 
-export type DevKind = 'button' | 'estop' | 'selector' | 'limit' | 'relay' | 'contactor' | 'timer' | 'timerOff' | 'overload' | 'lamp' | 'motor' | 'fuse' | 'mcb';
+export type DevKind = 'button' | 'estop' | 'selector' | 'limit' | 'relay' | 'contactor' | 'timer' | 'timerOff' | 'overload' | 'lamp' | 'motor' | 'fuse' | 'mcb' | 'plc';
 
 export interface DeviceDef {
   tag: string; // without the leading '-', e.g. K1
@@ -58,6 +61,8 @@ export interface ElDef {
   swap?: boolean;
   /** motor3: a six-terminal motor whose bottom terminals (U2 V2 W2) are wired out */
   six?: boolean;
+  /** plcIn / plcOut: the program's tag name for this terminal, e.g. START */
+  ch?: string;
 }
 
 export interface SheetDef {
@@ -93,6 +98,8 @@ export interface DevState {
   tripped: boolean;
   welded: boolean;
   blown: boolean;
+  /** PLC: output bits written by the program */
+  bits?: Record<string, boolean>;
 }
 
 export type MotorState = { state: 'stopped' | 'run' | 'star' | 'delta' | 'open'; dir: 1 | -1 };
@@ -130,6 +137,7 @@ export function checkDiagram(d: DiagramDef): string[] {
       if (!tags.has(e.tag)) errs.push(`${s.id}: element ${i} (${e.kind}) names unknown device ${e.tag}`);
       const [c, r] = e.at;
       const len = e.len ?? 1;
+      if ((e.kind === 'plcIn' || e.kind === 'plcOut') && !e.ch) errs.push(`${s.id}: PLC terminal ${i} has no channel name`);
       if (c < 0 || c >= s.cols || r < 0 || r + len > s.rows) errs.push(`${s.id}: ${e.kind} ${e.tag} at ${c},${r} is outside the sheet`);
     });
     s.wires.forEach((w, i) => {
@@ -175,6 +183,8 @@ export function elementConducts(e: ElDef, d: DevState | undefined): boolean {
       return !d.blown;
     case 'ol3':
       return true;
+    case 'plcOut':
+      return !!d.bits?.[e.ch ?? ''];
     default:
       return false;
   }
@@ -206,7 +216,7 @@ export function sheetSegments(s: SheetDef): [string, string][] {
   return out;
 }
 
-export const LOAD_KINDS = new Set<ElKind>(['coil', 'timerCoil', 'lamp', 'motor3']);
+export const LOAD_KINDS = new Set<ElKind>(['coil', 'timerCoil', 'lamp', 'motor3', 'plcIn']);
 
 export class DiagramSim {
   readonly def: DiagramDef;
@@ -456,6 +466,24 @@ export class DiagramSim {
     const out: { kind: ElKind; pins?: [string, string]; sheet: string; col: number }[] = [];
     for (const s of this.def.sheets) for (const e of s.els) if (e.tag === tag && !LOAD_KINDS.has(e.kind)) out.push({ kind: e.kind, pins: e.pins, sheet: s.id, col: e.at[0] + 1 });
     return out;
+  }
+
+  /** The program's write phase: set output bits on every PLC device. */
+  setPlc(bits: Record<string, boolean>) {
+    for (const d of this.def.devices) if (d.kind === 'plc') this.dev[d.tag].bits = { ...this.dev[d.tag].bits, ...bits };
+    this.settle();
+  }
+
+  /** The program's read phase: is there 24 V on the input terminal named `ch`? */
+  input(ch: string): boolean {
+    for (const s of this.def.sheets) {
+      const r = this.results[s.id];
+      for (let i = 0; i < s.els.length; i++) {
+        const e = s.els[i];
+        if (e.kind === 'plcIn' && e.ch === ch && r.powered.has(elId(s, e, i))) return true;
+      }
+    }
+    return false;
   }
 
   /** Is a load (coil, lamp) powered, by device tag? */

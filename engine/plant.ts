@@ -1,5 +1,6 @@
 // The contract between the PLC runtime and a simulated machine or process.
 // A plant owns the physics; the PLC only sees its input signals and drives its outputs.
+import type { DiagramDef } from './schematic.js';
 import type { Value } from './types.js';
 
 export interface IoPoint {
@@ -50,6 +51,8 @@ export interface PlantDef {
   faults: FaultDef[];
   /** names accepted by operate() besides input names, with a short description */
   actions?: Record<string, string>;
+  /** wired plants: the electrical drawing that is the plant */
+  diagram?: DiagramDef;
   create(): PlantInstance;
 }
 

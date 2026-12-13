@@ -831,6 +831,11 @@ div.scn-head { cursor: default; }
 .sch-coil.bad { stroke: var(--bad); fill: var(--bad-bg); }
 .sch-lamp { stroke: var(--text); stroke-width: 2; fill: #fff; }
 .sch-lamp.on { stroke: #ca8a04; fill: #fde68a; }
+.sch-plc { stroke: #2563eb; stroke-width: 1.6; fill: #eff6ff; }
+.sch-plc.on { fill: #dbeafe; }
+.sch-led { stroke: #64748b; stroke-width: 1.2; fill: #fff; }
+.sch-led.on { stroke: var(--power); fill: #22c55e; }
+.sch-ch { font-size: 10.5px; font-weight: 700; fill: #1e3a8a; }
 .sch-tag { font-size: 13px; font-weight: 800; fill: var(--text); }
 .sch-pin { font-size: 10.5px; fill: var(--muted); }
 .sch-motor { font-size: 17px; font-weight: 800; fill: var(--text); }
@@ -856,3 +861,9 @@ div.scn-head { cursor: default; }
 .btn.small { padding: 6px 12px; font-size: 14px; }
 .pick { display: flex; flex-direction: column; gap: 8px; }
 .pick-count { font-size: 14px; color: var(--muted); }
+/* wired plants: the drawing is the plant */
+.minilab-grid.stacked.wired .minilab-plant { max-width: none; }
+.pv-wired { padding: 8px 4px; display: flex; flex-direction: column; gap: 6px; background: #fff; }
+.pv-wired .sch-sheets { flex-wrap: nowrap; gap: 6px; }
+.pv-wired .sch-sheet { border: none; padding: 4px; min-width: 0; flex: 0 1 auto; }
+.pv-wired .live-sch-hint { flex: none; padding: 0 10px; }

@@ -17,6 +17,8 @@ export interface SchStep {
   weld?: Record<string, boolean>;
   /** replace a blown control fuse */
   fuse?: boolean;
+  /** PLC output bits, as the program would write them */
+  plc?: Record<string, boolean>;
   /** ms to let pass after the actions (default 60, enough for contactors to pull in) */
   wait?: number;
   /** device tags to highlight */
@@ -35,6 +37,7 @@ export function applyStep(sim: DiagramSim, st: Omit<SchStep, 'note'>) {
   for (const [t, v] of Object.entries(st.ops ?? {})) sim.operate(t, v);
   for (const [t, v] of Object.entries(st.trip ?? {})) sim.setTrip(t, v);
   for (const [t, v] of Object.entries(st.weld ?? {})) sim.setWelded(t, v);
+  if (st.plc) sim.setPlc(st.plc);
   if (st.fuse) sim.replaceFuse();
   sim.step(st.wait ?? 60);
 }

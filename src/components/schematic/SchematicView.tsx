@@ -136,6 +136,7 @@ function Sheet({ sheet: s, def, snap, hl, onAct, pick }: SchematicViewProps & { 
               pick={pick}
               power={power}
               motor={res?.motors[e.tag]}
+              hideTag={(e.kind === 'plcIn' || e.kind === 'plcOut') && s.els.some((o, j) => j !== i && o.kind === e.kind && o.tag === e.tag && o.at[1] === e.at[1] && o.at[0] < e.at[0])}
             />
           );
         })}
@@ -200,13 +201,15 @@ interface ElProps {
   power: boolean;
   motor?: { state: string; dir: 1 | -1 };
   delay?: number;
+  /** PLC terminals: the -A1 tag is printed once per row of terminals */
+  hideTag?: boolean;
 }
 
-const halfOf = (e: ElDef) => (e.kind === 'motor3' ? 24 : e.kind === 'coil' || e.kind === 'timerCoil' || e.kind === 'lamp' ? 13 : 15);
+const halfOf = (e: ElDef) => (e.kind === 'motor3' ? 24 : e.kind === 'plcIn' || e.kind === 'plcOut' ? 16 : e.kind === 'coil' || e.kind === 'timerCoil' || e.kind === 'lamp' ? 13 : 15);
 
 const ACTUATED = new Set(['pbNo', 'pbNc', 'estop', 'selNo', 'selNc', 'lsNo', 'lsNc']);
 
-function Element({ e, id, snap, live, flowing, powered, onAct, pick, power, motor, delay }: ElProps) {
+function Element({ e, id, snap, live, flowing, powered, onAct, pick, power, motor, delay, hideTag }: ElProps) {
   const x = xOf(e.at[0]);
   const y0 = yOf(e.at[1]);
   const y1 = yOf(e.at[1] + (e.len ?? 1));
@@ -376,6 +379,21 @@ function Element({ e, id, snap, live, flowing, powered, onAct, pick, power, moto
         </g>
       );
       break;
+    case 'plcIn':
+    case 'plcOut': {
+      // a terminal of the PLC: the status LED shows what the program sees (input) or commands (output)
+      const on = e.kind === 'plcIn' ? powered : conducts;
+      sym = (
+        <g>
+          <rect x={x - 36} y={ym - 16} width={72} height={32} rx={3} className={on ? 'sch-plc on' : 'sch-plc'} />
+          <circle cx={x - 26} cy={ym} r={4} className={on ? 'sch-led on' : 'sch-led'} />
+          <text x={x + 6} y={ym + 4} textAnchor="middle" className="sch-ch" style={{ fontSize: Math.min(10.5, 54 / (0.62 * (e.ch?.length ?? 1))) }}>
+            {e.ch}
+          </text>
+        </g>
+      );
+      break;
+    }
     case 'motor3': {
       const run = motor && motor.state !== 'stopped' && motor.state !== 'open';
       sym = (
@@ -423,9 +441,9 @@ function Element({ e, id, snap, live, flowing, powered, onAct, pick, power, moto
       {sym}
       {ticks}
       {flowLine}
-      <text x={x - (isLoad ? (e.kind === 'motor3' ? 30 : e.kind === 'timerCoil' ? 36 : 22) : ACTUATED.has(e.kind) || e.kind.startsWith('ol') ? 46 : e.kind === 'ol3' ? 16 : 22)} y={ym - (isLoad ? -4 : 4)} textAnchor="end" className="sch-tag">
+      {!hideTag && <text x={x - (e.kind === 'plcIn' || e.kind === 'plcOut' ? 40 : isLoad ? (e.kind === 'motor3' ? 30 : e.kind === 'timerCoil' ? 36 : 22) : ACTUATED.has(e.kind) || e.kind.startsWith('ol') ? 46 : e.kind === 'ol3' ? 16 : 22)} y={ym - (isLoad || e.kind === 'plcOut' ? -4 : 4)} textAnchor="end" className="sch-tag">
         -{e.tag}
-      </text>
+      </text>}
       {e.pins && (
         <>
           <text x={x + 7} y={y0 + 13} className="sch-pin">

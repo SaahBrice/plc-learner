@@ -7,6 +7,7 @@ import { MotorStarterView } from './views/MotorStarterView';
 import { PanelView } from './views/PanelView';
 import { TankView } from './views/TankView';
 import { TrafficView } from './views/TrafficView';
+import { WiredView } from './views/WiredView';
 
 const VIEWS: Record<string, (p: PlantViewProps) => JSX.Element> = {
   panel: PanelView,
@@ -38,7 +39,7 @@ function useViewMode(): [string, (m: string) => void] {
 }
 
 export function PlantView({ plant, onOperate }: PlantViewProps) {
-  const V = VIEWS[plant.def.id];
+  const V = plant.def.diagram ? WiredView : VIEWS[plant.def.id];
   const V3 = IDS_3D.has(plant.def.id) ? Plant3D : undefined;
   const [mode, setMode] = useViewMode();
   const flat = V ? <V plant={plant} onOperate={onOperate} /> : <div className="pv-missing">No drawing for {plant.def.title}</div>;

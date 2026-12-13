@@ -25,6 +25,18 @@ export const devStage: Stage = {
           id: 'dev.sampler',
           title: 'Sampler of every card',
           cards: [
+            {
+              type: 'program',
+              body: 'A wired plant: the drawing is the plant.',
+              plant: 'wiredStarter',
+              src: ld()`
+                [START]  [STOP]  [OL]  (MOTOR)
+                [MOTOR] +.
+                [AUX]  (LAMP_RUN)
+                [/OL]  (LAMP_FAULT)
+              `,
+              show: ['START', 'STOP', 'OL', 'AUX', 'MOTOR'],
+            },
             { type: 'schematic', body: 'A DOL starter you can operate.', diagram: dolStarter(), faults: true },
             {
               type: 'animation',
