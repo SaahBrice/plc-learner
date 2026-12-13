@@ -61,4 +61,4 @@ Repo: https://github.com/SaahBrice/plc-learner (public, branch main). Commit + p
 - [x] Traffic lights 3D: crossroads, four signal heads, walk heads, PED button, NIGHT switch, cars that obey the lights (dark signals hold them), a pedestrian who crosses on WALK, conflict alert
 - [x] Training panel 3D: sloped desk with S1–S3, PB1–PB3, H1–H4, wired to a mini PLC with live LEDs; PB3 wire-break shows a cut
 - [x] Verified with live runs and screenshots on every plant; tsc, 83 tests, check-content and build all pass
-- [ ] Merge `visuals-3d` into `main` once the user is happy
+- [x] Merged `visuals-3d` into `main` (2026-12-13)
