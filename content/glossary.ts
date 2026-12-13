@@ -92,5 +92,6 @@ export const glossary: Record<string, GlossaryEntry> = {
   levelTriggered: { match: ['level-triggered', 'edge-triggered'], def: 'Level-triggered logic acts for as long as a signal is in a state; edge-triggered logic acts once, at the change. A PLC scan naturally sees levels; edges need a memory of the previous scan.' },
   tieDown: { match: ['tie-down', 'anti-tie-down', 'tied down'], def: 'Holding a Start button down permanently (with tape, a wedge, or a jammed actuator). Anti-tie-down logic only accepts a fresh press, so a held button can never restart a machine.' },
   toggleLogic: { match: ['toggle', 'toggles', 'T flip-flop'], def: 'One button that alternately switches something on and off. In a PLC it needs an edge, so that one press is one change however many scans it lasts.' },
+  counterFb: { match: ['CTU', 'CTD', 'CTUD'], def: 'The IEC 61131-3 counter blocks: CTU counts up on each rising edge of CU, CTD counts down on CD, CTUD does both. CV is the count, PV the preset; the Q outputs compare CV with PV (up) or with 0 (down).' },
   permissive: { match: ['permissive', 'permissives'], def: 'A condition that must be true before something may start, e.g. the heater may only run while the fan runs. Drawn as a contact in series with the thing it permits.' },
 };
