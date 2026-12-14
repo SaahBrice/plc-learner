@@ -687,7 +687,7 @@ div.scn-head { cursor: default; }
 .sc-flow.on { stroke: var(--accent); color: var(--accent); stroke-width: 3; }
 .sc-prog { fill: var(--bg); stroke: var(--line2); stroke-width: 1.5; }
 .sc-prog.on { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 2; }
-.sc-code { font-family: var(--mono); font-size: 12.5px; line-height: 1.4; color: var(--text); text-align: center; word-break: break-word; }
+.sc-code { font-family: var(--mono); font-size: 12.5px; line-height: 1.4; color: var(--text); text-align: left; white-space: pre-wrap; word-break: break-word; }
 
 /* ladder / relay animation */
 .la { width: 100%; display: flex; flex-direction: column; gap: 10px; }
@@ -903,3 +903,51 @@ div.scn-head { cursor: default; }
 .drill-go { margin-top: 24px; }
 .drill-waiting { color: var(--bad); font-size: 15px; }
 .finish-card .drill-today { margin: 18px 0 6px; }
+.td-guide { stroke: var(--warn); stroke-width: 1; stroke-dasharray: 5 4; }
+.td-guide-t { font-family: var(--mono); font-size: 11px; font-weight: 700; fill: var(--warn); }
+
+/* ---------- scaling graph ---------- */
+.sg-svg { width: 100%; max-width: 860px; display: block; margin: 0 auto; }
+.sg-grid { stroke: var(--soft2); stroke-width: 1; }
+.sg-axis { stroke: var(--line2); stroke-width: 1.5; }
+.sg-tick { font-family: var(--mono); font-size: 12px; fill: var(--dim); }
+.sg-label { font-size: 14px; font-weight: 700; fill: var(--muted); }
+.sg-band { fill: var(--bad-bg); }
+.sg-band-t { font-size: 12px; font-weight: 700; fill: var(--bad); }
+.sg-line { stroke-width: 3; }
+.sg-line.ok { stroke: var(--accent); }
+.sg-line.bad { stroke: var(--bad); stroke-dasharray: 8 5; }
+.sg-line-t { font-size: 13px; font-weight: 700; }
+.sg-line-t.ok { fill: var(--accent); }
+.sg-line-t.bad { fill: var(--bad); }
+.sg-anchor { stroke-width: 2; fill: #fff; }
+.sg-anchor.ok { stroke: var(--accent); }
+.sg-anchor.bad { stroke: var(--bad); }
+.sg-drop { stroke: var(--warn); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.sg-dot { stroke: #fff; stroke-width: 2.5; }
+.sg-dot.ok { fill: var(--accent); }
+.sg-dot.bad { fill: var(--bad); }
+.sg-val-box { stroke-width: 1; }
+.sg-val-box.ok { fill: var(--accent-bg); stroke: var(--accent); }
+.sg-val-box.bad { fill: var(--bad-bg); stroke: var(--bad); }
+.sg-val { font-family: var(--mono); font-size: 13px; font-weight: 700; fill: var(--text); }
+
+/* ---------- register view ---------- */
+.rg-svg { width: 100%; max-width: 860px; display: block; margin: 0 auto; }
+.rg-name { font-family: var(--mono); font-size: 16px; font-weight: 800; fill: var(--text); }
+.rg-type { font-size: 12px; fill: var(--dim); }
+.rg-idx { font-family: var(--mono); font-size: 10px; fill: var(--dim); }
+.rg-bit { fill: var(--bg); stroke: var(--line2); stroke-width: 1.5; transition: fill .3s; }
+.rg-bit.on { fill: var(--power-bg); stroke: var(--power); }
+.rg-bit.sign { stroke-width: 2.5; stroke: var(--tip); }
+.rg-bit.changed { stroke: var(--warn); stroke-width: 2.5; }
+.rg-bit.hl { stroke: var(--ptr); stroke-width: 3; }
+.rg-bit-t { font-family: var(--mono); font-weight: 800; fill: var(--dim); }
+.rg-bit-t.on { fill: var(--power); }
+.rg-nib { stroke: var(--line2); stroke-width: 1; stroke-dasharray: 2 3; }
+.rg-cap { font-family: var(--mono); font-size: 11px; fill: var(--muted); }
+.rg-cap.hl { fill: var(--ptr); font-weight: 700; }
+.rg-sign-t { font-size: 11px; font-weight: 700; fill: var(--tip); }
+.rg-dec { font-family: var(--mono); font-size: 22px; font-weight: 800; fill: var(--text); }
+.rg-dec.neg { fill: var(--bad); }
+.rg-hex { font-family: var(--mono); font-size: 12px; fill: var(--dim); }

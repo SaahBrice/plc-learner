@@ -6,6 +6,8 @@ import { schematicSnapshots } from '../../../content/schematicSim';
 import { SchematicView } from '../schematic/SchematicView';
 import { LadderAnim } from './LadderAnim';
 import { LoopView } from './LoopView';
+import { RegisterView } from './RegisterView';
+import { ScaleView } from './ScaleView';
 import { ScanView } from './ScanView';
 import { StepPlayer } from './StepPlayer';
 import { WiringView } from './WiringView';
@@ -34,6 +36,7 @@ export function AnimationView({ anim, loop, speedMs, intro }: { anim: AnimSpec; 
                 to={anim.duration}
                 width={860}
                 cursor={anim.steps[i].mark}
+                lanes={Object.fromEntries(anim.signals.map((s) => [s.name, { range: s.range, guides: s.guides, tall: s.tall }]))}
               />
             </div>
           )}
@@ -43,6 +46,10 @@ export function AnimationView({ anim, loop, speedMs, intro }: { anim: AnimSpec; 
       return <StepPlayer {...common} speedMs={speedMs ?? 3000}>{(i) => <WiringView sensor={anim.sensor} card={anim.card} step={anim.steps[i]} />}</StepPlayer>;
     case 'schematic':
       return <SchematicAnim anim={anim} common={common} speedMs={speedMs} />;
+    case 'scale':
+      return <StepPlayer {...common} speedMs={speedMs ?? 3000}>{(i) => <ScaleView anim={anim} i={i} />}</StepPlayer>;
+    case 'register':
+      return <StepPlayer {...common} speedMs={speedMs ?? 3000}>{(i) => <RegisterView anim={anim} i={i} />}</StepPlayer>;
     case 'loop':
       return <StepPlayer {...common} speedMs={speedMs ?? 3000}>{(i) => <LoopView step={anim.steps[i]} />}</StepPlayer>;
   }
