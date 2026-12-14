@@ -1,3 +1,4 @@
+import { prerequisites } from './prerequisites';
 // Validates all lessons: structure, unique ids and quiz sanity; every program, predict quiz and
 // animation compiles and runs; every exercise's solution passes and its starter does not.
 import { ladderSnapshots } from '../content/animSim';
@@ -24,6 +25,7 @@ const fail = (where: string, msg: string) => {
   console.log(`  ✗ ${where}: ${msg}`);
 };
 
+prerequisites(allLessons.filter(l => l.id.startsWith("s1.bench.") || l.concepts), fail);
 const ids = new Set<string>();
 const seen = (id: string, where: string) => {
   if (ids.has(id)) fail(where, `duplicate id ${id}`);

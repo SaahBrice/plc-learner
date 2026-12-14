@@ -4,6 +4,11 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Segs, splitTerms } from '../../lib/terms';
 
+function noteText(text: string, seen = new Set<string>()) {
+  return text.split(/(`[^`]+`)/g).map((part,i) =>
+    i % 2 ? <code key={i}>{part.slice(1,-1)}</code> : <Segs key={i} segs={splitTerms(part, seen)} />);
+}
+
 interface Props {
   count: number;
   note: (i: number) => string;
@@ -51,7 +56,7 @@ export function StepPlayer({ count, note, calc, loop = true, speedMs = 2200, int
         {calc?.(i) && (
           <motion.div key={`calc-${i}`} className="anim-calc" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
             {calc(i)!.split('\n').map((line, k) => (
-              <motion.div key={k} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + k * 0.35 }}>{line}</motion.div>
+              <motion.div key={k} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + k * 0.35 }}>{noteText(line)}</motion.div>
             ))}
           </motion.div>
         )}
@@ -62,12 +67,12 @@ export function StepPlayer({ count, note, calc, loop = true, speedMs = 2200, int
             <span className="anim-step-no">{i + 1}/{count}</span>
             {(() => {
               const seen = new Set<string>();
-              const introSegs = i === 0 && intro ? splitTerms(intro, seen) : null;
-              const noteSegs = splitTerms(note(i), seen);
+              const introSegs = i === 0 && intro ? noteText(intro, seen) : null;
+              const noteSegs = noteText(note(i), seen);
               return (
                 <span className="anim-note-text">
-                  {introSegs && <span className="anim-intro"><Segs segs={introSegs} /> </span>}
-                  <Segs segs={noteSegs} />
+                  {introSegs && <span className="anim-intro">{introSegs} </span>}
+                  {noteSegs}
                 </span>
               );
             })()}

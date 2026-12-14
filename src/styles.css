@@ -952,3 +952,12 @@ div.scn-head { cursor: default; }
 .rg-dec { font-family: var(--mono); font-size: 22px; font-weight: 800; fill: var(--text); }
 .rg-dec.neg { fill: var(--bad); }
 .rg-hex { font-family: var(--mono); font-size: 12px; fill: var(--dim); }
+
+/* Leave the numeric guides and event captions their own space outside the trace. */
+.ta { overflow-x: auto }
+.ta .td { min-width: 860px }
+.td-tick, .td-name, .td-val, .td-guide-t, .td-cursor-t { font-size: 15px }
+.rg-idx, .rg-sign-t, .rg-hex, .rg-cap, .rg-type { font-size: 14px }
+.anim-stage .sch-tag, .anim-stage .sch-rail { font-size: 16px }
+.anim-stage .sch-pin, .anim-stage .sch-ch, .anim-stage .sch-mirror text, .anim-stage .sch-pathno { font-size: 13px }
+.anim-note-text code { font: 0.94em var(--mono); background: var(--soft); padding: 1px 4px }

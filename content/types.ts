@@ -9,6 +9,7 @@ import type { SchStep } from './schematicSim';
 export type Src = { lang: 'st'; code: string } | { lang: 'ladder'; text: string; vars?: VarDecl[] };
 
 export type Card =
+  | import('./bench').BenchCard
   | { type: 'text'; title?: string; body: string }
   | { type: 'tip'; body: string; from?: string } // "Remember…" reminder of an earlier concept
   | { type: 'caution'; body: string }
@@ -183,6 +184,7 @@ export interface LoopStep {
 
 // ---------- course tree ----------
 export interface Lesson {
+  concepts?: { introduces: string[]; needs: string[] }[];
   id: string;
   title: string;
   cards: Card[];

@@ -22,10 +22,11 @@ export function RegisterView({ anim, i }: { anim: Reg; i: number }) {
   const prev = i > 0 ? anim.steps[i - 1] : undefined;
   let y = 8;
   const rows = anim.regs.map((def) => {
-    const box = Math.min(60, (W - NAME_W - VAL_W) / def.bits);
+    const box = Math.min(60, (W - NAME_W - VAL_W) / Math.min(16, def.bits));
     const top = y;
     const capH = def.labels ? 48 : 0;
-    y += 74 + capH;
+    const pitch = 88 + capH;
+    y += pitch * Math.ceil(def.bits / 16);
     const { u, shown, hex } = regValue(def, st.values[def.name] ?? 0);
     const before = prev ? regValue(def, prev.values[def.name] ?? 0).u : u;
     const hl = new Set(st.hl?.[def.name] ?? []);
@@ -39,17 +40,15 @@ export function RegisterView({ anim, i }: { anim: Reg; i: number }) {
           {def.bits} bit{def.signed ? ', signed' : ''}
         </text>
         {bits.map((b, k) => {
-          const x = NAME_W + k * box;
+          const x = NAME_W + (k % 16) * box;
           const on = (u >>> b) & 1;
           const changed = ((before >>> b) & 1) !== ((u >>> b) & 1);
           const sign = def.signed && b === def.bits - 1;
           return (
-            <g key={b}>
-              {(def.bits <= 16 || b % 4 === 0 || b === def.bits - 1) && (
+            <g key={b} transform={`translate(0 ${Math.floor(k / 16) * pitch})`}>
                 <text x={x + box / 2} y={16} textAnchor="middle" className="rg-idx">
                   {b}
                 </text>
-              )}
               <rect
                 x={x + 1.5}
                 y={22}
@@ -58,7 +57,7 @@ export function RegisterView({ anim, i }: { anim: Reg; i: number }) {
                 rx={4}
                 className={`rg-bit ${on ? 'on' : ''} ${sign ? 'sign' : ''} ${hl.has(b) ? 'hl' : ''} ${changed ? 'changed' : ''}`}
               />
-              <text x={x + box / 2} y={46} textAnchor="middle" className={`rg-bit-t ${on ? 'on' : ''}`} style={{ fontSize: box < 22 ? 11 : 15 }}>
+              <text x={x + box / 2} y={48} textAnchor="middle" className={`rg-bit-t ${on ? 'on' : ''}`} style={{ fontSize: 21 }}>
                 {on ? 1 : 0}
               </text>
               {b % 4 === 0 && b > 0 && <line x1={x + box} y1={20} x2={x + box} y2={60} className="rg-nib" />}
@@ -72,7 +71,7 @@ export function RegisterView({ anim, i }: { anim: Reg; i: number }) {
           );
         })}
         {def.signed && (
-          <text x={NAME_W + box / 2} y={72 + capH} textAnchor="middle" className="rg-sign-t">
+          <text x={NAME_W + box / 2} y={76 + capH} textAnchor="middle" className="rg-sign-t">
             sign
           </text>
         )}

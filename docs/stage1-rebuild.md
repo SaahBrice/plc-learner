@@ -1,51 +1,43 @@
-# Stage 1 proposal for approval
+# Stage 1 approved pilot and revised outline
 
 [Audit of all 126 cards](stage1-audit.md) · 83 have at least one gap for a reader who knows C and electronics. The other 43 can use prior explanations. This is a teaching judgement, not a simulator test.
 
-Follow one pump from a finger on a button to water moving in a pit. Revisit the same equipment from the same camera angle. First hide technical overlays, then let the learner switch between the outside, the mechanism and the drawing without losing the machine state. A later fault leaves the command light on while the flow stops. The learner can check exactly where the evidence runs out.
+Start at a bench with one industrial push button. The first three lessons use only that device and a continuity readout. Stop for review after lesson 3. The pilot ledger lives in `content/stage1/ledger.ts` with zero-based introduction and prerequisite lists. The existing lessons stay available with their saved IDs during review. Extend the ledger before authoring each subsequent group.
 
 ## Proposed running order
 
-Numbers indicate teaching order only. Existing IDs in parentheses stay attached to their surviving topics. Split lessons retain exercise and quiz IDs where the task survives. Check resume positions and unlocks against a copy of saved progress, including a learner midway through the old sequence.
+Each line ends in a working task. Numbers give the order, independent of stored IDs.
 
-1. **One shift at the pump** — Follow a rising water level through detection, a decision and visible flow in 3D.
-2. **Under the button** — Press two button blocks and compare their resting and pressed states.
-3. **The red mushroom** — Compare a spring return with a latched stop and distinguish release from restart.
-4. **The operator panel** — Turn a selector and diagnose a dark pilot lamp.
-5. **Behind the door** — Trace a numbered wire from a rail-mounted supply through a terminal block.
-6. **A switch moved by a magnet** — Follow a relay from coil through armature to both contact pairs.
-7. **The clack before the motor turns** — Compare the contactor’s three power poles with its small feedback contact.
-8. **Two ways to interrupt power** — Compare a heating overload strip with a breaker trip.
-9. **From rotation to flow** — Follow three phases to a turning motor, coupling and pump.
-10. **Opening the inlet** — Follow coil movement through the valve to the water path.
-11. **Reached the end** — Move a roller lever and lift a float to find their switching points.
-12. **Seeing without touching** — Compare a metal target with a box passing through a beam.
-13. **Two circuits in one cabinet** — Follow separate 24 V control and 400 V power paths with the door open.
-14. **A lamp wired two ways** — Build series, parallel and inverted behaviour on real terminals.
-15. **Holding after release** — Compare jog and seal-in, then test both buttons together.
-16. **Replace the wiring decision** (s1.1.1) — Inspect the PLC modules and rebuild the starter through their lights.
-17. **Cabinet walk-through** — Open the door, locate each component and trace a missing indication.
-18. **One pass through the controller** — Step through field values and input and output copies using plain language.
-19. **Reading a schematic** — Introduce rails, paths, tags and terminal pairs individually on the familiar lamp circuit.
-20. **Reading time** — Draw one button trace, align a lamp below it and measure a delay before trying a numeric lane.
-21. **From screw to bit** — Follow a terminal via its LED to a bit, then decode input and output addresses.
-22. **What counts as on** (s1.2.1) — Compare noise, thresholds and filtering against the sampled bit.
-23. **A broken Stop wire** (s1.2.2) — Compare the two contact blocks on a drawing and predict the input after a break.
-24. **From copper to ladder** — Reveal rails, wires, each contact test, coil and parallel branch one at a time.
-25. **First ladder program** (s1.3.1) — Run the starter while held, then practise combinations on the panel.
-26. **Keeping the motor running** (s1.3.2) — Build a holding branch and challenge it with a stuck button.
-27. **Two floats in a pit** (s1.3.3) — Translate the drawing into ladder and prevent rapid switching.
-28. **Structured Text beside C** — Step through the program wrapper, declarations, BOOL, comments and punctuation.
-29. **Writing the starter** — Compare assignment with equality, then combine AND, OR and NOT to drive the starter.
-30. **Choosing a path** — Step through IF, THEN, ELSE and END_IF and watch the variable table on consecutive scans.
-31. **When a scan misses a box** (s1.1.2) — Test line order, repeated writes, short pulses and a stalled scan.
-32. **Replacing a sensor** (s1.2.3) — Trace all four PNP/NPN and sinking/sourcing pairings.
-33. **Choosing room for a number** (s1.5.1) — Compare INT, DINT, REAL and TIME, conversions, wrap and word addresses.
-34. **Measuring the tank** (s1.4.1) — Compare voltage and 4–20 mA, then separate a valid empty reading from a broken loop.
-35. **From counts to litres** (s1.4.2) — Scale between endpoints, catch integer errors and practise float fallback.
-36. **After a power cut** (s1.5.2) — Compare retained trip history with a fresh motor command.
-37. **Lift station commissioning** (s1.6.1) — Implement and test normal operation, storm inflow and fallback.
-38. **Three calls from site** (s1.6.2) — Isolate a lost reading, missing flow and a second failure during fallback.
+1. Under the green cap — Test the two blocks and get a path that opens on a press.
+2. Reading the screws — Match the symbols to the real pairs and repair a crossed connection.
+3. Two buttons — Build a request circuit that a second button can interrupt.
+4. Operator panel — Add a selector and pilot lamp and make the lamp work from two positions.
+5. Behind the door — Trace a numbered wire from a rail-mounted supply and restore a dark panel.
+6. Relay — Move an armature and use its contacts to hold a request after release.
+7. Mushroom stop — Compare spring return and latching, then demonstrate a separate restart.
+8. Contactor — Link three main poles to a feedback indication.
+9. Breaker and overload — Trigger each simulated trip and trace which path opened.
+10. Things that move — Run a motor and pump and open a solenoid inlet valve.
+11. Two circuits in one cabinet — Operate the 24 V control and follow the 400 V motor path.
+12. Controller and cabinet tour (s1.1.1) — Locate each module and rebuild the starter through its LEDs.
+13. One scan — Step the input and output copies through a change in the field.
+14. Reading schematics — Assemble the familiar starter drawing and trace an open circuit.
+15. Reading time — Align button and lamp traces, add a delay and measure it.
+16. From screw to bit (s1.2.1) — Identify a channel address and test noise filtering.
+17. Wire breaks (s1.2.2) — Compare two Stop circuits and restore the healthy signal.
+18. From copper to ladder (s1.3.1) — Reveal each symbol in turn and run a starter while held.
+19. Holding after release (s1.3.2) — Build a branch and test a stuck button.
+20. Roller and float (s1.3.3) — Operate a limit switch and pump between two levels.
+21. Contactless sensing (s1.2.3) — Compare inductive and photoelectric detection and match transistor outputs to inputs.
+22. Structured Text beside C — Declare a Boolean and run a first assignment.
+23. Choosing a path — Use comparisons, logic and IF to run the same starter.
+24. Missed boxes (s1.1.2) — Correct line order and capture a short signal.
+25. Number types (s1.5.1) — Choose widths and conversions to prevent a count wrapping.
+26. Measuring the tank (s1.4.1) — Distinguish an empty tank from a lost signal.
+27. Scaling (s1.4.2) — Convert raw counts to litres and fall back to floats.
+28. Power cuts (s1.5.2) — Preserve alarm history through a restart.
+29. Lift station (s1.6.1) — Commission the station and test a storm.
+30. Three calls (s1.6.2) — Restore operation after hidden faults.
 
 ## Realistic views and moving parts
 

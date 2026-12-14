@@ -35,15 +35,15 @@ export interface LaneOpts {
   tall?: boolean;
 }
 
-const TALL = 96;
+const TALL = 140;
 
-const LANE = 40;
-const LABEL_W = 132;
+const LANE = 62;
+
 const PAD_R = 14;
-const AXIS_H = 28;
+
 
 function niceStep(span: number) {
-  const target = span / 8;
+  const target = span / 6;
   const steps = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 30000, 60000];
   return steps.find((s) => s >= target) ?? 60000;
 }
@@ -55,7 +55,10 @@ export function TimingDiagram({ trace, signals, from, to, marks = [], width = 90
   const names = (signals ?? trace.signals.map((s) => s.name)).filter((n) => all.has(n));
   const t0 = from ?? trace.start;
   const t1 = Math.max(to ?? trace.end, t0 + 100);
-  const plotW = width - LABEL_W - PAD_R;
+  const AXIS_H = cursor ? 65 : 32;
+  const LABEL_W = Math.max(140,...names.map(n=>n.length*9.2+18));
+  const guideWidth = Math.max(0,...Object.values(lanes).flatMap(l=>l.guides?.map(g=>g.label.length*9.2+22)??[]));
+  const plotW = width - LABEL_W - PAD_R - guideWidth;
   const xOf = (t: number) => LABEL_W + ((Math.min(Math.max(t, t0), t1) - t0) / (t1 - t0)) * plotW;
   const laneH = names.map((n) => (lanes[n]?.tall ? TALL : LANE));
   const laneY = laneH.map((_, i) => laneH.slice(0, i).reduce((a, b) => a + b, 0));
@@ -108,7 +111,7 @@ export function TimingDiagram({ trace, signals, from, to, marks = [], width = 90
         els.push(
           <g key={`g${k}`}>
             <line x1={LABEL_W} y1={yv(g.v)} x2={LABEL_W + plotW} y2={yv(g.v)} className="td-guide" />
-            <text x={LABEL_W + 4} y={yv(g.v) - 3} className="td-guide-t">
+            <text x={LABEL_W + plotW + 9} y={yv(g.v) + 5} className="td-guide-t">
               {g.label}
             </text>
           </g>,
@@ -117,7 +120,7 @@ export function TimingDiagram({ trace, signals, from, to, marks = [], width = 90
       const lastV = segs.length ? segs[segs.length - 1][1] : undefined;
       if (lastV !== undefined)
         els.push(
-          <text key="v" x={opt.tall ? 8 : LABEL_W + plotW - 4} y={opt.tall ? yTop + 40 : yTop + 10} textAnchor={opt.tall ? 'start' : 'end'} className={opt.tall ? 'td-val big' : 'td-val'}>
+          <text key="v" x={8} y={yTop + 39} className={opt.tall ? 'td-val big' : 'td-val'}>
             {formatValue(lastV, s.type)}
           </text>,
         );
@@ -164,14 +167,14 @@ export function TimingDiagram({ trace, signals, from, to, marks = [], width = 90
       {cursor &&
         (() => {
           const x = xOf(cursor.at);
-          const w = cursor.label.length * 7.4 + 12;
+          const w = cursor.label.length * 9.3 + 16;
           // flip the label to the left of the cursor near the right edge
-          const bx = x + 4 + w > width - 2 ? x - 4 - w : x + 4;
+          const bx = x + 4 + w > width - 2 ? Math.max(1,x - 4 - w) : x + 4;
           return (
             <g>
               <line x1={x} y1={0} x2={x} y2={height - AXIS_H} className="td-cursor" />
-              <rect x={bx} y={height - AXIS_H - 22} width={w} height={20} rx={4} className="td-cursor-box" />
-              <text x={bx + 6} y={height - AXIS_H - 8} className="td-cursor-t">
+              <rect x={bx} y={height - AXIS_H + 4} width={w} height={26} rx={4} className="td-cursor-box" />
+              <text x={bx + 6} y={height - AXIS_H + 23} className="td-cursor-t">
                 {cursor.label}
               </text>
             </g>

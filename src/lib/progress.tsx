@@ -17,7 +17,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
   const isUnlocked = useCallback((id: string) => {
     if (!progress) return false;
-    if (progress.freeNav) return true;
+    if (progress.freeNav || progress.lessons[id]?.bestStars) return true;
     const i = courseLessons.findIndex((l) => l.id === id);
     if (i < 0) return !!findLesson(id); // hidden lessons are always open
     if (i === 0) return true;
