@@ -1,5 +1,6 @@
 // A ladder (or relay schematic) animation: each step sets inputs and runs scans; power flow is drawn.
-import { useMemo } from 'react';
+import { cue } from '../../lib/audio/sound';
+import { useEffect, useMemo, useRef } from 'react';
 import { ladderSnapshots } from '../../../content/animSim';
 import type { LadderStep } from '../../../content/types';
 import { formatValue, type Value, type VarDecl } from '../../../engine/types';
@@ -17,6 +18,15 @@ interface Props {
 export function LadderAnim({ text, vars = [], steps, i, schematic, io }: Props) {
   const data = useMemo(() => ladderSnapshots(text, vars, steps, schematic), [text, vars, steps, schematic]);
   const snap = data.snaps[i];
+  const previous = useRef(snap);
+  useEffect(() => {
+    if (schematic) {
+      for (const [tag, value] of snap.values) {
+        if (/^K\d+$/i.test(tag) && value !== previous.current.values.get(tag)) cue('relay');
+      }
+    }
+    previous.current = snap;
+  }, [schematic, snap]);
   const read = (r: string): Value | undefined => {
     if (snap.values.has(r)) return snap.values.get(r);
     return undefined;

@@ -1,6 +1,7 @@
 // Shared player for every animation: autoplay, loop, pause, step back/forward, speed.
+import { cue, type Cue } from '../../lib/audio/sound';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Segs, splitTerms } from '../../lib/terms';
 
 interface Props {
@@ -11,17 +12,25 @@ interface Props {
   speedMs?: number;
   /** opening sentence(s) shown with step 1 only, so no caption sits fixed above the animation */
   intro?: string;
-  children: (i: number) => ReactNode;
+  stepCue?: (i: number) => Cue | undefined;
+  children: (i: number, playing: boolean) => ReactNode;
 }
 
 const END_PAUSE = 2600;
 const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-export function StepPlayer({ count, note, calc, loop = true, speedMs = 2200, intro, children }: Props) {
+export function StepPlayer({ count, note, calc, loop = true, speedMs = 2200, intro, stepCue, children }: Props) {
   const [i, setI] = useState(0);
   const [playing, setPlaying] = useState(!reduced);
   const [looping, setLooping] = useState(loop);
   const [speed, setSpeed] = useState(1);
+  const previous = useRef(i);
+  useEffect(() => {
+    if (previous.current === i) return;
+    previous.current = i;
+    const sound = stepCue ? stepCue(i) : 'tick';
+    if (sound) cue(sound);
+  }, [i, stepCue]);
 
   useEffect(() => {
     if (!playing) return;
@@ -37,7 +46,7 @@ export function StepPlayer({ count, note, calc, loop = true, speedMs = 2200, int
 
   return (
     <div className="anim">
-      <div className="anim-stage">{children(i)}</div>
+      <div className="anim-stage">{children(i, playing)}</div>
       <AnimatePresence mode="wait">
         {calc?.(i) && (
           <motion.div key={`calc-${i}`} className="anim-calc" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
@@ -66,9 +75,9 @@ export function StepPlayer({ count, note, calc, loop = true, speedMs = 2200, int
         </AnimatePresence>
       </div>
       <div className="anim-controls">
-        <button className="ctl" title="Restart" onClick={() => { setI(0); setPlaying(true); }}>⟲</button>
+        <button className="ctl" title="Restart" onClick={() => { cue('reset'); setI(0); setPlaying(true); }}>⟲</button>
         <button className="ctl" title="Previous step" onClick={() => manual(i - 1)} disabled={i === 0}>◀</button>
-        <button className="ctl play" title={playing ? 'Pause' : 'Play'} onClick={() => { if (!playing && i >= count - 1) setI(0); setPlaying(!playing); }}>
+        <button className="ctl play" title={playing ? 'Pause' : 'Play'} onClick={() => { cue(playing ? 'pause' : 'run'); if (!playing && i >= count - 1) setI(0); setPlaying(!playing); }}>
           {playing ? '❚❚' : '▶'}
         </button>
         <button className="ctl" title="Next step" onClick={() => manual(i + 1)} disabled={i >= count - 1}>▶</button>

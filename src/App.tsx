@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { SoundButton } from './components/SoundButton';
+import { listenForAudio } from './lib/audio/sound';
+import { useEffect, useState } from 'react';
 import { NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { api } from './lib/api';
 import { useProgress } from './lib/progress';
@@ -10,6 +12,7 @@ import { Review } from './pages/Review';
 
 export default function App() {
   const { progress, setProgress, openMistakes } = useProgress();
+  useEffect(listenForAudio, []);
   const [menu, setMenu] = useState(false);
   const path = useLocation().pathname;
   const inLesson = path.startsWith('/lesson') || path.startsWith('/practice') || path.startsWith('/drill/go');
@@ -31,6 +34,7 @@ export default function App() {
             <NavLink to="/review">Review{n > 0 && <span className="badge">{n}</span>}</NavLink>
           </nav>
           <div className="topbar-right">
+            <SoundButton />
             {progress && (
               <span className="streak" title="Days in a row">
                 🔥 {progress.streak.days}

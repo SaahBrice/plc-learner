@@ -1,3 +1,4 @@
+import { cue } from '../../lib/audio/sound';
 // Grid ladder editor in the style of CODESYS / OpenPLC: select a cell, then pick an element from the
 // palette or press its key; edit the element's tag in the properties bar. Online mode animates power flow.
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -58,6 +59,7 @@ export function LadderEditor({ value, onChange, globals, live, readOnly, error, 
 
   const commit = (next: LadderSource, err?: string) => {
     if (err) {
+      cue('retry');
       setMsg(err);
       return;
     }
@@ -93,6 +95,7 @@ export function LadderEditor({ value, onChange, globals, live, readOnly, error, 
   const put = (cell: Cell | null) => {
     if (!sel) return;
     const res = place(value, sel, cell);
+    if (!res.error && res.prog !== value) cue('tick');
     commit(res.prog, res.error);
   };
   const updateSel = (patch: Partial<Cell>) => {

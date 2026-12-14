@@ -1,4 +1,7 @@
 // Runs a PLC program against a plant in real time (scaled by speed) for the Lab and lesson program cards.
+import { cue } from './audio/sound';
+import { plantFrame } from './audio/events';
+import { useMachine } from './audio/useMachine';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PlantDef, PlantInstance } from '../../engine/plant';
 import { Runtime, type CompiledProgram } from '../../engine/runtime';
@@ -37,6 +40,8 @@ export function useSim(program: CompiledProgram | null, plantDef: PlantDef, opts
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [tick, setTick] = useState(0);
+  const currentPlant = plantRef.current;
+  useMachine(currentPlant, () => plantFrame(currentPlant), running && !rtRef.current?.fault);
   const acc = useRef(0);
   const last = useRef(0);
   const bump = useCallback(() => setTick((t) => t + 1), []);
@@ -98,7 +103,10 @@ export function useSim(program: CompiledProgram | null, plantDef: PlantDef, opts
           if (rt.fault) break;
         }
         if (n >= MAX_SCANS_PER_FRAME) acc.current = 0;
-        if (rt.fault) setRunning(false);
+        if (rt.fault) {
+          cue('fault');
+          setRunning(false);
+        }
       } else if (!rt) {
         // no valid program: the plant still evolves (e.g. a tank keeps filling) with outputs off
         plantRef.current.step(dt * speed);
@@ -118,22 +126,29 @@ export function useSim(program: CompiledProgram | null, plantDef: PlantDef, opts
     tick,
     run: () => {
       if (rtRef.current?.fault) return;
+      if (!running) cue('run');
       // finish a half-stepped scan first so phases stay in order
       setRunning(true);
     },
-    pause: () => setRunning(false),
+    pause: () => {
+      cue('pause');
+      setRunning(false);
+    },
     stepScan: () => {
       setRunning(false);
       rtRef.current?.scan();
+      if (rtRef.current) cue(rtRef.current.fault ? 'fault' : 'tick');
       bump();
     },
     stepPhase: () => {
       setRunning(false);
       const p = rtRef.current?.stepPhase();
       bump();
+      if (p) cue(rtRef.current?.fault ? 'fault' : p);
       return p;
     },
     reset: () => {
+      cue('reset');
       setRunning(false);
       plantRef.current = make();
       if (program) {
@@ -148,11 +163,13 @@ export function useSim(program: CompiledProgram | null, plantDef: PlantDef, opts
     },
     powerCycle: () => {
       rtRef.current?.powerCycle();
+      if (rtRef.current) cue('power');
       bump();
     },
     setSpeed,
     operate: (name, v) => {
-      plantRef.current.operate(name, v);
+      const accepted = plantRef.current.operate(name, v);
+      if (accepted && name === 'box' && v) cue('down');
       bump();
     },
     setFault: (id, on) => {
@@ -161,6 +178,7 @@ export function useSim(program: CompiledProgram | null, plantDef: PlantDef, opts
     },
     force: (name, v) => {
       rtRef.current?.force(name, v);
+      if (rtRef.current) cue('tick');
       bump();
     },
   };

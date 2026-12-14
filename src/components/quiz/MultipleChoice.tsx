@@ -1,3 +1,4 @@
+import { cue } from '../../lib/audio/sound';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 import type { Quiz } from '../../../content/types';
@@ -16,7 +17,7 @@ export function MultipleChoice({ quiz, checked, onChange }: KindProps<Q>) {
             key={k}
             className={`option ${state}`}
             disabled={checked}
-            onClick={() => { setPick(k); onChange(k === quiz.answer); }}
+            onClick={() => { cue('tick'); setPick(k); onChange(k === quiz.answer); }}
             whileHover={checked ? undefined : { x: 4 }}
             whileTap={checked ? undefined : { scale: 0.98 }}
             animate={checked && k === pick && k !== quiz.answer ? { x: [0, -6, 6, -4, 4, 0] } : {}}

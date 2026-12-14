@@ -2,6 +2,7 @@
 // current paths, rails, wires at L+ potential in green, moving dashes where current flows,
 // symbols for contacts, push buttons, coils, lamps, fuses, overloads and motors, device tags,
 // terminal numbers, and the contact mirror under each coil.
+import { cue } from '../../lib/audio/sound';
 import type { ReactNode } from 'react';
 import { elementConducts, elId, LOAD_KINDS, pt, segKey, sheetSegments, type DiagramDef, type ElDef, type SheetDef } from '../../../engine/schematic';
 import type { SchSnap } from '../../../content/schematicSim';
@@ -163,7 +164,7 @@ function Sheet({ sheet: s, def, snap, hl, onAct, pick, meter }: SchematicViewPro
               const key = `${s.id}:${p}`;
               const on = meter.probes.includes(key);
               return (
-                <circle key={`p${p}`} cx={x} cy={y} r={on ? 6 : 5} className={on ? 'sch-probe on' : 'sch-probe'} onPointerDown={(ev) => (ev.preventDefault(), meter.onProbe(key))}>
+                <circle key={`p${p}`} cx={x} cy={y} r={on ? 6 : 5} className={on ? 'sch-probe on' : 'sch-probe'} onPointerDown={(ev) => (ev.preventDefault(), cue('probe'), meter.onProbe(key))}>
                   <title>Measure here (against M)</title>
                 </circle>
               );

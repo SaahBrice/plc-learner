@@ -1,5 +1,8 @@
 // A drawing you can operate: press the buttons on the symbols, trip the overload, weld a contactor,
 // and watch current flow and contacts switch in real time.
+import { cue } from '../../lib/audio/sound';
+import { diagramFrame } from '../../lib/audio/events';
+import { useMachine } from '../../lib/audio/useMachine';
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { DiagramSim, type DiagramDef } from '../../../engine/schematic';
 import { snapOf } from '../../../content/schematicSim';
@@ -11,6 +14,7 @@ const signature = (sim: DiagramSim) =>
 export function LiveSchematic({ def, faults, sheets }: { def: DiagramDef; faults?: boolean; sheets?: string[] }) {
   const [sim, setSim] = useState(() => new DiagramSim(def));
   const [, bump] = useReducer((x: number) => x + 1, 0);
+  useMachine(sim, () => diagramFrame(def, sim.dev, sim.results, def.sheets.some(s => sim.blown(s.id))), true);
   const simRef = useRef(sim);
   simRef.current = sim;
 
@@ -75,7 +79,7 @@ export function LiveSchematic({ def, faults, sheets }: { def: DiagramDef; faults
             Replace the fuse
           </button>
         )}
-        <button className="btn ghost small" onClick={() => setSim(new DiagramSim(def))}>
+        <button className="btn ghost small" onClick={() => { cue('reset'); setSim(new DiagramSim(def)); }}>
           Reset
         </button>
       </div>

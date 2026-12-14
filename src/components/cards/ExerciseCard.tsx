@@ -1,5 +1,6 @@
 // A graded challenge: the learner's program runs headless against the plant scenarios, and each
 // scenario comes back as pass/fail with a timing diagram of what actually happened.
+import { cue } from '../../lib/audio/sound';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useState } from 'react';
 import { grade, type GradeResult } from '../../../content/grade';
@@ -58,7 +59,10 @@ export function ExerciseCard({ id, exercise, onResult }: { id: string; exercise:
       setPassed(true);
       localStorage.removeItem(draftKey);
       onResult(true, usedSolution);
-    } else setFails((f) => f + 1);
+    } else {
+      cue('retry');
+      setFails((f) => f + 1);
+    }
   };
 
   return (

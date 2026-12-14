@@ -1,4 +1,6 @@
 // Plays a list of cards one at a time. Wrong quiz answers are re-queued at the end.
+import { SoundButton } from '../SoundButton';
+import { cue } from '../../lib/audio/sound';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useState } from 'react';
 import type { Card } from '../../../content/types';
@@ -33,6 +35,7 @@ export function LessonPlayer({ cards, title, onExit, onFinish, onItemResult, sta
   const progress = (pos + (canContinue ? 1 : 0)) / queue.length;
 
   const result = (correct: boolean, id: string) => {
+    cue(correct ? 'correct' : 'retry');
     setDone((d) => ({ ...d, [pos]: true }));
     onItemResult?.(id, correct);
     if (!correct) {
@@ -43,11 +46,12 @@ export function LessonPlayer({ cards, title, onExit, onFinish, onItemResult, sta
 
   const next = () => {
     if (!canContinue) return;
-    if (pos + 1 < queue.length) { setDir(1); setPos(pos + 1); return; }
+    if (pos + 1 < queue.length) { cue('tick'); setDir(1); setPos(pos + 1); return; }
     const stars = usedSolution ? 1 : mistakes.length ? 2 : 3;
+    cue('finish');
     onFinish({ mistakes, usedSolution, stars });
   };
-  const back = () => { if (pos > 0) { setDir(-1); setPos(pos - 1); } };
+  const back = () => { if (pos > 0) { cue('tick'); setDir(-1); setPos(pos - 1); } };
 
   // Enter = continue (only when not typing in an editor/input)
   useEffect(() => {
@@ -81,6 +85,7 @@ export function LessonPlayer({ cards, title, onExit, onFinish, onItemResult, sta
         <button className="icon-btn" onClick={onExit} title="Leave lesson">✕</button>
         <div className="player-title">{title}</div>
         <div className="pbar"><motion.div className="pbar-fill" animate={{ width: `${progress * 100}%` }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} /></div>
+        <SoundButton />
         <div className="player-count">{Math.min(pos + 1, queue.length)}/{queue.length}</div>
       </div>
 

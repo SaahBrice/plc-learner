@@ -1,4 +1,5 @@
 // Click the right elements on a drawing: "which contact holds K1 in?", "click everything that must be closed for H1".
+import { cue } from '../../lib/audio/sound';
 import { useMemo, useState } from 'react';
 import type { Quiz } from '../../../content/types';
 import { schematicSnapshots } from '../../../content/schematicSim';
@@ -16,6 +17,7 @@ export function PickQuiz({ quiz, checked, onChange }: KindProps<Pick>) {
   const [probes, setProbes] = useState<string[]>([]);
   const toggle = (id: string) => {
     if (checked) return;
+    cue('tick');
     const next = sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id];
     setSel(next);
     onChange(next.length ? next.length === quiz.answer.length && next.every((x) => quiz.answer.includes(x)) : null);

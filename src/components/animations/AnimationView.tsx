@@ -1,8 +1,11 @@
 // Picks the right animation for a spec and wraps it in the shared player.
+import { diagramFrame } from '../../lib/audio/events';
+import { useMachine } from '../../lib/audio/useMachine';
+import type { Cue } from '../../lib/audio/sound';
 import type { AnimSpec } from '../../../content/types';
 import { TimingDiagram } from '../timing/TimingDiagram';
 import { useMemo } from 'react';
-import { schematicSnapshots } from '../../../content/schematicSim';
+import { schematicSnapshots, type SchSnap } from '../../../content/schematicSim';
 import { SchematicView } from '../schematic/SchematicView';
 import { LadderAnim } from './LadderAnim';
 import { LoopView } from './LoopView';
@@ -13,7 +16,16 @@ import { WiringView } from './WiringView';
 export function AnimationView({ anim, loop, speedMs, intro }: { anim: AnimSpec; loop?: boolean; speedMs?: number; intro?: string }) {
   const p = { loop, speedMs, intro };
   const steps = anim.steps as { note: string; calc?: string }[];
-  const common = { ...p, count: steps.length, note: (i: number) => steps[i].note, calc: (i: number) => steps[i].calc };
+  const stepCue = (i: number): Cue => {
+    if (anim.kind === 'scan') {
+      const phase = anim.steps[i].phase;
+      return phase === 'idle' ? 'tick' : phase;
+    }
+    if (anim.kind === 'loop' && anim.steps[i].level === 'break') return 'fault';
+    if (anim.kind === 'wiring' && anim.steps[i].on) return 'sensor';
+    return 'tick';
+  };
+  const common = { ...p, stepCue, count: steps.length, note: (i: number) => steps[i].note, calc: (i: number) => steps[i].calc };
   switch (anim.kind) {
     case 'scan':
       return <StepPlayer {...common} speedMs={speedMs ?? 3000}>{(i) => <ScanView inputs={anim.inputs} outputs={anim.outputs} step={anim.steps[i]} />}</StepPlayer>;
@@ -52,7 +64,17 @@ function SchematicAnim({ anim, common, speedMs }: { anim: Extract<AnimSpec, { ki
   const snaps = useMemo(() => schematicSnapshots(anim.diagram, anim.steps), [anim]);
   return (
     <StepPlayer {...common} speedMs={speedMs ?? 3200}>
-      {(i) => <SchematicView def={anim.diagram} snap={snaps[i]} hl={anim.steps[i].hl} sheets={anim.sheets} />}
+      {(i, playing) => <DrawingStep anim={anim} snap={snaps[i]} i={i} playing={playing} />}
     </StepPlayer>
   );
+}
+
+function DrawingStep({ anim, snap, i, playing }: {
+  anim: Extract<AnimSpec, { kind: 'schematic' }>;
+  snap: SchSnap;
+  i: number;
+  playing: boolean;
+}) {
+  useMachine(anim.diagram, () => diagramFrame(anim.diagram, snap.dev, snap.results, Object.values(snap.blown).some(Boolean)), playing);
+  return <SchematicView def={anim.diagram} snap={snap} hl={anim.steps[i].hl} sheets={anim.sheets} />;
 }
