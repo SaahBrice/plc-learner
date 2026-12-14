@@ -426,13 +426,19 @@ function Element({ e, id, snap, live, flowing, powered, onAct, pick, power, moto
     case 'plcOut': {
       // a terminal of the PLC: the status LED shows what the program sees (input) or commands (output)
       const on = e.kind === 'plcIn' ? powered : conducts;
+      const name = e.ch ?? '';
+      const split = name.indexOf('_');
+      const lines = name.length > 7 && split > 0 ? [name.slice(0, split + 1), name.slice(split + 1)] : [name];
       sym = (
         <g>
           <rect x={x - 36} y={ym - 16} width={72} height={32} rx={3} className={on ? 'sch-plc on' : 'sch-plc'} />
           <circle cx={x - 26} cy={ym} r={4} className={on ? 'sch-led on' : 'sch-led'} />
-          <text x={x + 6} y={ym + 4} textAnchor="middle" className="sch-ch" style={{ fontSize: Math.min(10.5, 54 / (0.62 * (e.ch?.length ?? 1))) }}>
-            {e.ch}
-          </text>
+          {lines.map((line, i) => (
+            <text key={i} x={x + 6} y={ym + 4 + (lines.length > 1 ? i * 14 - 7 : 0)}
+              textAnchor="middle" className="sch-ch" style={{ fontSize: Math.min(13, 54 / (0.62 * line.length)) }}>
+              {line}
+            </text>
+          ))}
         </g>
       );
       break;

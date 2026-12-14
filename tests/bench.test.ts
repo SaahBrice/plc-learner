@@ -36,3 +36,10 @@ describe('bench contacts', () => {
       expect(errors.some((e) => e.endsWith(term))).toBe(true);
   });
 });
+
+import { bench } from '../content/stage1/bench';
+it('rejects a real lesson with its drawing moved before the physical button', () => {
+  const errors: string[] = [];
+  prerequisites([bench.lessons[1], bench.lessons[0]], (_, msg) => errors.push(msg));
+  expect(errors).toContain('missing earlier explanation of bridge');
+});

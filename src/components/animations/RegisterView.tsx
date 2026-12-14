@@ -22,7 +22,7 @@ export function RegisterView({ anim, i }: { anim: Reg; i: number }) {
   const prev = i > 0 ? anim.steps[i - 1] : undefined;
   let y = 8;
   const rows = anim.regs.map((def) => {
-    const box = Math.min(60, (W - NAME_W - VAL_W) / Math.min(16, def.bits));
+    const box = (W - NAME_W - VAL_W) / Math.min(16, def.bits);
     const top = y;
     const capH = def.labels ? 48 : 0;
     const pitch = 88 + capH;
@@ -46,9 +46,9 @@ export function RegisterView({ anim, i }: { anim: Reg; i: number }) {
           const sign = def.signed && b === def.bits - 1;
           return (
             <g key={b} transform={`translate(0 ${Math.floor(k / 16) * pitch})`}>
-                <text x={x + box / 2} y={16} textAnchor="middle" className="rg-idx">
-                  {b}
-                </text>
+              <text x={x + box / 2} y={16} textAnchor="middle" className="rg-idx">
+                {b}
+              </text>
               <rect
                 x={x + 1.5}
                 y={22}
@@ -63,7 +63,7 @@ export function RegisterView({ anim, i }: { anim: Reg; i: number }) {
               {b % 4 === 0 && b > 0 && <line x1={x + box} y1={20} x2={x + box} y2={60} className="rg-nib" />}
               {def.labels?.[b] &&
                 def.labels[b].split('\n').map((line, j) => (
-                  <text key={j} x={x + box / 2} y={78 + j * 16} textAnchor="middle" className={`rg-cap ${hl.has(b) ? 'hl' : ''}`} textLength={line.length * 6.6 > box + 2 ? box + 2 : undefined} lengthAdjust="spacingAndGlyphs">
+                  <text key={j} x={x + box / 2} y={78 + j * 16} textAnchor="middle" className={`rg-cap ${hl.has(b) ? 'hl' : ''}`} textLength={line.length * 8.6 > box - 7 ? box - 7 : undefined} lengthAdjust="spacingAndGlyphs">
                     {line}
                   </text>
                 ))}

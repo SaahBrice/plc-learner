@@ -1,3 +1,4 @@
+import { firstFailure, jobs } from '../content/bench';
 import { prerequisites } from './prerequisites';
 // Validates all lessons: structure, unique ids and quiz sanity; every program, predict quiz and
 // animation compiles and runs; every exercise's solution passes and its starter does not.
@@ -60,6 +61,12 @@ function fences(md: string | undefined, where: string) {
 }
 
 function checkCard(card: Card, where: string) {
+  if (card.type === 'bench' && card.job) {
+    const job = jobs[card.job];
+    if (card.view !== job.view) fail(where, 'missing bench controls');
+    if (!firstFailure(card.job, job.starter)) fail(where, 'bench starter passes');
+    if (firstFailure(card.job, job.solution)) fail(where, 'bench solution fails');
+  }
   if (card.type === 'text' || card.type === 'tip' || card.type === 'caution') fences(card.body, where);
   if (card.type === 'program') {
     fences(card.body, where);

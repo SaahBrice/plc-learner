@@ -1,5 +1,5 @@
 import type { Lesson } from '../content/types';
-import type { View } from '../content/bench';
+import { jobs, type View } from '../content/bench';
 import { ledger } from '../content/stage1/ledger';
 
 // Account for labels, controls and drawings even when the prose omits the term.
@@ -10,8 +10,8 @@ const views: Record<View, string> = {
   symbol: 'terminal symbol 13 14 21 22',
   wire: 'wiring terminal 13 14 21 22',
   named: 'wiring symbol NO NC S1',
-  series: 'S1 S2 series NO',
-  parallel: 'S1 S2 parallel NO',
+  series: 'S1 S2 series NO NC symbol 13 14 21 22',
+  parallel: 'S1 S2 parallel series NO NC symbol 13 14 21 22',
 };
 const words: Record<string, RegExp> = {
   button: /\bpush[ -]?buttons?\b/i,
@@ -44,8 +44,9 @@ export function prerequisites(lessons: Lesson[], fail: (where: string, msg: stri
       const { introduces = [], needs = [] } = lesson.concepts?.[i] ?? {};
       for (const dep of needs) if (!known.has(dep)) fail(where, 'missing earlier explanation of ' + dep);
       const uses = new Set<string>();
-      const text = JSON.stringify(card, (key, val) =>
-        ['id', 'type', 'view', 'job', 'answer'].includes(key) ? undefined : val,
+      const text = JSON.stringify(
+        [card, card.type === 'bench' && card.job ? jobs[card.job].explanation : ''],
+        (key, val) => (['id', 'type', 'view', 'job', 'answer'].includes(key) ? undefined : val),
       );
       for (const [name, pattern] of Object.entries(words)) if (pattern.test(text)) uses.add(name);
       for (const m of text.matchAll(/\b(?:[A-Z]+\d+|13|14|21|22|95|96)\b/g)) uses.add(m[0]);

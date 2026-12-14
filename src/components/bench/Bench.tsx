@@ -1,5 +1,15 @@
 import { lazy, Suspense, useState, useEffect } from 'react';
-import { mate, cases, closed, conducts, type BenchCard, type Wiring, type Pin, pins } from '../../../content/bench';
+import {
+  mate,
+  firstFailure,
+  jobs,
+  closed,
+  conducts,
+  type BenchCard,
+  type Wiring,
+  type Pin,
+  pins,
+} from '../../../content/bench';
 import { Markdown } from '../../lib/Markdown';
 import { cue } from '../../lib/audio/sound';
 import './bench.css';
@@ -81,7 +91,7 @@ const start: Wiring = { a: 13, b: 14, second: 13, link: 'series' };
 export function Bench({ card, onPass }: { card: BenchCard; onPass: (solution: boolean) => void }) {
   const { view, job } = card;
   const [w, set] = useState<Wiring>(
-    view === 'parallel' && !job ? { ...start, link: 'parallel' } : job === 'call' ? { ...start, b: 22 } : start,
+    job ? jobs[job].starter : view === 'parallel' ? { ...start, link: 'parallel' } : start,
   );
   const [first, press] = useState(false),
     [second, other] = useState(false);
@@ -111,7 +121,7 @@ export function Bench({ card, onPass }: { card: BenchCard; onPass: (solution: bo
   }, [playing, first]);
   function check() {
     if (!job) return;
-    const miss = cases(job).find((t) => closed(w, t.first, t.second, two) !== t.expected);
+    const miss = firstFailure(job, w);
     if (miss) {
       press(miss.first);
       other(miss.second);
@@ -241,15 +251,7 @@ export function Bench({ card, onPass }: { card: BenchCard; onPass: (solution: bo
                 <button onClick={() => show(true)}>See solution</button>
               </div>
               <div role="status">{message}</div>
-              {shown && (
-                <p>
-                  {job === 'rest'
-                    ? 'Use the lower block. Its bridge touches both sides until you press.'
-                    : job === 'call'
-                      ? 'Put one lead on 13 and the other on 14. The bridge closes that gap when you press.'
-                      : 'Use series. Choose 13–14 on S1 and 21–22 on S2. Now S2 can interrupt the only path even while S1 is down.'}
-                </p>
-              )}
+              {shown && <p>{jobs[job].explanation}</p>}
             </>
           )}
         </div>
