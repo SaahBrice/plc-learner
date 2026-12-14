@@ -33,6 +33,23 @@ export const s1_5: Substage = {
           },
         },
         {
+          type: 'animation',
+          body: 'Here is what happened inside, bit by bit. The top row is the INT from the quiz; below it, the same count in a DINT.',
+          anim: {
+            kind: 'register',
+            regs: [
+              { name: 'count : INT', bits: 16, signed: true },
+              { name: 'DINT', bits: 32, signed: true },
+            ],
+            steps: [
+              { values: { 'count : INT': 32765, DINT: 32765 }, hl: { 'count : INT': [15] }, note: 'count is 32765. Bit 15, the top bit, is the sign: 0 means positive. The other fifteen bits hold the value, so the largest positive INT is fifteen ones.', calc: '32765 = 2#0111_1111_1111_1101' },
+              { values: { 'count : INT': 32767, DINT: 32767 }, hl: { 'count : INT': [0, 1] }, note: 'Two scans later: 32767. Every value bit is now 1. There is nowhere left to count.', calc: '32767 = 16#7FFF, the largest INT' },
+              { values: { 'count : INT': 32768, DINT: 32768 }, hl: { 'count : INT': [15], DINT: [15] }, note: 'Add 1. The carry ripples through all fifteen ones, clears them, and lands in bit 15, the sign. The INT now reads −32768, the most negative value it can hold. The DINT simply sets its bit 15, which in 32 bits is an ordinary value bit: 32768.', calc: 'INT:  16#8000 = −32768\nDINT: 16#0000_8000 = 32768' },
+              { values: { 'count : INT': 32770, DINT: 32770 }, note: 'And the INT keeps counting from there: −32767, −32766, … No fault, no warning. A totaliser that wraps like this produces a production report full of negative bottles. The DINT will not wrap until 2 147 483 647, which at one bottle a second is 68 years away.', calc: 'INT −32766   DINT 32770' },
+            ],
+          },
+        },
+        {
           type: 'text',
           title: 'Every tag has a data type',
           body: `Every variable in a PLC has a fixed **data type**, and you will recognise them, because IEC 61131-3 is close to \`stdint.h\`:
@@ -66,6 +83,35 @@ END_VAR
 \`\`\`
 
 Good programs use tag names everywhere and addresses in exactly one place, the declaration, so that moving a sensor to another terminal is a one-line change. Each plant in this course lists its tags and addresses in its I/O table.`,
+        },
+        {
+          type: 'animation',
+          body: 'Here are the motor starter’s first input byte and first output byte, as the CPU sees them. Each box is one terminal; under it, the address and the tag.',
+          anim: {
+            kind: 'register',
+            regs: [
+              { name: '%IB0', bits: 8, labels: ['%IX0.0\nSTART', '%IX0.1\nSTOP', '%IX0.2\nOL', '%IX0.3\nAUX', '%IX0.4', '%IX0.5', '%IX0.6', '%IX0.7'] },
+              { name: '%QB0', bits: 8, labels: ['%QX0.0\nMOTOR', '%QX0.1\nLAMP_RUN', '%QX0.2\nLAMP_FAULT', '%QX0.3', '%QX0.4', '%QX0.5', '%QX0.6', '%QX0.7'] },
+            ],
+            steps: [
+              { values: { '%IB0': 6, '%QB0': 0 }, hl: { '%IB0': [1, 2] }, note: 'At rest. Bits 1 and 2 are set: STOP and OL, wired normally closed, carry current while all is well. Read as a whole byte, %IB0 is 6. The same memory can be read as eight bits, %IX0.0 to %IX0.7, or as one byte; it is your choice of view, like a union in C.', calc: '%IB0 = 2#0000_0110 = 6' },
+              { values: { '%IB0': 7, '%QB0': 0 }, hl: { '%IB0': [0] }, note: 'Start is pressed and the next READ sets bit 0. The output byte has not changed yet: the program has not run.', calc: '%IB0 = 2#0000_0111 = 7' },
+              { values: { '%IB0': 7, '%QB0': 1 }, hl: { '%QB0': [0] }, note: 'The program runs and WRITE sets %QX0.0: 24 V on the coil of K1.' },
+              { values: { '%IB0': 14, '%QB0': 3 }, hl: { '%IB0': [0, 3], '%QB0': [1] }, note: 'A few scans later Start has been released, bit 0 is clear again, and K1’s auxiliary contact has set bit 3, AUX. The program turns on LAMP_RUN, bit 1 of the output byte.', calc: '%IB0 = 2#0000_1110 = 14\n%QB0 = 2#0000_0011 = 3' },
+              { values: { '%IB0': 10, '%QB0': 4 }, hl: { '%IB0': [2, 3], '%QB0': [0, 1, 2] }, note: 'The overload trips and bit 2 drops. The program clears MOTOR, K1 drops out so AUX clears too, and LAMP_FAULT lights. A technician reading 16#0A on the input byte could tell you all of that without a tag list, but you never need to: good programs use the names.', calc: '%IB0 = 2#0000_1010 = 16#0A\n%QB0 = 2#0000_0100 = 16#04' },
+            ],
+          },
+        },
+        {
+          type: 'quiz',
+          id: 's1.5.1.q4',
+          quiz: {
+            kind: 'fill',
+            question: 'Write the direct addresses.',
+            template: 'Input byte 1, bit 3: ___ · output byte 0, bit 5: ___ · memory word 20: ___',
+            answers: ['%IX1.3|IX1.3|%ix1.3', '%QX0.5|QX0.5|%qx0.5', '%MW20|MW20|%mw20'],
+            explain: 'Area letter first (I, Q or M), then the size (X for a bit, B for a byte, W for a word), then the position. Bits are numbered byte.bit with bit 0 to 7; words are numbered by their own index.',
+          },
         },
         {
           type: 'quiz',
@@ -190,6 +236,27 @@ Whether a value survives a restart is a choice you make for every variable. By d
             ],
             show: ['LS_HIGH', 'high_now', 'high_seen'],
             explain: 'Both memories latch while the float is covered and hold after it uncovers. The restart wipes the ordinary variable back to FALSE, while the RETAIN one keeps its TRUE. The expression `x := x OR condition` is the ST form of a seal-in without a reset, a pure memory.',
+          },
+        },
+        {
+          type: 'animation',
+          body: 'Here is Sunday night from the story, with the pump’s seal-in, the two alarm memories and a RETAIN start counter on one diagram.',
+          anim: {
+            kind: 'timing',
+            duration: 10000,
+            signals: [
+              { name: 'supply', type: 'BOOL', points: [[0, true], [6000, false], [6500, true]] },
+              { name: 'MOTOR', type: 'BOOL', points: [[0, false], [1000, true], [6000, false]] },
+              { name: 'LS_HIGH', type: 'BOOL', points: [[0, false], [2500, true], [3800, false]] },
+              { name: 'high_now', type: 'BOOL', points: [[0, false], [2500, true], [6000, false]] },
+              { name: 'high_seen RETAIN', type: 'BOOL', points: [[0, false], [2500, true]] },
+              { name: 'starts RETAIN', type: 'INT', points: [[0, 41], [1000, 42]] },
+            ],
+            steps: [
+              { upTo: 5500, mark: { at: 2500, label: 'high float' }, note: 'Saturday evening. The pump is started (start number 42 this week), the pit briefly reaches the high float, and both alarm memories latch TRUE and stay TRUE after the float uncovers.' },
+              { upTo: 6500, mark: { at: 6000, label: 'power dip' }, note: 'Half a second without power. The CPU stops, the outputs drop, and ordinary RAM loses its contents.' },
+              { upTo: 10000, mark: { at: 6500, label: 'restart' }, note: 'The PLC restarts. MOTOR comes back FALSE and waits for a person: right for a command. high_now comes back FALSE too, so the evidence of the high level is gone. high_seen and the start counter were RETAIN, and come back exactly as they were.', calc: 'RETAIN:   high_seen = 1, starts = 42\nordinary: high_now = 0, MOTOR = 0' },
+            ],
           },
         },
         {

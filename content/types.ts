@@ -64,7 +64,11 @@ export type AnimSpec =
   /** a ladder or relay schematic with power flow; each step can change inputs and run scans */
   | { kind: 'ladder'; src: { text: string; vars?: VarDecl[] }; schematic?: boolean; io?: { name: string; dir: 'in' | 'out' }[]; steps: LadderStep[] }
   /** a timing diagram revealed step by step */
-  | { kind: 'timing'; signals: { name: string; type?: 'BOOL' | 'INT' | 'REAL' | 'TIME'; points: [number, Value][] }[]; duration: number; steps: TimingStep[] }
+  | { kind: 'timing'; signals: TimingSignal[]; duration: number; steps: TimingStep[] }
+  /** a two-point scaling line (raw value → engineering value) with a moving operating point */
+  | { kind: 'scale'; x: ScaleAxis; y: ScaleAxis; lines: ScaleLine[]; bands?: { from: number; to: number; label: string }[]; steps: ScaleStep[] }
+  /** registers drawn bit by bit: binary, two's complement, overflow, the bits of an I/O byte */
+  | { kind: 'register'; regs: RegDef[]; steps: RegStep[] }
   /** a 3-wire sensor wired to a digital input card, with the current path */
   | { kind: 'wiring'; sensor: 'PNP' | 'NPN'; card: 'sinking' | 'sourcing'; steps: WiringStep[] }
   /** a 4–20 mA current loop from transmitter to analog card, with scaling */
@@ -93,6 +97,61 @@ export interface LadderStep {
   scans?: number;
   /** highlight a rung */
   rung?: number;
+  note: string;
+  calc?: string;
+}
+
+export interface TimingSignal {
+  name: string;
+  type?: 'BOOL' | 'INT' | 'REAL' | 'TIME';
+  points: [number, Value][];
+  /** numeric lanes: a fixed vertical range instead of fitting the data shown so far */
+  range?: [number, number];
+  /** numeric lanes: labelled horizontal reference lines (thresholds, setpoints) */
+  guides?: { v: number; label: string }[];
+  /** numeric lanes: draw taller, for analog signals */
+  tall?: boolean;
+}
+
+export interface ScaleAxis {
+  label: string;
+  min: number;
+  max: number;
+  unit?: string;
+  /** tick values; default five evenly spaced */
+  ticks?: number[];
+}
+
+export interface ScaleLine {
+  id: string;
+  label: string;
+  from: [number, number];
+  to: [number, number];
+  /** 'bad' draws a wrong line in red */
+  tone?: 'ok' | 'bad';
+}
+
+export interface ScaleStep {
+  /** the raw value of the operating point; omit for no point */
+  x?: number;
+  /** lines visible in this step (default all) */
+  lines?: string[];
+  note: string;
+  calc?: string;
+}
+
+export interface RegDef {
+  name: string;
+  bits: 8 | 16 | 32;
+  signed?: boolean;
+  /** a caption under each bit, least significant bit first (I/O bytes: the terminal and tag) */
+  labels?: string[];
+}
+
+export interface RegStep {
+  values: Record<string, number>;
+  /** bit indices to emphasise, per register (0 = least significant) */
+  hl?: Record<string, number[]>;
   note: string;
   calc?: string;
 }

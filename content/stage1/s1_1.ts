@@ -1,4 +1,5 @@
 // Stage 1.1: What a PLC is. From relay panels and microcontrollers to the scan cycle.
+import { stage1Starter } from '../diagrams';
 import { st } from '../helpers';
 import type { Substage } from '../types';
 
@@ -155,6 +156,22 @@ You already know the cure from digital design: you **register** asynchronous inp
 The price is a delay of up to one scan, typically a few milliseconds. On a machine with contactors that need 30 ms to pull in, nobody notices.`,
         },
         {
+          type: 'animation',
+          body: 'The scan lives inside a chain of real hardware, and it is worth following once from the finger to the motor. This is the pump starter drawn the way an electrician draws it: on top, the PLC inputs (the buttons, the overload contact, the contactor feedback) and outputs (the contactor coil and two lamps), each a vertical path from the 24 V rail **L+** down to **M**; below, the 400 V power circuit of the motor.',
+          anim: {
+            kind: 'schematic',
+            diagram: stage1Starter(),
+            steps: [
+              { note: 'At rest. Look at the small LEDs on the PLC terminals: STOP and OL are lit, because the stop button and the overload contact are wired so that they carry current while all is well. START and AUX are dark. No output is on, so the coil of contactor K1 has no voltage and the motor stands still.', hl: ['S0', 'F2'] },
+              { ops: { S1: true }, hl: ['S1'], note: 'The operator presses the green Start button S1. Its contact 13-14 closes, 24 V reaches terminal %IX0.0 and the START LED lights. This is the field changing; the program will only notice at its next READ, at most one scan later.' },
+              { ops: { S1: true }, plc: { MOTOR: true }, wait: 10, hl: ['K1'], note: 'The program has run: MOTOR := START AND STOP gives 1, and at WRITE the output %QX0.0 switches 24 V onto the coil A1-A2 of K1. But a contactor is a mechanical thing: 10 ms later its armature is still travelling, and the main contacts in the power circuit are still open.', calc: 'MOTOR := START AND STOP\n      := 1 AND 1 = 1  → %QX0.0 on' },
+              { ops: { S1: true }, plc: { MOTOR: true }, wait: 60, hl: ['K1', 'M1'], note: 'About 30 ms after the coil was energised, K1 has pulled in. Its three main contacts connect the motor to the 400 V supply and it starts. Its auxiliary contact 13-14 closed at the same moment: the AUX LED lights, and the PLC can now see that the contactor really did what it was told.' },
+              { ops: { S1: false }, plc: { MOTOR: true }, wait: 10, hl: ['S1'], note: 'The operator lets go. The START LED goes dark at once, but for up to one scan the output still holds its old value: the program has not seen the change yet.' },
+              { ops: { S1: false }, plc: { MOTOR: false }, wait: 60, hl: ['K1', 'M1'], note: 'Next scan: MOTOR := 0. The output drops, the coil loses its voltage, the springs open K1, and the motor coasts to a stop. Every PLC system, however big, is this chain: field device, input terminal, scan, output terminal, actuator.' },
+            ],
+          },
+        },
+        {
           type: 'program',
           body: `Now drive the real thing. This is the **jog** program from the animation, running on a simulated motor starter: a pump motor switched by contactor K1. Press **Run**, then press and hold **START** on the control station. Watch the contactor pull in, the motor spin up and the current settle, and look at the timing diagram below the plant. Then try **Step**, which runs exactly one scan each time you press it.`,
           plant: 'motorStarter',
@@ -282,6 +299,24 @@ So a line that reads \`MOTOR\` before the line that writes it sees **last scan�
         },
         {
           type: 'animation',
+          body: 'Here is the puzzle from the start of the lesson in slow motion: the lamp line comes first, the motor line second. Start has just been pressed, and the PLC is between two scans.',
+          anim: {
+            kind: 'scan',
+            inputs: ['START', 'STOP'],
+            outputs: ['MOTOR', 'LAMP_RUN'],
+            steps: [
+              { phase: 'idle', field: { START: true, STOP: true, MOTOR: false, LAMP_RUN: false }, image: { START: false, STOP: true, MOTOR: false, LAMP_RUN: false }, program: 'LAMP_RUN := MOTOR;\nMOTOR := START AND STOP;', hl: ['START'], note: 'The wire already shows Start pressed; the image still holds the old 0.' },
+              { phase: 'read', field: { START: true, STOP: true, MOTOR: false, LAMP_RUN: false }, image: { START: true, STOP: true, MOTOR: false, LAMP_RUN: false }, program: 'LAMP_RUN := MOTOR;\nMOTOR := START AND STOP;', hl: ['START'], note: 'Scan 1, READ: START = 1 enters the image.' },
+              { phase: 'execute', field: { START: true, STOP: true, MOTOR: false, LAMP_RUN: false }, image: { START: true, STOP: true, MOTOR: false, LAMP_RUN: false }, program: 'LAMP_RUN := MOTOR;  ◀\nMOTOR := START AND STOP;', hl: ['LAMP_RUN'], note: 'Line 1 copies MOTOR into LAMP_RUN. MOTOR has not been computed yet in this scan, so it still holds the value left over from the previous scan: 0.', calc: 'LAMP_RUN := MOTOR = 0   (last scan’s value)' },
+              { phase: 'execute', field: { START: true, STOP: true, MOTOR: false, LAMP_RUN: false }, image: { START: true, STOP: true, MOTOR: true, LAMP_RUN: false }, program: 'LAMP_RUN := MOTOR;\nMOTOR := START AND STOP;  ◀', hl: ['MOTOR'], note: 'Line 2 sets MOTOR to 1. Too late for line 1, which has already run.', calc: 'MOTOR := 1 AND 1 = 1' },
+              { phase: 'write', field: { START: true, STOP: true, MOTOR: true, LAMP_RUN: false }, image: { START: true, STOP: true, MOTOR: true, LAMP_RUN: false }, program: 'LAMP_RUN := MOTOR;\nMOTOR := START AND STOP;', hl: ['MOTOR', 'LAMP_RUN'], note: 'WRITE after scan 1: the contactor gets its command, the lamp does not. For the next 10 ms the panel shows a running motor with a dark lamp.' },
+              { phase: 'execute', field: { START: true, STOP: true, MOTOR: true, LAMP_RUN: false }, image: { START: true, STOP: true, MOTOR: true, LAMP_RUN: true }, program: 'LAMP_RUN := MOTOR;  ◀\nMOTOR := START AND STOP;', hl: ['LAMP_RUN'], note: 'Scan 2: now line 1 finds MOTOR = 1, left in memory by line 2 of the previous scan, and the lamp follows.', calc: 'LAMP_RUN := MOTOR = 1' },
+              { phase: 'write', field: { START: true, STOP: true, MOTOR: true, LAMP_RUN: true }, image: { START: true, STOP: true, MOTOR: true, LAMP_RUN: true }, program: 'LAMP_RUN := MOTOR;\nMOTOR := START AND STOP;', hl: ['LAMP_RUN'], note: 'WRITE after scan 2: both outputs agree. A value written below the line that reads it always arrives one scan late. Swap the two lines and the lamp lights in the very first scan.' },
+            ],
+          },
+        },
+        {
+          type: 'animation',
           body: 'There is a second consequence of the image, and it is a gift. Watch what the output terminals see when a program writes the same output twice in one scan.',
           anim: {
             kind: 'scan',
@@ -299,7 +334,7 @@ So a line that reads \`MOTOR\` before the line that writes it sees **last scan�
                 phase: 'execute',
                 field: { S1: true, S2: false, H1: false },
                 image: { S1: true, S2: false, H1: true },
-                program: 'H1 := S1;   ◀\nH1 := S2;',
+                program: 'H1 := S1;  ◀\nH1 := S2;',
                 hl: ['H1'],
                 note: 'The first line sets H1 in the output image to 1.',
                 calc: 'H1 := S1 = 1',
@@ -308,7 +343,7 @@ So a line that reads \`MOTOR\` before the line that writes it sees **last scan�
                 phase: 'execute',
                 field: { S1: true, S2: false, H1: false },
                 image: { S1: true, S2: false, H1: false },
-                program: 'H1 := S1;\nH1 := S2;   ◀',
+                program: 'H1 := S1;\nH1 := S2;  ◀',
                 hl: ['H1'],
                 note: 'The second line overwrites it with 0. The lamp terminal has not moved: so far everything happened in memory.',
                 calc: 'H1 := S2 = 0',
@@ -347,6 +382,58 @@ So a line that reads \`MOTOR\` before the line that writes it sees **last scan�
 Two engineering consequences follow. First, **anything shorter than a scan can be missed**. A photo-eye that sees a small bottle flash past for 3 ms may fall entirely between two READs, so the program never knows the bottle existed. That is why PLCs offer hardware high-speed counter inputs, the way your microcontroller offers timer capture pins.
 
 Second, a program must always finish. In C, a \`while\` loop waiting for a pin is a normal idiom; in a PLC it is a disaster, because the outputs are only written after your code returns. The watchdog catches it: if a scan runs far too long, the PLC stops and switches every output off. You never wait inside a scan. You check a condition, and if it is not there yet, you check again next scan.`,
+        },
+        {
+          type: 'animation',
+          body: 'A photo-eye on a fast bottling line, a PLC that reads its inputs every 10 ms, and three bottles of different sizes. The READ lane marks the instants at which the firmware samples the terminals.',
+          anim: {
+            kind: 'timing',
+            duration: 100,
+            signals: [
+              { name: 'READ', points: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90].flatMap((t) => [[t, true], [t + 1, false]] as [number, boolean][]) },
+              { name: 'PE wire', points: [[0, false], [13, true], [17, false], [36, true], [45, false], [61, true], [69, false]] },
+              { name: 'PE image', points: [[0, false], [40, true], [50, false]] },
+            ],
+            steps: [
+              { upTo: 11, mark: { at: 10, label: 'READ' }, note: 'Each READ copies the terminal into the image, and between two READs the image does not move, whatever the wire does.' },
+              { upTo: 30, mark: { at: 13, label: 'bottle 1' }, note: 'Bottle 1 is small and fast: the beam is broken for only 4 ms, from 13 to 17 ms. Both edges fall between the READs at 10 and 20 ms. The program never sees it. No error, no warning: as far as the PLC knows, that bottle does not exist.', calc: 'pulse 4 ms < scan 10 ms → can fall between two READs' },
+              { upTo: 50, mark: { at: 40, label: 'READ sees bottle 2' }, note: 'Bottle 2 breaks the beam for 9 ms, from 36 to 45 ms, and the READ at 40 ms lands inside it. The image goes TRUE and stays TRUE until the next READ, at 50 ms.' },
+              { upTo: 72, mark: { at: 61, label: 'bottle 3' }, note: 'Bottle 3 breaks the beam for 8 ms, almost a whole scan, from 61 to 69 ms, and still slips between the READs at 60 and 70 ms. Whether a pulse shorter than the scan is seen depends only on luck: on where it happens to fall.' },
+              { upTo: 100, mark: { at: 70, label: 'READ' }, note: 'The rule: a pulse is only certain to be seen if it lasts longer than the longest scan. Anything shorter is a lottery. For short pulses, PLCs have hardware high-speed counter inputs that count edges outside the scan, like the capture unit of a microcontroller timer.', calc: 'certain capture:  pulse > longest scan time' },
+            ],
+          },
+        },
+        {
+          type: 'quiz',
+          id: 's1.1.2.q4',
+          quiz: {
+            kind: 'mcq',
+            question: 'A PLC with a scan time between 8 and 12 ms (it varies with what the program is doing) must count cartons that break a photo-eye beam for 6 ms each. What do you do?',
+            options: [
+              'Nothing: 6 ms is well below a second',
+              'Use a high-speed counter input, or slow the cartons so that each pulse lasts well over 12 ms',
+              'Read the input twice in the program',
+              'Make the program shorter so that the scan time drops to 6 ms',
+            ],
+            answer: 1,
+            explain: 'A 6 ms pulse can slip between two READs that are up to 12 ms apart, so ordinary inputs will miss some cartons, at random. Reading twice inside the program changes nothing: the image only updates at READ. Either the hardware counts the edges for you, or the pulse must be comfortably longer than the slowest scan.',
+          },
+        },
+        {
+          type: 'animation',
+          body: 'And here is what happens when a C habit meets the scan. The programmer wants the conveyor to stop when a box reaches the photo-eye, and writes the obvious loop: wait until PE, then stop.',
+          anim: {
+            kind: 'scan',
+            inputs: ['PE'],
+            outputs: ['CONVEYOR'],
+            steps: [
+              { phase: 'read', field: { PE: false, CONVEYOR: true }, image: { PE: false, CONVEYOR: true }, program: 'WHILE NOT PE DO\n  ; (* wait *)\nEND_WHILE;\nCONVEYOR := FALSE;', note: 'The conveyor runs. READ copies PE = 0 into the image, as in every scan.' },
+              { phase: 'execute', field: { PE: false, CONVEYOR: true }, image: { PE: false, CONVEYOR: true }, program: 'WHILE NOT PE DO  ◀\n  ; (* wait *)\nEND_WHILE;\nCONVEYOR := FALSE;', hl: ['PE'], note: 'The program enters the loop and tests PE, which means the image bit. It is 0, so it loops, and tests again.' },
+              { phase: 'execute', field: { PE: true, CONVEYOR: true }, image: { PE: false, CONVEYOR: true }, program: 'WHILE NOT PE DO  ◀\n  ; (* wait *)\nEND_WHILE;\nCONVEYOR := FALSE;', hl: ['PE'], note: 'A box arrives and the terminal goes to 24 V. But the image is only refreshed at READ, and READ comes after this scan ends. The scan cannot end until the image changes. The loop can never finish.', calc: 'exit needs a new image  ← needs READ  ← needs this scan to end' },
+              { phase: 'execute', field: { PE: true, CONVEYOR: true }, image: { PE: false, CONVEYOR: true }, program: 'WHILE NOT PE DO  ◀\n  ; (* wait *)\nEND_WHILE;\nCONVEYOR := FALSE;', hl: ['CONVEYOR'], note: 'Meanwhile nothing is written to the outputs: the conveyor keeps running with the box falling off its end, and every other machine this PLC controls is frozen in its last state.' },
+              { phase: 'idle', field: { PE: true, CONVEYOR: false }, image: { PE: false, CONVEYOR: false }, program: 'WATCHDOG TIMEOUT: CPU STOPPED', hl: ['CONVEYOR'], note: 'After a set time, often 100 to 500 ms, the watchdog expires. The CPU goes to STOP and switches every output off: a crude but safe end. The correct program never waits; it asks once per scan: IF PE THEN CONVEYOR := FALSE; END_IF;', calc: 'WHILE ... END_WHILE  → waits inside the scan  ✗\nIF PE THEN ...       → asks again next scan  ✓' },
+            ],
+          },
         },
         {
           type: 'quiz',

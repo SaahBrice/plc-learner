@@ -1,5 +1,5 @@
 // Stage 1.3: Relay logic to ladder. Series/parallel, the hold-in circuit, reading a relay schematic.
-import { ld } from '../helpers';
+import { ld, ramp } from '../helpers';
 import type { Substage } from '../types';
 
 const sealIn = ld()`
@@ -13,6 +13,14 @@ const sumpPump = ld()`
 [AUTO]  [LS_HIGH]  [LS_LOW]  (PUMP)
 .      +[PUMP]    +.
 `;
+
+// 1.3.3 two floats: fills at 3 %/s, the pump empties at 3 %/s net; on at 90 %, off at 10 %
+const band: [number, number][] = [...ramp(0, 40, 16700, 90, 500), ...ramp(16700, 90, 43300, 10, 500), ...ramp(43300, 10, 60000, 60, 500)];
+// 1.3.3 one float: the pump switches at 90 % ± a few millimetres, every third of a second
+const sawT: number[] = [];
+for (let t = 3000; t <= 20000; t += 333) sawT.push(t);
+const saw: [number, number][] = [...ramp(0, 81, 3000, 90, 250), ...sawT.flatMap((t, k): [number, number][] => [[t, k % 2 ? 89.5 : 90.5], [t + 166, 90]])];
+const chatter: [number, boolean][] = sawT.map((t, k) => [t, k % 2 === 0]);
 
 export const s1_3: Substage = {
   id: 's1.3',
@@ -60,6 +68,20 @@ This rung reads "H1 is on when S1 is on and S2 is off", which in Structured Text
         {
           type: 'caution',
           body: `The most common beginner mistake in ladder is to confuse the **contact symbol** with the **wiring of the device**. The stop button is wired normally closed, so its bit is TRUE while all is well. To ask "is Stop OK?" you therefore use a normally **open** contact, \`[STOP]\`. Drawing \`[/STOP]\` because "Stop is NC" asks "is Stop FALSE?", which is the ladder version of \`NOT STOP\`, and the motor never starts. The contact symbol only ever asks a question about the bit.`,
+        },
+        {
+          type: 'animation',
+          body: 'Here is that mistake next to the right answer. Both rungs use the same Start button and the same Stop button, wired normally closed. The top rung asks `[STOP]`, the bottom one `[/STOP]`.',
+          anim: {
+            kind: 'ladder',
+            src: { text: '// Right: is the STOP bit TRUE, meaning the button is not pressed?\n[START]  [STOP]  (M_RIGHT)\n\n// Wrong: drawn as NC because the button is NC\n[START]  [/STOP]  (M_WRONG)' },
+            steps: [
+              { set: { START: false, STOP: true }, note: 'Nobody touches anything. The stop button’s contact is closed, current flows, and the STOP bit is TRUE. In the top rung the normally open contact asks "is STOP TRUE?" and passes power. In the bottom rung the normally closed contact asks "is STOP FALSE?" and blocks. Both coils are still off, waiting for Start.', calc: 'STOP bit = 1 (healthy)\n[STOP]  → passes\n[/STOP] → blocks' },
+              { set: { START: true }, note: 'Press Start. The top rung completes and M_RIGHT comes on. The bottom rung stays dark: its author drew the stop button "as it is wired", and the motor will not start.' },
+              { set: { STOP: false }, rung: 1, note: 'Now someone presses Stop while Start is still held. STOP reads FALSE. The top rung breaks: correct. And the bottom rung suddenly completes. The wrong rung runs the motor only while someone is pressing Stop, the exact opposite of what everyone believed.', calc: 'STOP bit = 0 (pressed)\n[STOP]  → blocks  → M_RIGHT = 0\n[/STOP] → passes  → M_WRONG = 1' },
+              { set: { START: false, STOP: true }, note: 'The rule that prevents all of this: the wiring decides what TRUE means; the contact symbol asks whether the bit is TRUE. Stop is TRUE when healthy, so "Stop is healthy" is `[STOP]`.' },
+            ],
+          },
         },
         {
           type: 'quiz',
@@ -142,6 +164,58 @@ Build it in ladder, with contacts only.`,
                   { at: 700, expect: { H1: true }, note: 'Someone enters at S1 again: light on' },
                   { at: 800, set: { S2: false } },
                   { at: 900, expect: { H1: false }, note: 'They flip S2 on the way out: light off' },
+                ],
+              },
+            ],
+          },
+        },
+        {
+          type: 'exercise',
+          id: 's1.3.1.ex2',
+          exercise: {
+            task: `A steam boiler has three pressure switches on the same drum, **S1**, **S2** and **S3**. Each is wired normally closed, so it reads TRUE while the pressure is safe and FALSE when it sees overpressure or when its wire breaks.
+
+One switch on its own cannot be trusted: if it fails stuck, it never trips, and if its wire breaks, it trips a healthy boiler. So the plant **votes**: the red lamp **H3**, which cuts the burner, must light when at least **two of the three** switches read FALSE. The yellow lamp **H2** must light whenever the three switches **disagree**, so that maintenance can find the faulty one before a second fails.
+
+Build both in ladder, with contacts only.`,
+            plant: 'panel',
+            starter: ld()`
+              // Burner trip: two of three switches see overpressure
+              [/S1]  (H3)
+            `,
+            solution: ld()`
+              // Burner trip: any two of three read FALSE
+              [/S1]  [/S2]  (H3)
+              [/S1]  [/S3] +.
+              [/S2]  [/S3] +.
+
+              // Disagreement: somewhere around the ring, one is TRUE and the next is FALSE
+              [S1]  [/S2]  (H2)
+              [S2]  [/S3] +.
+              [S3]  [/S1] +.
+            `,
+            hint: 'For H3, list the pairs of switches that could vote together: there are three, and each pair is a series path. For H2, the switches disagree when they are not all the same. Go round the ring S1 → S2 → S3 → S1: if they are not all equal, somewhere one of them is TRUE and the next one is FALSE.',
+            show: ['S1', 'S2', 'S3', 'H2', 'H3'],
+            scenarios: [
+              {
+                name: 'Every combination of the three switches',
+                steps: [
+                  { at: 0, set: { S1: true, S2: true, S3: true } },
+                  { at: 100, expect: { H3: false, H2: false }, note: 'All three healthy' },
+                  { at: 200, set: { S1: false } },
+                  { at: 300, expect: { H3: false, H2: true }, note: 'S1 alone trips: no trip, disagreement' },
+                  { at: 400, set: { S1: true, S2: false } },
+                  { at: 500, expect: { H3: false, H2: true }, note: 'S2 alone trips' },
+                  { at: 600, set: { S2: true, S3: false } },
+                  { at: 700, expect: { H3: false, H2: true }, note: 'S3 alone trips' },
+                  { at: 800, set: { S1: false } },
+                  { at: 900, expect: { H3: true, H2: true }, note: 'S1 and S3 trip: burner off, still disagreement' },
+                  { at: 1000, set: { S3: true, S2: false } },
+                  { at: 1100, expect: { H3: true, H2: true }, note: 'S1 and S2 trip' },
+                  { at: 1200, set: { S1: true, S3: false } },
+                  { at: 1300, expect: { H3: true, H2: true }, note: 'S2 and S3 trip' },
+                  { at: 1400, set: { S1: false } },
+                  { at: 1500, expect: { H3: true, H2: false }, note: 'All three trip: burner off, they agree' },
                 ],
               },
             ],
@@ -233,8 +307,44 @@ Here Start sits on its own path straight to the coil, and Stop only interrupts t
           },
         },
         {
+          type: 'animation',
+          body: 'Here is the start-dominant rung in slow motion, first used normally, then with the screwdriver.',
+          anim: {
+            kind: 'ladder',
+            src: { text: '[START]  ---     (MOTOR)\n[MOTOR]  [STOP] +.' },
+            steps: [
+              { set: { START: false, STOP: true }, scans: 2, note: 'At rest. STOP reads TRUE, because the button is wired normally closed, and the motor is off.' },
+              { set: { START: true }, scans: 2, note: 'Press Start. The top path powers the coil, and on the next scan the MOTOR contact closes the lower path as well.' },
+              { set: { START: false }, scans: 2, note: 'Release Start. The motor holds itself in through the lower path, which runs through STOP. So far it behaves exactly like the stop-dominant version.' },
+              { set: { STOP: false }, scans: 2, note: 'Press Stop. The lower path breaks, the motor drops out. Commissioning tests pass, and everyone goes home.' },
+              { set: { STOP: true, START: true }, scans: 2, note: 'Months later an operator wedges a screwdriver behind the Start button to save pressing it. The motor runs through the top path.' },
+              { set: { STOP: false }, scans: 2, note: 'Someone sees a problem and presses Stop. The lower path breaks, but the top path never went through STOP at all. The motor runs on.', calc: 'MOTOR := START OR (MOTOR AND STOP)\n      := 1 OR (1 AND 0) = 1' },
+              { set: { STOP: true, START: false }, scans: 2, note: 'Compare the ST: in the stop-dominant form, MOTOR := (START OR MOTOR) AND STOP, the AND STOP sits outside the parentheses, so nothing can bypass it.' },
+            ],
+          },
+        },
+        {
           type: 'caution',
           body: `Why not simply latch the motor with a set coil, or keep its state in retentive memory so that it survives a power cut? Because then the pump **restarts by itself** when the power comes back, perhaps hours later, perhaps while a fitter has their hands in it. Machinery standards (EN 60204-1, for example) forbid automatic restart after a supply interruption. The seal-in circuit gets this right for free: when the power fails, the coil drops out, the hold is lost, and the machine waits for a deliberate press of Start.`,
+        },
+        {
+          type: 'animation',
+          body: 'Here is the power cut from that warning, on two versions of the same pump. One is the seal-in rung; the other latches MOTOR with a set coil into retentive memory, which survives a power loss.',
+          anim: {
+            kind: 'timing',
+            duration: 12000,
+            signals: [
+              { name: 'supply', type: 'BOOL', points: [[0, true], [5000, false], [8000, true]] },
+              { name: 'START', type: 'BOOL', points: [[0, false], [1000, true], [1500, false]] },
+              { name: 'seal-in MOTOR', type: 'BOOL', points: [[0, false], [1000, true], [5000, false]] },
+              { name: 'retained MOTOR', type: 'BOOL', points: [[0, false], [1000, true], [5000, false], [8300, true]] },
+            ],
+            steps: [
+              { upTo: 4500, mark: { at: 1000, label: 'Start' }, note: 'Start is pressed at 1 s. Both versions start the pump and keep it running after Start is released.' },
+              { upTo: 7900, mark: { at: 5000, label: 'power cut' }, note: 'At 5 s the supply fails. Everything stops, the PLC included. A fitter, seeing the pump stopped, opens the inspection cover to clear a blockage they have been waiting to get at.' },
+              { upTo: 12000, mark: { at: 8300, label: 'restart by itself' }, note: 'The power returns at 8 s. The PLC boots in a fraction of a second. The seal-in version starts with MOTOR cleared and waits. The retained version still remembers MOTOR = TRUE, and the pump starts under the fitter’s hands. No one pressed anything.', calc: 'seal-in:  MOTOR lost at power-off → waits for Start\nretained: MOTOR kept → restarts alone ✗' },
+            ],
+          },
         },
         {
           type: 'quiz',
@@ -361,6 +471,43 @@ The pit has two **float switches**: a high one, **LS_HIGH**, that closes when th
           body: `This is the hold-in circuit again, with the high float playing Start and the low float playing Stop. Why go to the trouble of two floats? Try the obvious design with one: "run the pump while the high float is covered". The pump starts, the level drops a centimetre, the float opens, the pump stops, the level rises a centimetre, and the pump starts again. Waves on the surface make it worse. The pump **chatters**, and electric motors are rated for only a limited number of starts per hour, because every start heats the windings with that big starting current you saw.
 
 You have met the cure in electronics: a comparator with positive feedback, the Schmitt trigger, switches on at one threshold and off at another. Here K1’s own contact is the positive feedback, and the two floats are the two thresholds. The band between them is called **hysteresis**, and it appears everywhere in process control, from tank levels to thermostats.`,
+        },
+        {
+          type: 'animation',
+          body: 'First the obvious design, one float, on a scope. The level lane is zoomed in on the top of the pit: 80 to 100 %.',
+          anim: {
+            kind: 'timing',
+            duration: 20000,
+            signals: [
+              { name: 'level (%)', type: 'REAL', points: saw, range: [80, 100], guides: [{ v: 90, label: 'float LS_HIGH' }], tall: true },
+              { name: 'LS_HIGH = PUMP', type: 'BOOL', points: [[0, false], ...chatter] },
+            ],
+            steps: [
+              { upTo: 3200, mark: { at: 3000, label: 'float covered' }, note: 'Water seeps in at 3 % per second. At 90 % the float lifts and the pump starts.' },
+              { upTo: 6000, note: 'The pump takes the level down half a centimetre, the float drops, and the pump stops. The water comes back up, and it starts again. Each cycle lasts a third of a second.', calc: 'one start every 0.67 s ≈ 90 starts a minute' },
+              { upTo: 20000, note: 'In twenty seconds the pump has started about thirty times. A pump motor this size is typically allowed something like ten to twenty starts an hour, because every start heats its windings with the inrush current you saw in lesson 1.2. This one would burn out its contactor and its motor within days.', calc: '≈ 5400 starts an hour  vs  ≈ 15 allowed' },
+            ],
+          },
+        },
+        {
+          type: 'animation',
+          body: 'Now the two-float circuit from the schematic, over a full minute. The level lane shows the whole pit, with both floats drawn in.',
+          anim: {
+            kind: 'timing',
+            duration: 60000,
+            signals: [
+              { name: 'level (%)', type: 'REAL', points: band, range: [0, 115], guides: [{ v: 90, label: 'LS_HIGH' }, { v: 10, label: 'LS_LOW' }], tall: true },
+              { name: 'LS_HIGH', type: 'BOOL', points: [[0, false], [16700, true], [17300, false]] },
+              { name: 'LS_LOW', type: 'BOOL', points: [[0, true], [43300, false], [43800, true]] },
+              { name: 'PUMP', type: 'BOOL', points: [[0, false], [16700, true], [43300, false]] },
+            ],
+            steps: [
+              { upTo: 16000, note: 'The pit fills from 40 %. The low float has been covered all along, the high float not yet, so the pump is off.' },
+              { upTo: 20000, mark: { at: 16700, label: 'high float' }, note: 'At 90 % the high float closes and the pump starts. Within half a second the level has dropped and the high float opens again, but now K1’s own contact holds the pump in.', calc: 'PUMP := AUTO AND (LS_HIGH OR PUMP) AND LS_LOW\n     := 1 AND (0 OR 1) AND 1 = 1' },
+              { upTo: 46000, mark: { at: 43300, label: 'low float' }, note: 'The pump runs all the way down to 10 %, where the low float drops and breaks the hold. One start has emptied 80 % of the pit.', calc: '1 start per 80 % of the pit' },
+              { upTo: 60000, note: 'The pit refills from the bottom of the band. The gap between the two floats sets how often the pump starts: widen it and the pump starts less often but runs longer each time. Exactly like the hysteresis of a Schmitt trigger, which sets how much noise it can ignore.' },
+            ],
+          },
         },
         {
           type: 'quiz',

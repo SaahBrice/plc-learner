@@ -10,7 +10,9 @@ function val(v: Value | undefined) {
 }
 
 export function ScanView({ inputs, outputs, step }: { inputs: string[]; outputs: string[]; step: ScanStep }) {
-  const n = Math.max(inputs.length, outputs.length, 3);
+  // the program box needs room for every line of code (about 18 px each)
+  const progLines = (step.program ?? '').split('\n').length;
+  const n = Math.max(inputs.length, outputs.length, 3, Math.ceil((progLines * 18 + 50) / ROW));
   const top = 70;
   const H = top + n * ROW + 70;
   const ph = step.phase;

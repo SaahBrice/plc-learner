@@ -1,5 +1,5 @@
 // Stage 1.4: Analog signals. 0–10 V versus 4–20 mA, live zero, raw counts to engineering units.
-import { st } from '../helpers';
+import { ramp, st } from '../helpers';
 import type { Substage } from '../types';
 
 export const s1_4: Substage = {
@@ -19,6 +19,25 @@ export const s1_4: Substage = {
 Nothing in the PLC was faulty, and nothing in the program was wrong. The trouble is that **0 V is a perfectly legal value** in a 0–10 V signal. A dead cable and an empty tank look identical, so the PLC had no way to know that it had gone blind.
 
 The process industry’s answer is the 4–20 mA current loop, and the key is in the first number. Zero is not 0 mA; zero is 4 mA. A healthy loop never carries less than about 4 mA, so 0 mA cannot mean "empty". It can only mean "broken". That offset is called a **live zero**.`,
+        },
+        {
+          type: 'animation',
+          body: 'Here is that night on a scope, with time squeezed from hours into seconds. The fill logic is simple: open the valve when the level reads below 20 %, close it above 80 %.',
+          anim: {
+            kind: 'timing',
+            duration: 20000,
+            signals: [
+              { name: 'true level (%)', type: 'REAL', points: [[0, 70], ...ramp(4000, 70, 14000, 100, 500)], range: [0, 115], guides: [{ v: 100, label: 'brim' }], tall: true },
+              { name: 'signal (V)', type: 'REAL', points: [[0, 7], [4000, 0]], range: [0, 10] },
+              { name: 'PLC level (%)', type: 'REAL', points: [[0, 70], [4000, 0]], range: [0, 100] },
+              { name: 'FILL_VALVE', type: 'BOOL', points: [[0, false], [4000, true]] },
+            ],
+            steps: [
+              { upTo: 3800, note: 'Evening. The tank is 70 % full, the transmitter puts out 7 V, and the PLC reads 70 %. Between 20 and 80 % the fill valve stays as it is: closed.', calc: '7 V × 10 %/V = 70 %' },
+              { upTo: 6000, mark: { at: 4000, label: 'cable crushed' }, note: 'The forklift crushes the cable. The voltage at the card falls to 0 V, and 0 V is a perfectly legal reading: it means empty. The PLC reads 0 %, which is below 20 %, so it opens the fill valve, exactly as programmed.', calc: '0 V → 0 % → below 20 % → FILL_VALVE := TRUE' },
+              { upTo: 20000, mark: { at: 14000, label: 'overflow' }, note: 'The real level climbs while the PLC goes on reading a steady, plausible 0 %. Nothing in the data looks wrong. At the brim the tank overflows, and it goes on overflowing: the program is still waiting for the level to pass 80 %.' },
+            ],
+          },
         },
         {
           type: 'text',
@@ -73,6 +92,28 @@ And the 4 mA floor has a practical side too. Most field **transmitters** are two
 So a program that reads an analog signal has two jobs, and the first is the one beginners forget. Before converting the number into a level, check that it **is** a level. If it is not, raise an alarm and fall back to something safe: a backup float switch, a fixed safe output, a controlled stop. Never quietly use the value.`,
         },
         {
+          type: 'animation',
+          body: 'Here is the whole current range on one graph: loop current across, the level it means up the side. The shaded strips are the NAMUR NE 43 fault bands.',
+          anim: {
+            kind: 'scale',
+            x: { label: 'loop current', min: 0, max: 22, unit: 'mA', ticks: [0, 4, 8, 12, 16, 20] },
+            y: { label: 'level', min: -30, max: 115, unit: '%', ticks: [-25, 0, 25, 50, 75, 100] },
+            lines: [{ id: 'lvl', label: 'level = (I − 4) × 100 / 16', from: [4, 0], to: [20, 100] }],
+            bands: [
+              { from: 0, to: 3.8, label: 'fault' },
+              { from: 20.5, to: 22, label: 'fault' },
+            ],
+            steps: [
+              { x: 4, note: 'The empty tank: 4 mA, the live zero, gives 0 %. The line runs straight from (4 mA, 0 %) to (20 mA, 100 %).', calc: '(4 − 4) × 100 / 16 = 0 %' },
+              { x: 12, note: 'Half full: 12 mA. Half of the 16 mA span, sitting on top of the 4 mA zero.', calc: '(12 − 4) × 100 / 16 = 50 %' },
+              { x: 20.3, note: 'A little over the top: 20.3 mA, or 101.9 %. Transmitters may go slightly past 20 mA when the level passes the top calibration point, and this is still a measurement, so it stays outside the fault band.', calc: '(20.3 − 4) × 100 / 16 = 101.9 %' },
+              { x: 3.6, note: 'Now the transmitter’s own self-test finds a fault and deliberately drives the loop to 3.6 mA. Put that through the formula and you get −2.5 %: a number that looks almost like a nearly empty tank. Only the band check can tell it apart.', calc: '3.6 mA < 3.8 mA → fault, whatever the formula says' },
+              { x: 0, note: 'The cable is cut: 0 mA. The formula gives −25 %, which is impossible. Unlike the 0–10 V tank, this failure can never be mistaken for a level.', calc: '(0 − 4) × 100 / 16 = −25 % → fault' },
+              { x: 21, note: 'Some transmitters signal failure upwards instead, at 21 mA or more. Treat that as a full tank and you might stop a pump that was needed. The program checks the band first, and converts only what is a measurement.', calc: '21 mA > 20.5 mA → fault' },
+            ],
+          },
+        },
+        {
           type: 'quiz',
           id: 's1.4.1.q3',
           quiz: {
@@ -121,6 +162,41 @@ level_pct := INT_TO_REAL(LEVEL_RAW - 5530) * 100.0 / 22118.0;
 With the tank at 40 % the loop carries 10.4 mA, the card reads 14377 counts, and (14377 − 5530) × 100 / 22118 gives back exactly 40.0 %.`,
         },
         {
+          type: 'animation',
+          body: 'Here are both lines on one graph: the colleague’s, through 0 counts, and the right one, through 5530 counts. The strips at either end are the raw values outside 3.8–20.5 mA.',
+          anim: {
+            kind: 'scale',
+            x: { label: 'raw counts', min: 0, max: 30000, ticks: [0, 5530, 13824, 22118, 27648] },
+            y: { label: 'level', min: -30, max: 130, unit: '%', ticks: [-25, 0, 25, 50, 75, 100, 125] },
+            lines: [
+              { id: 'bad', label: '0 counts = 0 %', from: [0, 0], to: [27648, 100], tone: 'bad' },
+              { id: 'ok', label: '5530 counts = 0 %', from: [5530, 0], to: [27648, 100] },
+            ],
+            bands: [
+              { from: 0, to: 5253, label: 'fault' },
+              { from: 28339, to: 30000, label: '' },
+            ],
+            steps: [
+              { x: 14377, lines: ['bad'], note: 'The tank holds 40 %, so the card reads 14377 counts. The colleague’s line, through (0 counts, 0 %), turns that into 52 %. That is the number on the operator screen.', calc: '14377 × 100 / 27648 = 52.0 %' },
+              { x: 14377, note: 'The right line starts at 5530 counts, the live zero. The same 14377 counts give 40.0 %, the true level.', calc: '(14377 − 5530) × 100 / 22118 = 40.0 %' },
+              { x: 5530, note: 'An empty tank: 4 mA, 5530 counts. The wrong line says 20 %. The error is biggest at the bottom of the range, exactly where a dry-running pump or an empty tank matters most.', calc: 'wrong: 20.0 %   right: 0.0 %' },
+              { x: 27648, note: 'A full tank: the two lines meet at 100 %. If the commissioning test only checked the top of the range, the bug passed it. Always check scaling at two points, and at least one should be near the bottom.', calc: 'wrong: 100.0 %   right: 100.0 %' },
+              { x: 0, lines: ['ok'], note: 'And the cut cable: 0 counts lands at −25 %, deep in the fault strip. Check that the value is a measurement before you trust it, as in lesson 1.4.1.', calc: '(0 − 5530) × 100 / 22118 = −25.0 %' },
+            ],
+          },
+        },
+        {
+          type: 'quiz',
+          id: 's1.4.2.q3',
+          quiz: {
+            kind: 'fill',
+            question: 'Two points define every line, whatever the units. A temperature transmitter is ranged −50 to 150 °C over 4–20 mA.',
+            template: 'At 12 mA it reads ___ °C, and at 8 mA it reads ___ °C.',
+            answers: ['50|50.0', '0|0.0'],
+            explain: 'The span is 200 °C over 16 mA, so 12.5 °C per mA, starting from −50 °C at 4 mA. 12 mA is 8 mA above the zero: −50 + 8 × 12.5 = 50 °C. 8 mA is 4 mA above it: −50 + 50 = 0 °C. Half the current span is half the temperature span, not half of 150.',
+          },
+        },
+        {
           type: 'quiz',
           id: 's1.4.2.q1',
           quiz: {
@@ -158,6 +234,24 @@ END_VAR
             options: ['60', '0', '100', '59'],
             answer: 1,
             explain: 'All of it is INT arithmetic. (LEVEL_RAW − 5530) is about 13271, and 13271 / 22118 truncates to 0 before the multiplication by 100 ever happens.',
+          },
+        },
+        {
+          type: 'animation',
+          body: 'Multiplying first fixes the truncation and walks straight into the other trap. Here are the bits of `(LEVEL_RAW - 5530) * 100` computed in an `INT`, with the tank at 60 %.',
+          anim: {
+            kind: 'register',
+            regs: [
+              { name: 'diff', bits: 16, signed: true },
+              { name: 'INT × 100', bits: 16, signed: true },
+              { name: 'DINT × 100', bits: 32, signed: true },
+            ],
+            steps: [
+              { values: { 'diff': 13271, 'INT × 100': 0, 'DINT × 100': 0 }, hl: { 'diff': [15] }, note: 'At 60 % the card reads 18801 counts, and the difference from the live zero is 13271. It fits in an INT comfortably: 16 bits, bit 15 for the sign, a range of −32768 to 32767.', calc: '18801 − 5530 = 13271' },
+              { values: { 'diff': 13271, 'INT × 100': 1327100, 'DINT × 100': 0 }, hl: { 'INT × 100': [15, 14, 13] }, note: 'Times 100 is 1 327 100, which needs 21 bits. An INT keeps only the lowest 16, and the five above them are lost. What is left is 16380. Divided by 22118 that gives 0 %, with the tank at 60 %.', calc: '1 327 100 = 20 × 65536 + 16380\n16380 / 22118 = 0  → "0 %"' },
+              { values: { 'diff': 17694, 'INT × 100': 1769400, 'DINT × 100': 0 }, hl: { 'INT × 100': [15] }, note: 'At 80 % it is worse. 1 769 400 wraps to a pattern with bit 15 set, and bit 15 is the sign: the INT now holds −72. An 80 % tank multiplied by a positive number has come out negative. This is the same two’s complement wrap you know from C, and IEC 61131-3 does not trap it either.', calc: '1 769 400 = 27 × 65536 − 72  → −72' },
+              { values: { 'diff': 17694, 'INT × 100': 1769400, 'DINT × 100': 1769400 }, hl: { 'DINT × 100': [20] }, note: 'In a DINT, 32 bits, the product fits with room to spare. The integer division still truncates, though: 1 769 400 / 22118 is 79.998, and it comes out as 79. The safe habit stays the one from the text: convert to REAL first, and neither trap can bite.', calc: 'DINT: 1 769 400 / 22118 = 79   (truncated)\nREAL: 17694.0 * 100.0 / 22118.0 = 80.0' },
+            ],
           },
         },
         {

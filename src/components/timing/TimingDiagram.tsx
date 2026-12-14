@@ -25,7 +25,17 @@ interface Props {
   now?: number;
   /** a labelled cursor (animations) */
   cursor?: { at: number; label: string };
+  /** per-signal drawing options for numeric lanes (animations) */
+  lanes?: Record<string, LaneOpts>;
 }
+
+export interface LaneOpts {
+  range?: [number, number];
+  guides?: { v: number; label: string }[];
+  tall?: boolean;
+}
+
+const TALL = 96;
 
 const LANE = 40;
 const LABEL_W = 132;
@@ -38,21 +48,24 @@ function niceStep(span: number) {
   return steps.find((s) => s >= target) ?? 60000;
 }
 
-const fmtT = (ms: number, step: number) => (step < 1000 ? `${(ms / 1000).toFixed(step < 100 ? 2 : 1)} s` : `${Math.round(ms / 1000)} s`);
+const fmtT = (ms: number, step: number) => (step < 100 ? `${ms} ms` : step < 1000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms / 1000)} s`);
 
-export function TimingDiagram({ trace, signals, from, to, marks = [], width = 900, now, cursor }: Props) {
+export function TimingDiagram({ trace, signals, from, to, marks = [], width = 900, now, cursor, lanes = {} }: Props) {
   const all = new Map(trace.signals.map((s) => [s.name, s]));
   const names = (signals ?? trace.signals.map((s) => s.name)).filter((n) => all.has(n));
   const t0 = from ?? trace.start;
   const t1 = Math.max(to ?? trace.end, t0 + 100);
   const plotW = width - LABEL_W - PAD_R;
   const xOf = (t: number) => LABEL_W + ((Math.min(Math.max(t, t0), t1) - t0) / (t1 - t0)) * plotW;
-  const height = names.length * LANE + AXIS_H;
+  const laneH = names.map((n) => (lanes[n]?.tall ? TALL : LANE));
+  const laneY = laneH.map((_, i) => laneH.slice(0, i).reduce((a, b) => a + b, 0));
+  const height = laneY.length ? laneY[laneY.length - 1] + laneH[laneH.length - 1] + AXIS_H : AXIS_H;
   const step = niceStep(t1 - t0);
 
   const lane = (s: Signal, i: number) => {
-    const yTop = i * LANE + 8;
-    const yBot = yTop + LANE - 16;
+    const opt = lanes[s.name] ?? {};
+    const yTop = laneY[i] + 8;
+    const yBot = laneY[i] + laneH[i] - 8;
     const pts = s.points;
     // value at t0
     let start: Value | undefined;
@@ -77,8 +90,8 @@ export function TimingDiagram({ trace, signals, from, to, marks = [], width = 90
       });
     } else {
       const nums = segs.map(([, v]) => Number(v));
-      let lo = Math.min(...nums);
-      let hi = Math.max(...nums);
+      let lo = opt.range ? opt.range[0] : Math.min(...nums);
+      let hi = opt.range ? opt.range[1] : Math.max(...nums);
       if (!Number.isFinite(lo)) lo = hi = 0;
       if (hi === lo) {
         hi += 1;
@@ -91,11 +104,20 @@ export function TimingDiagram({ trace, signals, from, to, marks = [], width = 90
         const xn = k + 1 < segs.length ? xOf(segs[k + 1][0]) : xOf(tEnd);
         d += `${k === 0 ? 'M' : ' L'} ${x} ${yv(Number(v))} L ${xn} ${yv(Number(v))}`;
       });
+      for (const [k, g] of (opt.guides ?? []).entries())
+        els.push(
+          <g key={`g${k}`}>
+            <line x1={LABEL_W} y1={yv(g.v)} x2={LABEL_W + plotW} y2={yv(g.v)} className="td-guide" />
+            <text x={LABEL_W + 4} y={yv(g.v) - 3} className="td-guide-t">
+              {g.label}
+            </text>
+          </g>,
+        );
       els.push(<path key="l" d={d} className="td-line num" />);
       const lastV = segs.length ? segs[segs.length - 1][1] : undefined;
       if (lastV !== undefined)
         els.push(
-          <text key="v" x={LABEL_W + plotW - 4} y={yTop + 10} textAnchor="end" className="td-val">
+          <text key="v" x={opt.tall ? 8 : LABEL_W + plotW - 4} y={opt.tall ? yTop + 40 : yTop + 10} textAnchor={opt.tall ? 'start' : 'end'} className={opt.tall ? 'td-val big' : 'td-val'}>
             {formatValue(lastV, s.type)}
           </text>,
         );
@@ -119,7 +141,7 @@ export function TimingDiagram({ trace, signals, from, to, marks = [], width = 90
       {ticks.map((t) => (
         <g key={t}>
           <line x1={xOf(t)} y1={0} x2={xOf(t)} y2={height - AXIS_H + 4} className="td-grid" />
-          <text x={xOf(t)} y={height - 8} textAnchor="middle" className="td-tick">
+          <text x={xOf(t)} y={height - 8} textAnchor={xOf(t) > width - 30 ? "end" : "middle"} className="td-tick">
             {fmtT(t, step)}
           </text>
         </g>
@@ -127,27 +149,34 @@ export function TimingDiagram({ trace, signals, from, to, marks = [], width = 90
       {marks.map((m, i) => {
         const li = names.indexOf(m.key);
         if (li < 0) return null;
-        const yTop = li * LANE + 4;
+        const yTop = laneY[li] + 4;
         const x = xOf(m.at);
         const xe = Math.max(xOf(m.end), x + 4);
         return (
           <g key={i}>
-            <rect x={x - 2} y={yTop} width={xe - x + 4} height={LANE - 8} className={m.passed ? 'td-mark ok' : 'td-mark bad'} />
+            <rect x={x - 2} y={yTop} width={xe - x + 4} height={laneH[li] - 8} className={m.passed ? 'td-mark ok' : 'td-mark bad'} />
             {!m.passed && m.failedAt !== undefined && <line x1={xOf(m.failedAt)} y1={0} x2={xOf(m.failedAt)} y2={height - AXIS_H} className="td-fail" />}
           </g>
         );
       })}
       {names.map((n, i) => lane(all.get(n)!, i))}
       {now !== undefined && <line x1={xOf(now)} y1={0} x2={xOf(now)} y2={height - AXIS_H} className="td-now" />}
-      {cursor && (
-        <g>
-          <line x1={xOf(cursor.at)} y1={0} x2={xOf(cursor.at)} y2={height - AXIS_H} className="td-cursor" />
-          <rect x={xOf(cursor.at) + 4} y={height - AXIS_H - 22} width={cursor.label.length * 7.4 + 12} height={20} rx={4} className="td-cursor-box" />
-          <text x={xOf(cursor.at) + 10} y={height - AXIS_H - 8} className="td-cursor-t">
-            {cursor.label}
-          </text>
-        </g>
-      )}
+      {cursor &&
+        (() => {
+          const x = xOf(cursor.at);
+          const w = cursor.label.length * 7.4 + 12;
+          // flip the label to the left of the cursor near the right edge
+          const bx = x + 4 + w > width - 2 ? x - 4 - w : x + 4;
+          return (
+            <g>
+              <line x1={x} y1={0} x2={x} y2={height - AXIS_H} className="td-cursor" />
+              <rect x={bx} y={height - AXIS_H - 22} width={w} height={20} rx={4} className="td-cursor-box" />
+              <text x={bx + 6} y={height - AXIS_H - 8} className="td-cursor-t">
+                {cursor.label}
+              </text>
+            </g>
+          );
+        })()}
     </svg>
   );
 }

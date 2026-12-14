@@ -1,6 +1,8 @@
 // Standard electrical drawings used across Stage 2. Each function returns a fresh DiagramDef so a
 // lesson can adapt it. Layout notes: columns are current paths (1…n), rows run top to bottom.
 import type { DeviceDef, DiagramDef, ElDef, SheetDef } from '../engine/schematic';
+import * as kit from '../plants/wiredKit';
+import { inPath, ioSheet, outPath, withWires } from '../plants/wiredKit';
 
 type W = [number, number][];
 /** a horizontal jumper between two columns on one row */
@@ -136,4 +138,64 @@ export function fanHeater(): DiagramDef {
       ),
     ],
   };
+}
+
+// ---------- Stage 1 ----------
+
+/** The Stage 1 motor starter (plant `motorStarter`) as its PLC I/O drawing, with the same addresses. */
+export function stage1Starter(): DiagramDef {
+  return withWires({
+    title: 'Pump starter',
+    devices: [
+      kit.dev('Q1', 'mcb', 'Motor circuit breaker'),
+      kit.dev('F2', 'overload', 'Thermal overload relay'),
+      kit.dev('S0', 'button', 'Stop push button (red), NC contact'),
+      kit.dev('S1', 'button', 'Start push button (green), NO contact'),
+      kit.dev('A1', 'plc', 'PLC'),
+      kit.dev('K1', 'contactor', 'Motor contactor'),
+      kit.dev('H1', 'lamp', 'Run lamp (green)'),
+      kit.dev('H2', 'lamp', 'Fault lamp (red)'),
+      kit.dev('M1', 'motor', 'Pump motor 4 kW'),
+    ],
+    sheets: [
+      ioSheet(7, [
+        ...inPath(0, 3, [{ id: 'S1', kind: 'pbNo', tag: 'S1', pins: ['13', '14'] }], 'START', '%IX0.0'),
+        ...inPath(1, 3, [{ id: 'S0', kind: 'pbNc', tag: 'S0', pins: ['11', '12'] }], 'STOP', '%IX0.1'),
+        ...inPath(2, 3, [{ id: 'F2nc', kind: 'olNc', tag: 'F2', pins: ['95', '96'] }], 'OL', '%IX0.2'),
+        ...inPath(3, 3, [{ id: 'K1aux', kind: 'no', tag: 'K1', pins: ['13', '14'] }], 'AUX', '%IX0.3'),
+        ...outPath(4, 3, 'MOTOR', '%QX0.0', [], { id: 'K1coil', kind: 'coil', tag: 'K1', pins: ['A1', 'A2'] }),
+        ...outPath(5, 3, 'LAMP_RUN', '%QX0.1', [], { id: 'H1', kind: 'lamp', tag: 'H1', pins: ['X1', 'X2'] }),
+        ...outPath(6, 3, 'LAMP_FAULT', '%QX0.2', [], { id: 'H2', kind: 'lamp', tag: 'H2', pins: ['X1', 'X2'] }),
+      ]),
+      {
+        id: 'pwr',
+        title: 'Power circuit 400 V',
+        kind: 'power',
+        cols: 1,
+        rows: 4,
+        top: 'L1 L2 L3',
+        els: [
+          { id: 'Q1', kind: 'mcb3', tag: 'Q1', at: [0, 0], pins: ['1', '2'] },
+          { id: 'K1main', kind: 'main3', tag: 'K1', at: [0, 1], pins: ['1', '2'] },
+          { id: 'F2th', kind: 'ol3', tag: 'F2', at: [0, 2] },
+          { id: 'M1', kind: 'motor3', tag: 'M1', at: [0, 3] },
+        ],
+        wires: [],
+      },
+    ],
+  });
+}
+
+/** Two stop buttons side by side: S3 wired normally open (the instinct), S0 wired normally closed (fail-safe). */
+export function stopWiring(): DiagramDef {
+  return withWires({
+    title: 'Two ways to wire a stop button',
+    devices: [kit.dev('S3', 'button', 'Stop button wired normally open: closes when pressed'), kit.dev('S0', 'button', 'Stop button wired normally closed: opens when pressed'), kit.dev('A1', 'plc', 'PLC')],
+    sheets: [
+      ioSheet(2, [
+        ...inPath(0, 3, [{ id: 'S3', kind: 'pbNo', tag: 'S3', pins: ['13', '14'] }], 'STOP_NO', '%IX0.0'),
+        ...inPath(1, 3, [{ id: 'S0', kind: 'pbNc', tag: 'S0', pins: ['11', '12'] }], 'STOP_NC', '%IX0.1'),
+      ]),
+    ],
+  });
 }

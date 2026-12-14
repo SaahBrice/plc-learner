@@ -213,6 +213,39 @@ export const devStage: Stage = {
                 ],
               },
             },
+            {
+              type: 'animation',
+              body: 'A scaling line with a wrong one beside it.',
+              anim: {
+                kind: 'scale',
+                x: { label: 'raw counts', min: 0, max: 30000, ticks: [0, 5530, 27648] },
+                y: { label: 'level', min: -30, max: 130, unit: '%' },
+                lines: [
+                  { id: 'bad', label: '0 counts = 0 %', from: [0, 0], to: [27648, 100], tone: 'bad' },
+                  { id: 'ok', label: '5530 counts = 0 %', from: [5530, 0], to: [27648, 100] },
+                ],
+                bands: [{ from: 0, to: 5253, label: 'fault' }],
+                steps: [
+                  { x: 14377, note: 'The same raw value on both lines.' },
+                  { x: 0, lines: ['ok'], note: 'Cut cable.' },
+                ],
+              },
+            },
+            {
+              type: 'animation',
+              body: 'Registers bit by bit.',
+              anim: {
+                kind: 'register',
+                regs: [
+                  { name: 'count', bits: 16, signed: true },
+                  { name: '%IB0', bits: 8, labels: ['%IX0.0\nSTART', '%IX0.1\nSTOP', '', '', '', '', '', ''] },
+                ],
+                steps: [
+                  { values: { count: 32767, '%IB0': 2 }, note: 'The largest INT.' },
+                  { values: { count: 32768, '%IB0': 3 }, hl: { count: [15] }, note: 'One more wraps to −32768.' },
+                ],
+              },
+            },
             { type: 'program', body: 'Run the seal-in and press Start and Stop on the drawing.', plant: 'motorStarter', src: sealIn, editable: true },
             { type: 'program', body: 'The tank in ST.', plant: 'tank', src: st`PUMP := LS_HIGH AND AUTO;` },
             {
