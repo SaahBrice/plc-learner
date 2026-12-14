@@ -24,7 +24,7 @@ export function ScaleView({ anim, i }: { anim: Scale; i: number }) {
   const visible = anim.lines.filter((l) => !st.lines || st.lines.includes(l.id));
   const at = (l: Scale['lines'][number], x: number) => l.from[1] + ((x - l.from[0]) * (l.to[1] - l.from[1])) / (l.to[0] - l.from[0]);
   // a line drawn across the whole x range, clipped to the plot
-  const seg = (l: Scale['lines'][number]) => [ax.min, ax.max].map((x) => [xOf(x), clampY(yOf(at(l, x)))] as const);
+  const seg = (l: Scale['lines'][number]) => [ax.min, ax.max].map((x) => [xOf(x), yOf(at(l, x))] as const);
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="sg-svg">
@@ -36,7 +36,7 @@ export function ScaleView({ anim, i }: { anim: Scale; i: number }) {
       {(anim.bands ?? []).map((b, k) => (
         <g key={`b${k}`}>
           <rect x={xOf(b.from)} y={T} width={xOf(b.to) - xOf(b.from)} height={B - T} className="sg-band" />
-          <text x={(xOf(b.from) + xOf(b.to)) / 2} y={T + 16} textAnchor="middle" className="sg-band-t">
+          <text x={(xOf(b.from) + xOf(b.to)) / 2} y={(b.from + b.to) / 2 > (ax.min + ax.max) / 2 ? B - 8 : T + 16} textAnchor="middle" className="sg-band-t">
             {b.label}
           </text>
         </g>
@@ -79,7 +79,13 @@ export function ScaleView({ anim, i }: { anim: Scale; i: number }) {
           {[l.from, l.to].map(([px, py], k) => (
             <circle key={k} cx={xOf(px)} cy={yOf(py)} r={5} className={`sg-anchor ${l.tone ?? 'ok'}`} />
           ))}
-          <text x={xOf(l.to[0]) - 8} y={clampY(yOf(l.to[1])) + (l.tone === 'bad' ? 22 : -10)} textAnchor="end" className={`sg-line-t ${l.tone ?? 'ok'}`}>
+          {/* label three quarters along the line: the right line labelled below it, a wrong one above */}
+          <text
+            x={xOf(l.from[0] + 0.72 * (l.to[0] - l.from[0])) + (l.tone === 'bad' ? -6 : 10)}
+            y={clampY(yOf(l.from[1] + 0.72 * (l.to[1] - l.from[1]))) + (l.tone === 'bad' ? -12 : 22)}
+            textAnchor={l.tone === 'bad' ? 'end' : 'start'}
+            className={`sg-line-t ${l.tone ?? 'ok'}`}
+          >
             {l.label}
           </text>
         </g>

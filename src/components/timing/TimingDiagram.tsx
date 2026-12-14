@@ -117,7 +117,7 @@ export function TimingDiagram({ trace, signals, from, to, marks = [], width = 90
       const lastV = segs.length ? segs[segs.length - 1][1] : undefined;
       if (lastV !== undefined)
         els.push(
-          <text key="v" x={LABEL_W + plotW - 4} y={yTop + 10} textAnchor="end" className="td-val">
+          <text key="v" x={opt.tall ? 8 : LABEL_W + plotW - 4} y={opt.tall ? yTop + 40 : yTop + 10} textAnchor={opt.tall ? 'start' : 'end'} className={opt.tall ? 'td-val big' : 'td-val'}>
             {formatValue(lastV, s.type)}
           </text>,
         );

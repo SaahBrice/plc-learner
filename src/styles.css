@@ -601,6 +601,7 @@ tr.forced .io-name::after { content: ' F'; color: var(--warn); font-size: 11px; 
 .td-grid { stroke: var(--soft2); stroke-width: 1; }
 .td-tick { font-family: var(--mono); font-size: 11px; fill: var(--dim); }
 .td-val { font-family: var(--mono); font-size: 11px; font-weight: 700; fill: var(--accent); }
+.td-val.big { font-size: 15px; }
 .td-now { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .td-mark.ok { fill: rgba(22, 163, 74, .12); stroke: var(--power); stroke-width: 1; }
 .td-mark.bad { fill: rgba(217, 63, 69, .12); stroke: var(--bad); stroke-width: 1.5; }
