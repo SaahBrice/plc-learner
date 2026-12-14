@@ -44,7 +44,18 @@ Content (each substage: several lessons, many animations, many graded exercises)
 - [x] 2.8 E-stop and fail-safe (2 lessons, 15 cards): stuck output stopped only by the hardwired E-stop, pick the coil-path contacts, the restart-on-release trap when the program ignores ESTOP_OK, reset after E-stop and after power-up (first-scan INIT pattern), closed-circuit principle, wire-break predict, the limits of a standard PLC (two channels, safety relays, ISO 13849), and a three-bug fail-safe hunt. Each bug fails its own scenario; sweep clean
 - [x] 2.9 Troubleshooting with the drawing and live ladder: voltmeter mode (probe terminals, readings on the drawing, colours hidden), half-splitting, jumpers; two missions with hidden injected wire breaks on live machines; program bug hunt on the gate (misplaced hold branch)
 - [x] 2.10 Checkpoint project (4 lessons, 20 cards): the yard gate from a 9-line functional specification, gaps in specs, reading NC limits and the fail-safe photo-eye, the spec as a timing diagram, a program in six sections; part 1 (pre-warning, flasher, stored overload with set-dominant acknowledge, travel watchdog) and part 2 (photo-eye stop-and-reopen relying on rung order, auto-close restarted by a car) graded on 7+5 scenarios incl. hidden ones; commissioning order and two live missions with hidden faults (broken B2 wire, slipping clutch). Trap variants (steady beacon, overload not stored, swapped request rungs, no beam check) fail; sweep clean
-- [ ] Ask the user whether Stage 1 should be enriched to the same depth
+- [x] Ask the user whether Stage 1 should be enriched to the same depth: yes, with the stress on animations (2026-12-14)
+
+## Stage 1 enrichment (branch `stage1-depth`, worktree `../automation course-stage1`, 2026-12-14)
+Another agent works on 3D (`improve-3d-visuals`) and sounds (`course-audio`) in the main folder, so this runs in a separate worktree (dev server on ports 3011/5183). Platform additions: animation kinds `scale` (two-point scaling line, wrong line in red, fault bands, operating point) and `register` (bits, two's complement, I/O bytes with captions); timing lanes with fixed range, guides and tall analog lanes; ms tick labels; ScanView grows with the program.
+- [x] 1.1 finger-to-motor schematic, rung-order and watchdog scans, pulse-vs-scan timing (3 bottles), q on 6 ms cartons
+- [x] 1.2 input thresholds with crosstalk and a burnt contact, contact bounce vs the 3 ms filter, inrush vs overload heating, NO vs NC stop wire break (schematic), overload trip (schematic), PNP on a sourcing card
+- [x] 1.3 contact symbol vs NC wiring, start-dominant trap with a jammed Start, power-cut restart (seal-in vs retained), single-float chatter vs the two-float band, 2-out-of-3 voting exercise (all 8 combinations)
+- [x] 1.4 the 0–10 V overflow night, NAMUR NE 43 bands, right vs wrong scaling line, INT overflow bits (incl. DINT truncation), temperature scaling fill quiz
+- [x] 1.5 INT wrap bits vs DINT, %IB0/%QB0 bit by bit on the motor starter, address fill quiz, power-dip RETAIN timing
+- [x] 1.6 lift-station spec as a timing diagram with a storm, call 2 (pump commanded, no flow) revealed
+- [x] Checks: tsc clean, check-content OK, 111 tests, sweep of every Stage 1 card (no console errors; worktree-only 403 for Monaco's icon font through the node_modules symlink). Every new animation screenshotted at a late step
+- [ ] Merge `stage1-depth` into main (coordinate with `improve-3d-visuals` and `course-audio`; both touch AnimationView/StepPlayer)
 
 ## Notes
 - Files copied from c learner still reference C concepts (gcc runner, `output` quiz, Playground). They are adapted in steps 6–7; until then `npm run typecheck` is expected to fail in src/.

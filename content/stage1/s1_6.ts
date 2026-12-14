@@ -1,5 +1,5 @@
 // Stage 1.6: Checkpoint. A complete lift-station program, then a troubleshooting mission on it.
-import { st } from '../helpers';
+import { ramp, st } from '../helpers';
 import type { Substage } from '../types';
 
 const liftStation = st`
@@ -22,6 +22,11 @@ const liftStation = st`
   VALVE_IN := AUTO AND NOT LS_HIGH;
   ALARM := NOT signal_ok OR LS_HIGH;
 `;
+
+// 1.6.1 a normal cycle, then a storm that brings the backup float into play
+const cycle: [number, number][] = [...ramp(0, 40, 10000, 70, 500), ...ramp(10000, 70, 32000, 15, 500), ...ramp(32000, 15, 40000, 70, 500), ...ramp(40000, 70, 48000, 90, 500), ...ramp(48000, 90, 49600, 86, 400), ...ramp(49600, 86, 60000, 62, 500)];
+// 1.6.2 call 2: the pump is commanded but delivers nothing
+const call2: [number, number][] = [...ramp(0, 60, 5000, 70, 500), ...ramp(5000, 70, 15000, 90, 500), ...ramp(15000, 90, 40000, 101, 1000)];
 
 export const s1_6: Substage = {
   id: 's1.6',
@@ -53,6 +58,27 @@ Everything you need has come up already: the fail-safe meaning of the floats, sc
             ],
             answer: 1,
             explain: 'Layers of protection only work if they are separated. The analog control does the everyday work with margin to spare; the high float should never trip in normal operation, so when it does, closing the inlet and raising the alarm are justified. If both acted at the same level, the backup would be part of the normal cycle and its alarm would be noise.',
+          },
+        },
+        {
+          type: 'animation',
+          body: 'Here is the specification as a timing diagram: one normal cycle, then a storm. The level lane carries the three levels that matter: the pump’s start and stop points, and the high float above them.',
+          anim: {
+            kind: 'timing',
+            duration: 60000,
+            signals: [
+              { name: 'level (%)', type: 'REAL', points: cycle, range: [0, 115], guides: [{ v: 90, label: 'high float' }, { v: 70, label: 'pump start' }, { v: 15, label: 'pump stop' }], tall: true },
+              { name: 'PUMP', type: 'BOOL', points: [[0, false], [10000, true], [32000, false], [40000, true]] },
+              { name: 'VALVE_IN', type: 'BOOL', points: [[0, true], [48000, false], [49600, true]] },
+              { name: 'LS_HIGH', type: 'BOOL', points: [[0, false], [48000, true], [49600, false]] },
+              { name: 'ALARM', type: 'BOOL', points: [[0, false], [48000, true], [49600, false]] },
+            ],
+            steps: [
+              { upTo: 11000, mark: { at: 10000, label: 'pump starts' }, note: 'In AUTO with a valid signal, the inlet is open and the pit fills from 40 %. At 70 % on the transmitter the pump starts.', calc: 'level_pct > 70.0 → PUMP seals in' },
+              { upTo: 33000, mark: { at: 32000, label: 'pump stops' }, note: 'The pump outruns the inflow and takes the pit all the way down to 15 %, where the seal-in breaks. Each start empties more than half the pit, so the motor starts only a few times an hour. The high float was never touched.', calc: 'hysteresis band: 70 % − 15 % = 55 %' },
+              { upTo: 47000, mark: { at: 32000, label: 'storm' }, note: 'A storm arrives just as the pump stops. The pit refills in seconds, the pump starts at 70 % again, but the inflow is now bigger than the pump can handle, and the level keeps rising.' },
+              { upTo: 60000, mark: { at: 48000, label: 'high float' }, note: 'At 90 % the backup layer acts: the high float closes the inlet and raises the alarm, whatever the transmitter says. With the inlet shut the pump wins, the float uncovers, the inlet reopens and the alarm clears. In normal operation this layer never acts, so when it does, the alarm means something.', calc: 'VALVE_IN := AUTO AND NOT LS_HIGH\nALARM := NOT signal_ok OR LS_HIGH' },
+            ],
           },
         },
         {
@@ -157,6 +183,27 @@ Below is your program on the plant, with the fault switches available. Use it as
             options: ['The transmitter', 'The high float switch is stuck', 'The pump: it was commanded on, but something on the field side (motor, impeller or its contactor) did not deliver', 'The program’s thresholds are wrong'],
             answer: 2,
             explain: 'The program saw the level correctly and commanded the pump correctly. The fault sits between the output terminal and the water. Notice that the program could not know: nothing reports back that the pump is really pumping. A contactor auxiliary contact or a flow switch would, combined with a timer that allows for start-up. Supervising commands against feedback is a Stage 2 skill.',
+          },
+        },
+        {
+          type: 'animation',
+          body: 'Here is call 2 the way the PLC lived it. The top lanes are everything the program could see; the last lane is what was really happening at the pump.',
+          anim: {
+            kind: 'timing',
+            duration: 40000,
+            signals: [
+              { name: 'level (%)', type: 'REAL', points: call2, range: [50, 110], guides: [{ v: 90, label: 'high float' }, { v: 70, label: 'pump start' }], tall: true },
+              { name: 'PUMP', type: 'BOOL', points: [[0, false], [5000, true]] },
+              { name: 'VALVE_IN', type: 'BOOL', points: [[0, true], [15000, false]] },
+              { name: 'ALARM', type: 'BOOL', points: [[0, false], [15000, true]] },
+              { name: 'real flow (m³/h)', type: 'REAL', points: [[0, 0]], range: [0, 40] },
+            ],
+            steps: [
+              { upTo: 6000, mark: { at: 5000, label: 'PUMP := TRUE' }, note: 'At 70 % the program commands the pump, exactly as specified. Somewhere between the output terminal and the water, something fails: a blown motor fuse, a contactor coil gone open, an impeller sheared off its shaft. The flow stays at zero.' },
+              { upTo: 15000, note: 'The level goes on rising as if the pump were off. The program sees a perfectly healthy level reading and its own PUMP bit TRUE. It has no input that could tell it the two disagree.', calc: 'PUMP = TRUE  and  level rising → nobody compares them' },
+              { upTo: 40000, mark: { at: 15000, label: 'high float' }, note: 'The backup layer acts: the inlet closes and the alarm sounds. But groundwater keeps seeping in, and without a working pump the pit fills to the brim anyway. The alarm came 10 seconds after the failure, and only because the level got dangerous.' },
+              { upTo: 40000, note: 'With a feedback input, a contactor auxiliary contact or a flow switch, and a timer that allows a few seconds for start-up, the program would have raised a specific alarm, "pump failed to start", within seconds of 5 s, while there was still 20 % of the pit to spare. That timer is the first thing Stage 2 teaches.' },
+            ],
           },
         },
         {
