@@ -1,11 +1,21 @@
 // Stage 1.2: Digital I/O and 24 V. Field devices, thresholds, NC wiring and fail-safe, PNP/NPN and sinking/sourcing.
-import { st } from '../helpers';
+import { stage1Starter, stopWiring } from '../diagrams';
+import { ramp, st } from '../helpers';
 import type { Substage } from '../types';
 
 const starter = st`
   (* Start/stop with overload protection *)
   MOTOR := (START OR MOTOR) AND STOP AND OL;
 `;
+
+// 1.2.1 thresholds: a clean 1 and 0, then crosstalk on an open wire, then a burnt contact
+const noise = [7, 11, 9, 13, 8, 12, 10, 6, 12, 9, 14, 7, 11, 8, 13, 10, 9, 12, 7, 11];
+const uIn: [number, number][] = [[0, 0.4], [100, 24], [250, 0.4], ...noise.map((v, k): [number, number] => [300 + k * 10, v]), [500, 0.4], [600, 18], [760, 0.4]];
+const bitIn: [number, boolean][] = [[0, false], [100, true], [250, false], ...noise.map((v, k): [number, boolean] => [300 + k * 10, v >= 12]), [500, false], [600, true], [760, false]];
+
+// 1.2.1 inrush and overload: start at 0.5 s, pump jams at 5 s, overload trips at 9 s
+const amps: [number, number][] = [[0, 0], ...ramp(500, 48, 1100, 40, 100), ...ramp(1100, 40, 1500, 8, 100), [5000, 31], [9000, 0]];
+const heat: [number, number][] = [[0, 0], ...ramp(500, 0, 1500, 30, 100), ...ramp(1500, 30, 5000, 36, 500), ...ramp(5000, 36, 9000, 100, 250), ...ramp(9000, 100, 12000, 85, 500)];
 
 export const s1_2: Substage = {
   id: 's1.2',
@@ -39,6 +49,44 @@ Inside the card, each channel is a series resistor and the LED of an **optocoupl
             options: ['A reliable 0, because 9 V is less than half of 24 V', 'A reliable 1, because 9 V is well above 5 V', 'Nothing defined: 9 V is between the 0 and 1 thresholds, so it may read either, and may flicker', 'The input card shuts down to protect itself'],
             answer: 2,
             explain: 'Between about 5 V and 15 V a type 1 input is not guaranteed to read anything in particular, exactly like a CMOS gate between VIL and VIH. A signal there is a wiring fault to fix (screening, cable routing, a loose 0 V), not a value to program around.',
+          },
+        },
+        {
+          type: 'animation',
+          body: 'Here is that input on a scope. The tall lane is the voltage on terminal %IX0.0, with the two thresholds drawn in; below it, the bit the PLC reads every scan.',
+          anim: {
+            kind: 'timing',
+            duration: 800,
+            signals: [
+              { name: 'U at %IX0.0', type: 'REAL', points: uIn, range: [0, 30], guides: [{ v: 15, label: '15 V: a 1 above' }, { v: 5, label: '5 V: a 0 below' }], tall: true },
+              { name: '%IX0.0', type: 'BOOL', points: bitIn },
+            ],
+            steps: [
+              { upTo: 260, mark: { at: 100, label: 'switch closes' }, note: 'A healthy contact closes at 100 ms and puts 24 V on the terminal, nine volts clear of the 15 V threshold. It opens at 250 ms and the terminal falls to a few tenths of a volt, nearly five volts clear of the 5 V threshold. Margin on both sides is what makes a digital input digital.', calc: '24 V  ≥ 15 V → 1\n0.4 V ≤  5 V → 0' },
+              { upTo: 520, mark: { at: 300, label: 'crosstalk' }, note: 'The switch stays open. But its cable runs for 40 m in the same tray as the output cable of a variable-speed drive, and capacitive coupling puts 6 to 14 V of rubbish on the open wire. That is the forbidden zone. Somewhere inside it, around 12 V on this particular card, sits the real switching point, and it differs from card to card and with temperature. The bit flickers: to the program, someone is pressing the button six times in 0.2 s.', calc: '5 V < U < 15 V → not defined\nmay read 0, may read 1, may flicker' },
+              { upTo: 800, mark: { at: 600, label: 'burnt contact' }, note: 'Last, a worn contact with burnt silver drops 6 V across itself, and only 18 V reaches the terminal. The PLC still reads a perfect 1; it has no idea anything is wrong. An electrician who measures 18 V on a closed contact does, long before the margin is gone.', calc: 'margin to 15 V: 24 V → 9 V,  18 V → 3 V' },
+              { upTo: 800, note: 'Both faults are wiring faults, and both are fixed with wiring: a screened cable or a separate tray for the crosstalk, a new contact for the burn. A filter in the program would only hide the symptom until the day it is not enough.' },
+            ],
+          },
+        },
+        {
+          type: 'animation',
+          body: 'The input filter has a second job. A mechanical contact does not close once: its silver tips hit, spring apart and hit again, like a dropped ball, for a millisecond or two.',
+          anim: {
+            kind: 'timing',
+            duration: 100,
+            signals: [
+              { name: 'contact', type: 'BOOL', points: [[0, false], [20, true], [21, false], [22, true], [22.5, false], [23.5, true], [70, false], [71, true], [71.5, false]] },
+              { name: 'filtered 3 ms', type: 'BOOL', points: [[0, false], [26.5, true], [74.5, false]] },
+              { name: 'edges, raw', type: 'INT', points: [[0, 0], [20, 1], [22, 2], [23.5, 3], [71, 4]] },
+              { name: 'edges, filtered', type: 'INT', points: [[0, 0], [26.5, 1]] },
+            ],
+            steps: [
+              { upTo: 25, mark: { at: 20, label: 'press' }, note: 'One press of a button at 20 ms. The contact closes, bounces open, closes, bounces again, and only settles at 23.5 ms. Anything fast enough to watch the raw contact, a high-speed counter or an interrupt input, sees three presses.', calc: 'one press → 3 rising edges in 3.5 ms' },
+              { upTo: 50, mark: { at: 26.5, label: 'filter passes it' }, note: 'The card’s filter only lets a new level through once it has been stable for 3 ms. The last bounce ended at 23.5 ms, so the clean edge comes out at 26.5 ms: exactly one edge, bought with 3 ms of delay.', calc: '23.5 ms + 3 ms = 26.5 ms' },
+              { upTo: 100, mark: { at: 71, label: 'release bounces too' }, note: 'Releasing bounces as well, and the raw count reaches four for a single press. The filtered signal drops once, 3 ms after the contact has settled open.', calc: 'raw: 4 edges · filtered: 1 edge' },
+              { upTo: 100, note: 'That is why the filter time is a setting, usually about 3 ms by default and adjustable on many cards: long for buttons and limit switches, very short for a fast encoder or the photo-eye from lesson 1.1, whose pulses the filter would otherwise swallow.' },
+            ],
           },
         },
         {
@@ -82,6 +130,26 @@ The contactor also has small **auxiliary contacts** that move with the main ones
             explain: 'MOTOR is TRUE from the very first scan, but at 20 ms the contactor is still pulling in, so AUX is FALSE. By 100 ms it has closed and the lamp follows. Code that compares a command with its feedback must allow for this delay, or it raises false alarms on every start; timers in Stage 2 handle that.',
           },
         },
+        {
+          type: 'animation',
+          body: 'One more thing the motor starter protects: the motor itself. The overload relay F2 sits in the power circuit and carries the full motor current through small heaters wrapped around bimetal strips. When the strips are hot enough they bend far enough to open F2’s normally closed contact, the one wired to the PLC input OL.',
+          anim: {
+            kind: 'timing',
+            duration: 12000,
+            signals: [
+              { name: 'MOTOR', type: 'BOOL', points: [[0, false], [500, true], [9000, false]] },
+              { name: 'current (A)', type: 'REAL', points: amps, range: [0, 50], guides: [{ v: 8, label: 'rated 8 A' }], tall: true },
+              { name: 'F2 heat (%)', type: 'REAL', points: heat, range: [0, 130], guides: [{ v: 100, label: 'trip' }], tall: true },
+              { name: 'OL', type: 'BOOL', points: [[0, true], [9000, false]] },
+            ],
+            steps: [
+              { upTo: 1600, mark: { at: 500, label: 'start' }, note: 'The pump starts at 0.5 s. A motor at standstill is close to a short circuit, so for about a second it draws 48 A, six times its rated current, until it has run up to speed. The bimetal warms by about a third: a big current, but for too short a time to trip.', calc: 'heating ∝ I² × t\n48 A for about 1 s → 30 %' },
+              { upTo: 5000, note: 'Running at its rated 8 A, the motor heats the strips only slowly, and they settle well below the trip point. A healthy motor could run like this for years.' },
+              { upTo: 9100, mark: { at: 5000, label: 'pump jams' }, note: 'At 5 s a rag wraps round the impeller and the pump jams. The current jumps to 31 A and stays there. No fuse would blow at 31 A, but the windings are heating up four times faster than they can cool, and in a minute or so the insulation would be cooked. The bimetal climbs steadily towards the trip point.', calc: '(31 A / 8 A)² ≈ 15 × the normal heating' },
+              { upTo: 12000, mark: { at: 9000, label: 'F2 trips' }, note: 'At 9 s the strips bend far enough: F2 opens its contact and OL drops to FALSE. The program, MOTOR := ... AND OL, drops the output on the next scan, K1 opens and the current stops. The strips cool slowly, and F2 cannot be reset until they have. The relay judges current and time together, which is exactly what tells a start from a jam.' },
+            ],
+          },
+        },
       ],
     },
     {
@@ -105,6 +173,22 @@ The design was not wrong in logic. It was wrong in how it fails. A broken wire, 
 That principle is called **fail-safe**, and it runs through the whole discipline: anything that stops a machine or protects people is wired so that the loss of the signal means "stop". The overload relay on the motor starter works the same way: its contact is closed while the motor is healthy, so its input \`OL\` reads TRUE until it trips. Float switches that prevent an overflow, guard door switches, pressure switches for safety: all of them are wired normally closed.
 
 In the program this means the tag is TRUE when things are **OK**. Many plants make that explicit in the name, \`STOP_OK\` or \`ESTOP_HEALTHY\`, so that nobody writes \`NOT STOP\` by reflex.`,
+        },
+        {
+          type: 'animation',
+          body: 'Here are both designs side by side on one input card: S3, wired normally open as in the packing hall, and S0, wired normally closed. Watch the small LEDs on the PLC terminals; they are all the PLC knows.',
+          anim: {
+            kind: 'schematic',
+            diagram: stopWiring(),
+            steps: [
+              { hl: ['S3', 'S0'], note: 'At rest. S3’s contact is open, so STOP_NO is dark. S0’s contact is closed and carries current, so STOP_NC is lit. Two inputs, two opposite resting values.', calc: 'STOP_NO = 0 means OK\nSTOP_NC = 1 means OK' },
+              { ops: { S3: true }, hl: ['S3'], note: 'Press S3: its contact closes and STOP_NO lights. A 1 means "stop".' },
+              { ops: { S3: false, S0: true }, hl: ['S0'], note: 'Release S3 and press S0: its contact opens and STOP_NC goes dark. A 0 means "stop". While every wire is whole, both designs work equally well.' },
+              { ops: { S0: false }, brk: { W_STOP_NO: true }, hl: ['S3'], note: 'Now vibration loosens the terminal on S3’s wire. Look at the LED: nothing changes. STOP_NO was dark before and it is dark now. No alarm, no symptom, nothing for anyone to notice.' },
+              { ops: { S3: true }, hl: ['S3'], note: 'The day someone needs it, S3 is pressed. The contact closes, but the current cannot reach the terminal past the break. STOP_NO stays dark and the belt keeps running.', calc: 'pressed + broken wire → 0 = "all OK"' },
+              { ops: { S3: false }, brk: { W_STOP_NO: false, W_STOP_NC: true }, hl: ['S0'], note: 'The same break on S0’s wire. STOP_NC goes dark at once, exactly as if S0 had been pressed. The machine stops, refuses to start, and someone goes looking for the fault. A loud failure is the safe one.', calc: 'broken wire → 0 = "stop"' },
+            ],
+          },
         },
         {
           type: 'program',
@@ -163,6 +247,20 @@ In the program this means the tag is TRUE when things are **OK**. Many plants ma
             template: 'It reads ___ while nobody touches it, and ___ when it is pressed or its wire breaks.',
             answers: ['TRUE|1|true|on|ON', 'FALSE|0|false|off|OFF'],
             explain: 'The healthy state carries current, so it reads TRUE. Pressing the button and losing the wire both interrupt the current and read FALSE, which is the safe state.',
+          },
+        },
+        {
+          type: 'animation',
+          body: 'The overload contact is wired the same way, and for the same reason. Here is the pump starter running.',
+          anim: {
+            kind: 'schematic',
+            diagram: stage1Starter(),
+            steps: [
+              { plc: { MOTOR: true, LAMP_RUN: true }, hl: ['F2'], note: 'K1 is pulled in and the motor runs. On the input side, F2’s contact 95-96 is closed, so OL is lit: TRUE means the motor is healthy.' },
+              { trip: { F2: true }, wait: 5, hl: ['F2'], note: 'The pump jams and F2 trips. In the power circuit nothing has opened yet: an overload relay has no main contacts of its own. It only opens 95-96, and the OL LED goes dark.' },
+              { plc: { MOTOR: false, LAMP_RUN: false, LAMP_FAULT: true }, hl: ['K1', 'M1', 'H2'], note: 'At the next scan the program sees OL = FALSE. MOTOR goes to 0, K1 drops out and opens the motor circuit, and the red fault lamp H2 lights.', calc: 'MOTOR := (START OR MOTOR) AND STOP AND OL\n      := (0 OR 1) AND 1 AND 0 = 0' },
+              { ops: { S1: true }, hl: ['S1'], note: 'The operator presses Start. START lights, but OL is still FALSE, so the result is still 0 and the motor stays off. If the wire from F2 broke instead of the relay tripping, the PLC would see the very same dark LED and do the very same thing.' },
+            ],
           },
         },
         {
@@ -303,6 +401,20 @@ The rule is easier to remember as a loop than as words: one side of the input mu
               { on: false, hl: 'none', note: 'The common now sits on +24 V. With the NPN output off, black floats and nothing flows.' },
               { on: true, hl: 'path', note: 'The sensor switches black to 0 V. Current now flows from +24 V into the common, through the input LED, out of I0, through the sensor’s transistor and down to 0 V. The loop is closed and the input reads 1.' },
               { on: true, hl: 'led', note: 'An NPN sensor pulls, so the card must push: NPN needs a sourcing card.' },
+            ],
+          },
+        },
+        {
+          type: 'animation',
+          body: 'The fourth combination completes the set: a PNP sensor on that sourcing card.',
+          anim: {
+            kind: 'wiring',
+            sensor: 'PNP',
+            card: 'sourcing',
+            steps: [
+              { on: false, hl: 'none', note: 'The common is on +24 V, and the sensor is PNP: its transistor sits between +24 V and black.' },
+              { on: true, hl: 'path', note: 'The sensor detects and switches black to +24 V. Now both ends of the input sit at +24 V. Two pushers and no puller: no voltage across the input, no current, no 1.' },
+              { on: true, hl: 'common', note: 'The cure is never in the program. Move the card’s common to 0 V, if the card allows it, or fit a sensor of the other type. Check the label before you order a spare.', calc: 'PNP + sinking ✓   NPN + sourcing ✓\nPNP + sourcing ✗   NPN + sinking ✗' },
             ],
           },
         },
