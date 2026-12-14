@@ -1,3 +1,4 @@
+import { bench } from './bench';
 // Stage 1 Foundations: one file per substage, registered here in course order.
 import type { Stage } from '../types';
 import { s1_1 } from './s1_1';
@@ -11,5 +12,5 @@ export const stage1: Stage = {
   id: 's1',
   title: 'Stage 1 · Foundations',
   desc: 'What a PLC is, the field devices it talks to, and the relay logic that ladder grew out of.',
-  substages: [s1_1, s1_2, s1_3, s1_4, s1_5, s1_6],
+  substages: [bench, s1_1, s1_2, s1_3, s1_4, s1_5, s1_6],
 };

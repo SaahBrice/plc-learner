@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import type { Wiring } from '../../../content/bench';
 import { buttonModel } from './buttonModel';
 
-export default function ButtonView({ cut, numbered, down }: { cut: boolean; numbered: boolean; down: boolean }) {
+export default function ButtonView({ cut, numbered, down, wiring }: { wiring?:Wiring; cut: boolean; numbered: boolean; down: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const model = useRef<ReturnType<typeof buttonModel>>();
   const [failed, setFailed] = useState(false);
@@ -15,6 +16,7 @@ export default function ButtonView({ cut, numbered, down }: { cut: boolean; numb
     return () => model.current?.dispose();
   }, [cut, numbered]);
   useEffect(() => model.current?.press(down), [cut, numbered, down]);
+  useEffect(()=>model.current?.wire(wiring),[cut,numbered,wiring]);
   if (failed)
     return (
       <svg viewBox="0 0 420 200" aria-label="Side section of push button">

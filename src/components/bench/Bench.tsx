@@ -163,7 +163,7 @@ export function Bench({ card, onPass }: { card: BenchCard; onPass: (solution: bo
         <div>
           {!two && (
             <Suspense fallback={<p>Loading model…</p>}>
-              <ButtonView numbered={numbered} cut={cut} down={first} />
+              <ButtonView wiring={wire||view==='test'?w:undefined} numbered={numbered} cut={cut} down={first} />
             </Suspense>
           )}
           {two && <Circuit w={w} first={first} second={second} two />}

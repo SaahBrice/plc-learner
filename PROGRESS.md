@@ -96,3 +96,9 @@ Another agent works on 3D (`improve-3d-visuals`) and sounds (`course-audio`) in 
 - [x] Training panel 3D: sloped desk with S1–S3, PB1–PB3, H1–H4, wired to a mini PLC with live LEDs; PB3 wire-break shows a cut
 - [x] Verified with live runs and screenshots on every plant; tsc, 83 tests, check-content and build all pass
 - [x] Merged `visuals-3d` into `main` (2026-12-13)
+
+## Stage 1 pilot on stage1-rebuild
+
+Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learner review. The earlier merged Stage 1 remains available below the pilot.
+- [x] Ordered pilot concept ledger and prerequisite checks, moving contact model, bench grading, animation readability changes.
+- [x] Under the green cap (s1.bench.1). Six cards, two quizzes and a working continuity challenge. Checked the challenge and Playwright captures at 1500 and 1280 wide. TypeScript, content checks and 119 tests passed.
