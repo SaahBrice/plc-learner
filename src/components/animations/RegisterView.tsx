@@ -64,7 +64,7 @@ export function RegisterView({ anim, i }: { anim: Reg; i: number }) {
               {b % 4 === 0 && b > 0 && <line x1={x + box} y1={20} x2={x + box} y2={60} className="rg-nib" />}
               {def.labels?.[b] &&
                 def.labels[b].split('\n').map((line, j) => (
-                  <text key={j} x={x + box / 2} y={78 + j * 16} textAnchor="middle" className={`rg-cap ${hl.has(b) ? 'hl' : ''}`}>
+                  <text key={j} x={x + box / 2} y={78 + j * 16} textAnchor="middle" className={`rg-cap ${hl.has(b) ? 'hl' : ''}`} textLength={line.length * 6.6 > box + 2 ? box + 2 : undefined} lengthAdjust="spacingAndGlyphs">
                     {line}
                   </text>
                 ))}
