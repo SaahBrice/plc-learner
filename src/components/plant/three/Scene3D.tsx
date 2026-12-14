@@ -2,6 +2,7 @@
 // press-and-hold on 3D push buttons, and a render loop that reads the live plant every frame.
 import { useEffect, useReducer, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { lightPlant } from './lighting';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { PlantInstance } from '../../../../engine/plant';
 import type { PlantViewProps } from '../parts';
@@ -62,19 +63,13 @@ export function Scene3D({ plant, onOperate, build, fallback }: PlantViewProps & 
     el.appendChild(labels);
 
     const scene = new THREE.Scene();
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xd5dbe4, 2.1));
-    const key = new THREE.DirectionalLight(0xffffff, 1.5);
-    key.position.set(-60, 140, 120);
-    const fill = new THREE.DirectionalLight(0xffffff, 0.55);
-    fill.position.set(140, 50, 60);
-    scene.add(key, fill);
-
     const camera = new THREE.PerspectiveCamera(34, 16 / 9, 1, 2000);
     const clickables: THREE.Object3D[] = [];
     const built = build(scene, (obj, op) => {
       obj.userData.op = op;
       clickables.push(obj);
     }, plantRef.current);
+    const disposeLights = lightPlant(scene, renderer);
     setViews(built.views);
     setExtras(built.extras ?? []);
     const leaders = makeLeaders(labels, built.callouts);
@@ -190,6 +185,7 @@ export function Scene3D({ plant, onOperate, build, fallback }: PlantViewProps & 
       window.removeEventListener('pointercancel', up);
       if (held) opRef.current(held, false);
       controls.dispose();
+      disposeLights();
       disposeScene(scene);
       renderer.dispose();
       renderer.forceContextLoss();

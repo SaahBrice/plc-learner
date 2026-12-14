@@ -1,10 +1,12 @@
+import { cableGland, contactorModule, ioTails, overloadTrim, powerTails, wiredStrip } from './switchgear';
+import { cabinetTrim, coolingFins, fasteners, flange } from './hardware';
 // The motor starter in 3D: an open control cabinet (PSU, PLC CPU, DI and DO cards with live channel
 // LEDs, MCB Q1, contactor K1 with its contact indicator, overload relay F2), a push-button station,
 // and the pump set (motor M1, coupling, pump, discharge gauge). Units are centimetres.
 import * as THREE from 'three';
 import type { MotorStarter } from '../../../../plants/motorStarter';
 import { box, callout, canvasTex, cyl, flat, mat, plate, setText, text, tube } from './kit';
-import { ANTHRACITE, LED_OFF, LED_ON, ground, ioCard, led, ledOffMat as ledOff, ledOnMat as ledOn, legend, pedestalStation, pilotLamp, pushButton, screwRow, type V3 } from './parts3d';
+import { ANTHRACITE, LED_OFF, LED_ON, ground, ioCard, led, legend, pedestalStation, pilotLamp, pushButton, screwRow, type V3 } from './parts3d';
 import type { SceneBuilder } from './Scene3D';
 
 const LIGHT = '#e4e7eb';
@@ -12,8 +14,7 @@ const LIGHT = '#e4e7eb';
 
 // ------------------------------------------------------------------ cabinet pieces
 
-export function duct(len: number, horizontal: boolean, at: V3) {
-  const W = 5;
+export function duct(len: number, horizontal: boolean, at: V3, W = 5) {
   const D = 6;
   const slots = canvasTex(1, 1, 64, (g, w, h) => {
     g.fillStyle = '#c4c8ce';
@@ -42,6 +43,7 @@ export const buildMotorStarter: SceneBuilder = (scene, clickable) => {
   const CX = -58;
   const CY = 68; // centre height
   const cab = new THREE.Group();
+  cabinetTrim(cab, 64);
   cab.position.set(CX, CY, 0);
   scene.add(cab);
   const shell = mat('#dde1e6', 0.7);
@@ -90,7 +92,7 @@ export const buildMotorStarter: SceneBuilder = (scene, clickable) => {
 
   // cable ducts
   cab.add(duct(61.6, true, [0, 31, -7]));
-  cab.add(duct(54, true, [0, 2.5, -7]));
+  cab.add(duct(54, true, [0, 3.2, -7], 2.7));
   cab.add(duct(61.6, true, [0, -30.5, -7]));
   cab.add(duct(53, false, [-27.5, 0.25, -7]));
   cab.add(duct(53, false, [27.5, 0.25, -7]));
@@ -140,16 +142,8 @@ export const buildMotorStarter: SceneBuilder = (scene, clickable) => {
   cab.add(di.g, dq.g);
 
   // control wiring from the cards down into the middle duct
-  const blue = mat('#1f4fbf', 0.55);
-  for (const [x0, n] of [
-    [-0.5, 4],
-    [9.5, 3],
-  ] as const) {
-    for (let i = 0; i < n; i++) {
-      const x = x0 - 3.6 + i * 1.8;
-      cab.add(tube([[x, 7.6, -1.5], [x, 6.4, -2.6], [x + 0.3, 4.8, -5]], 0.32, blue).mesh);
-    }
-  }
+  ioTails(cab, -0.5, ['I0.0', 'I0.1', 'I0.2', 'I0.3']);
+  ioTails(cab, 9.5, ['Q0.0', 'Q0.1', 'Q0.2']);
 
   // lower row: MCB Q1, contactor K1 with overload F2 underneath, terminals X1
   const mcbFace = canvasTex(5.4, 9, 40, (g, w, h) => {
@@ -165,38 +159,9 @@ export const buildMotorStarter: SceneBuilder = (scene, clickable) => {
 
   const KX = -9;
   const KY = -6;
-  const kFace = canvasTex(9, 12, 40, (g, w, h) => {
-    g.fillStyle = '#e2e5e9';
-    g.fillRect(0, 0, w, h);
-    screwRow(g, h * 0.07, 4, w, true);
-    screwRow(g, h * 0.93, 4, w, true);
-    text(g, '1/L1  3/L2  5/L3   A1', w * 0.5, h * 0.16, 15, '#374151', { align: 'center', mono: true });
-    text(g, '2/T1  4/T2  6/T3   A2', w * 0.5, h * 0.84, 15, '#374151', { align: 'center', mono: true });
-    text(g, 'K1', w * 0.1, h * 0.27, 30, '#111827', { weight: 800 });
-    text(g, '4 kW · 24 V DC coil', w * 0.5, h * 0.72, 15, '#4b5563', { align: 'center', mono: true });
-  });
-  const k1 = new THREE.Group();
-  k1.position.set(KX, KY, -4.6);
-  cab.add(k1);
-  k1.add(plate(9, 12, 10, mat('#8d949d'), kFace));
-  const raisedMat = mat('#cfd4da', 0.7);
-  k1.add(box(5, 4.6, 1.2, raisedMat, [0, 0.2, 5.6]));
-  // the contact indicator: white "O" while open, green "I" when the main contacts have closed
-  const flagTex = canvasTex(2, 3, 80, (g, w, h) => {
-    g.fillStyle = '#ffffff';
-    g.fillRect(0, 0, w, h / 2);
-    g.fillStyle = '#16a34a';
-    g.fillRect(0, h / 2, w, h / 2);
-    text(g, 'O', w / 2, h / 4, 64, '#111827', { align: 'center', weight: 800 });
-    text(g, 'I', w / 2, (3 * h) / 4, 64, '#ffffff', { align: 'center', weight: 800 });
-  });
-  const flag = new THREE.Mesh(new THREE.BoxGeometry(2, 3, 0.4), [raisedMat, raisedMat, raisedMat, raisedMat, flat('#ffffff', { map: flagTex }), raisedMat]);
-  k1.add(flag);
-  flag.position.set(0, 0.2 - 0.75, 6.35);
-  k1.add(box(2.8, 1.5, 0.4, raisedMat, [0, 0.95 + 0.75 + 0.05, 6.7], false)); // mask above the window
-  k1.add(box(2.8, 1.5, 0.4, raisedMat, [0, 0.95 - 1.5 - 0.75 - 0.05, 6.7], false)); // mask below
-  const coilLed = led([3.2, 3.9, 5.15], LED_OFF, 0.8);
-  k1.add(coilLed);
+  const contactor = contactorModule('K1', '4 kW · 24 V DC coil');
+  contactor.g.position.set(KX, KY, -4.6);
+  cab.add(contactor.g);
 
   // F2 overload relay, plugged under K1
   const fFace = canvasTex(9, 8, 40, (g, w, h) => {
@@ -204,9 +169,9 @@ export const buildMotorStarter: SceneBuilder = (scene, clickable) => {
     g.fillRect(0, 0, w, h);
     screwRow(g, h * 0.9, 4, w, true);
     text(g, 'F2', w * 0.08, h * 0.14, 28, '#111827', { weight: 800 });
-    text(g, '8–12 A', w * 0.34, h * 0.5, 16, '#374151', { mono: true });
+    text(g, '8–12 A', w * 0.42, h * 0.5, 21, '#374151', { mono: true });
     text(g, 'TRIP', w * 0.6, h * 0.14, 16, '#374151', { mono: true });
-    text(g, 'RESET', w * 0.6, h * 0.5, 16, '#374151', { mono: true });
+    text(g, 'RESET', w * 0.72, h * 0.31, 18, '#374151', { mono: true });
     text(g, 'heat', w * 0.08, h * 0.71, 15, '#4b5563', { mono: true });
   });
   const f2 = new THREE.Group();
@@ -214,7 +179,7 @@ export const buildMotorStarter: SceneBuilder = (scene, clickable) => {
   cab.add(f2);
   f2.add(plate(9, 8, 10, mat('#8d949d'), fFace));
   f2.add(cyl(1.1, 0.6, mat('#2563eb', 0.5), 'z', [-2.6, 0.1, 5.3]));
-  f2.add(box(0.25, 1.0, 0.1, flat('#ffffff'), [-2.6, 0.5, 5.65], false));
+  overloadTrim(f2);
   const tripOk = flat('#22c55e');
   const tripBad = flat('#ef4444');
   const tripFlag = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.8, 0.3), tripOk);
@@ -232,36 +197,15 @@ export const buildMotorStarter: SceneBuilder = (scene, clickable) => {
   heat.position.set(1.2 - 2.8, -1.75, 5.15);
   f2.add(heat);
 
-  // power wiring: K1 top into the duct, F2 bottom to the terminals
-  const black = mat('#22262d', 0.6);
-  for (let i = 0; i < 3; i++) {
-    const x = KX - 3.4 + i * 2.25;
-    cab.add(tube([[x, 0.2, -0.2], [x, 1.2, -1.5], [x - 0.2, -0.1 + 1.6 + 1.5, -5]], 0.38, black).mesh);
-  }
+  powerTails(cab, -21, false, true);
+  powerTails(cab, KX, true);
   // terminals X1
-  const tFace = canvasTex(1.1, 10, 40, (g, w, h) => {
-    g.fillStyle = '#b8bec6';
-    g.fillRect(0, 0, w, h);
-    for (const y of [0.15, 0.85]) {
-      g.fillStyle = '#2b3038';
-      g.fillRect(w * 0.15, h * y - 9, w * 0.7, 18);
-    }
-  });
-  for (let i = 0; i < 12; i++) {
-    const body = mat(i === 9 ? '#4f7fd8' : '#b8bec6');
-    cab.add(plate(1.1, 10, 8, body, i === 9 ? canvasTex(1, 1, 4, (g) => ((g.fillStyle = '#4f7fd8'), g.fillRect(0, 0, 4, 4))) : tFace, [6 + i * 1.2, -12, -5.6]));
-  }
+  wiredStrip(cab, 6, 12, 7, 9);
 
   // ---------------- cables to the field
-  const powerFlow = canvasTex(4, 1, 32, (g, w, h) => {
-    g.fillStyle = '#22262d';
-    g.fillRect(0, 0, w, h);
-    g.fillStyle = '#22c55e';
-    g.fillRect(0, h * 0.15, w * 0.45, h * 0.7);
-  });
-  powerFlow.wrapS = powerFlow.wrapT = THREE.RepeatWrapping;
-  const cableOff = mat('#22262d', 0.6);
-  const cableOn = new THREE.MeshStandardMaterial({ map: powerFlow, roughness: 0.6 });
+  const jacket = mat('#22262d', 0.6);
+  cableGland(cab, 14, 2);
+  cableGland(cab, 2, 2);
   const pc = tube(
     [
       [CX + 14, CY - 38, 2],
@@ -273,9 +217,8 @@ export const buildMotorStarter: SceneBuilder = (scene, clickable) => {
       [30, 28, -6],
     ],
     1.0,
-    cableOff,
+    jacket,
   );
-  powerFlow.repeat.set(pc.length / 4, 1);
   scene.add(pc.mesh);
   scene.add(
     tube(
@@ -312,14 +255,8 @@ export const buildMotorStarter: SceneBuilder = (scene, clickable) => {
   const motorMat = mat('#2f5f9f', 0.55);
   const fanMat = mat('#9aa1a9', 0.55, 0.15);
   motor.add(cyl(10.5, 30, motorMat, 'x', [28, AY, 0], 48));
-  for (let i = 0; i < 22; i++) {
-    const a = (i / 22) * Math.PI * 2;
-    if (Math.abs(Math.sin(a) + 1) < 0.25) continue; // leave room for the feet
-    const fin = new THREE.Mesh(new THREE.BoxGeometry(28, 0.7, 2.2), motorMat);
-    fin.position.set(28, AY + Math.sin(a) * 11.2, Math.cos(a) * 11.2);
-    fin.rotation.x = -a + Math.PI / 2;
-    motor.add(fin);
-  }
+  coolingFins(motor, [28, AY, 0], 28, 10.5, motorMat);
+  fasteners(motor, [[26, AY+18, 4], [34, AY+18, 4], [26, AY+18, -4], [34, AY+18, -4]], 0.48, 'y');
   motor.add(cyl(11.6, 8, fanMat, 'x', [9, AY, 0], 48));
   const grille = canvasTex(4, 4, 64, (g, w) => {
     g.fillStyle = '#9aa1a9';
@@ -351,7 +288,7 @@ export const buildMotorStarter: SceneBuilder = (scene, clickable) => {
     text(g, '400 V  8.2 A', 14, h * 0.55, 22, '#374151', { mono: true });
     text(g, '4 kW 1450/min', 14, h * 0.8, 22, '#374151', { mono: true });
   });
-  motor.add(plate(10, 4.6, 0.3, mat('#d1d5db'), rating, [28, AY + 2, 11.6]));
+  motor.add(plate(10, 4.6, 0.3, mat('#d1d5db'), rating, [28, AY + 2, 11.9]));
   const smokeMat = new THREE.MeshBasicMaterial({ color: '#4b5563', transparent: true, opacity: 0.5, depthWrite: false });
   const smoke: THREE.Mesh[] = [];
   for (let i = 0; i < 7; i++) {
@@ -365,7 +302,7 @@ export const buildMotorStarter: SceneBuilder = (scene, clickable) => {
   const spin = new THREE.Group();
   spin.position.set(0, AY, 0);
   scene.add(spin);
-  spin.add(cyl(1.6, 7, mat('#c7ccd3', 0.35, 0.5), 'x', [48.6, 0, 0], 24, false));
+  spin.add(cyl(1.6, 7, mat('#c7ccd3', 0.35, 0.5), 'x', [48.6, 0, 0], 24));
   spin.add(cyl(4.2, 3, mat('#5b6470', 0.5, 0.3), 'x', [51, 0, 0], 32));
   spin.add(cyl(4.0, 1.4, mat('#1f2329', 0.8), 'x', [53.2, 0, 0], 32));
   spin.add(cyl(4.2, 3, mat('#5b6470', 0.5, 0.3), 'x', [55.4, 0, 0], 32));
@@ -378,14 +315,14 @@ export const buildMotorStarter: SceneBuilder = (scene, clickable) => {
   scene.add(cyl(11, 9, pumpMat, 'x', [67.5, AY, 0], 56));
   scene.add(box(10, 5, 14, pumpMat, [67.5, 5.5, 0]));
   scene.add(cyl(4, 8, pumpMat, 'x', [76, AY, 0], 32));
-  scene.add(cyl(6.2, 1.4, pumpMat, 'x', [80.5, AY, 0], 32));
+  flange(scene, [80.5, AY, 0], 6.4, 'x');
   const pipe = mat('#c9cfd7', 0.45, 0.25);
   scene.add(tube([[81, AY, 0], [96, AY, 0], [104, AY - 4, 0], [107, 0, 0]], 3.6, pipe, 0.2).mesh);
   scene.add(cyl(3.2, 10, pumpMat, 'y', [67.5, AY + 14, 5], 32));
-  scene.add(cyl(5.4, 1.4, pumpMat, 'y', [67.5, AY + 19.6, 5], 32));
+  flange(scene, [67.5, AY + 19.6, 5], 5.4, 'y');
   scene.add(tube([[67.5, AY + 20, 5], [67.5, AY + 44, 5], [67.5, AY + 52, -4], [67.5, AY + 52, -50]], 2.8, pipe, 0.15).mesh);
   // discharge pressure gauge: pressure rises with the square of the speed
-  scene.add(cyl(0.7, 5, pipe, 'z', [67.5, AY + 32, 9.2], 16, false));
+  scene.add(cyl(0.7, 5, pipe, 'z', [67.5, AY + 32, 9.2], 16));
   scene.add(cyl(4.2, 1.6, mat('#2a2f36', 0.5, 0.3), 'z', [67.5, AY + 32, 12.2], 40));
   const dial = canvasTex(8, 8, 40, (g, w) => {
     g.fillStyle = '#ffffff';
@@ -430,25 +367,24 @@ export const buildMotorStarter: SceneBuilder = (scene, clickable) => {
 
   // ---------------- per-frame update from the live plant
   let angle = 0;
-  let flagY = 0;
   return {
     callouts: [lPlc, lSt, lM1, lK1, lF2, lPI],
     views: [
       { label: 'Overview', pos: [16, 108, 250], target: [8, 48, 0] },
-      { label: 'Cabinet', pos: [CX + 6, CY + 2, 86], target: [CX + 2, CY + 1, -4] },
+      { label: 'Cabinet', pos: [CX + 6, CY + 2, 104], target: [CX + 2, CY + 1, -4] },
       { label: 'Station', pos: [SX + 14, 70, 100], target: [SX, 62, 0] },
+      { label: 'Contactor', pos: [CX + KX + 4, CY - 6, 48], target: [CX + KX, CY - 10, 0] },
+      { label: 'PLC', pos: [CX, CY + 19, 51], target: [CX - 5, CY + 16, -1] },
       { label: 'Pump set', pos: [58, 62, 128], target: [54, 26, 0] },
     ],
     update(plant, dt, t) {
       const p = plant as MotorStarter;
       const s = p.state;
       const io = p.inputs();
-      (['START', 'STOP', 'OL', 'AUX'] as const).forEach((n, i) => (di.leds[i].material = io[n] ? ledOn : ledOff));
-      (['MOTOR', 'LAMP_RUN', 'LAMP_FAULT'] as const).forEach((n, i) => (dq.leds[i].material = p.out[n] ? ledOn : ledOff));
+      (['START', 'STOP', 'OL', 'AUX'] as const).forEach((n, i) => di.set(i, io[n]));
+      (['MOTOR', 'LAMP_RUN', 'LAMP_FAULT'] as const).forEach((n, i) => dq.set(i, p.out[n]));
 
-      coilLed.material = p.out.MOTOR ? ledOn : ledOff;
-      flagY += ((s.contactor ? 1.5 : 0) - flagY) * Math.min(1, dt * 30);
-      flag.position.y = 0.2 - 0.75 + flagY;
+      contactor.set(s.contactor, !!p.out.MOTOR, dt);
 
       tripFlag.material = s.tripped ? tripBad : tripOk;
       reset.position.z = s.tripped ? 6.0 : 5.4;
@@ -459,8 +395,8 @@ export const buildMotorStarter: SceneBuilder = (scene, clickable) => {
 
       h1.set(!!p.out.LAMP_RUN);
       h2.set(!!p.out.LAMP_FAULT);
-      start.set(!!p.operator.START);
-      stop.set(!!p.operator.STOP);
+      start.set(!!p.operator.START, dt);
+      stop.set(!!p.operator.STOP, dt);
 
       // the shaft turns at a visible fraction of real speed (24 rev/s would only strobe)
       angle += (s.speed / 1450) * Math.PI * 2 * 2.2 * dt;
@@ -469,11 +405,9 @@ export const buildMotorStarter: SceneBuilder = (scene, clickable) => {
       needle.rotation.z = Math.PI * 0.75 - (pres / 6) * Math.PI * 1.5;
 
       const powered = s.contactor && !s.burnt;
-      pc.mesh.material = powered ? cableOn : cableOff;
-      if (powered) powerFlow.offset.x -= dt * 2.5;
 
       const shake = p.fault.jam && powered ? 0.18 : 0;
-      motor.position.set((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake, 0);
+      motor.position.set(Math.sin(t * 68) * shake, Math.sin(t * 85) * shake * 0.5, 0);
       motorMat.color.set(s.burnt ? '#2b2d31' : '#2f5f9f');
       setText(m1State, s.burnt ? 'winding burnt' : `${Math.round(s.speed)} rpm · ${s.current.toFixed(1)} A`);
       m1State.className = s.burnt ? 'p3-bad' : 'p3-num';

@@ -1,3 +1,4 @@
+import { coolingFins, flange } from './hardware';
 // The pump station in 3D: a cut-away 2 m sump tank whose water rises and falls, the inlet valve XV1
 // with its stream, process inflow, float switches LSH and LSL that lift with the water, an
 // ultrasonic level transmitter LT1 with a live mA display, the drain pump P1, and a local panel
@@ -22,7 +23,11 @@ export const buildTank: SceneBuilder = (scene, clickable) => {
   const wallGeo = new THREE.CylinderGeometry(R, R, H, 72, 1, true, CUT, Math.PI * 2 - 2 * CUT);
   const wall = new THREE.Mesh(wallGeo, wallMat);
   wall.position.y = H / 2;
-  wall.add(new THREE.LineSegments(new THREE.EdgesGeometry(wallGeo, 30), new THREE.LineBasicMaterial({ color: 0x1b2330, transparent: true, opacity: 0.4 })));
+  for (const y of [1, H / 2, H - 1]) {
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(R + 1, R + 1, 2, 72, 1, true, CUT, Math.PI * 2 - 2 * CUT), mat('#929da5', 0.32, 0.65));
+    rim.position.y = y;
+    scene.add(rim);
+  }
   scene.add(wall);
   const inner = new THREE.Mesh(new THREE.CylinderGeometry(R - 0.8, R - 0.8, H, 72, 1, true, CUT, Math.PI * 2 - 2 * CUT), new THREE.MeshStandardMaterial({ color: '#eef1f5', roughness: 0.7, side: THREE.BackSide }));
   inner.position.y = H / 2;
@@ -49,8 +54,21 @@ export const buildTank: SceneBuilder = (scene, clickable) => {
   seg.closePath();
   const wGeo = new THREE.ExtrudeGeometry(seg, { depth: 1, bevelEnabled: false });
   wGeo.rotateX(-Math.PI / 2);
-  const wSide = new THREE.MeshStandardMaterial({ color: '#4f8fe0', roughness: 0.35, transparent: true, opacity: 0.8 });
-  const wTop = new THREE.MeshStandardMaterial({ color: '#86b7f2', roughness: 0.25, transparent: true, opacity: 0.85 });
+  const wSide = new THREE.MeshStandardMaterial({ color: '#267e9e', roughness: 0.19, transparent: true, opacity: 0.61 });
+  const wTop = new THREE.MeshStandardMaterial({ color: '#58a8bf', roughness: 0.12, transparent: true, opacity: 0.76 });
+  const rippleMap = canvasTex(1, 1, 128, (ctx, w, h) => {
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const a = x * Math.PI * 2 / w;
+      const b = y * Math.PI * 2 / h;
+      const value = 128 + 56 * Math.sin(4 * a + Math.cos(3 * b)) + 48 * Math.cos(5 * b + Math.sin(2 * a));
+      ctx.fillStyle = 'rgb(' + value + ',0,0)';
+      ctx.fillRect(x, y, 1, 1);
+    }
+  });
+  rippleMap.wrapS = rippleMap.wrapT = THREE.RepeatWrapping;
+  rippleMap.repeat.setScalar(1 / 48);
+  wTop.bumpMap = rippleMap;
+  wTop.bumpScale = 0.32;
   const wMesh = new THREE.Mesh(wGeo, [wTop, wSide]);
   wMesh.renderOrder = 2;
   water.add(wMesh);
@@ -131,6 +149,8 @@ export const buildTank: SceneBuilder = (scene, clickable) => {
   scene.add(cyl(7.5, 2, mat('#64748b', 0.5, 0.2), 'x', [XV + 7, inY, -20], 32));
   scene.add(box(3, 8, 3, steel, [XV, inY + 9, -20]));
   scene.add(cyl(8, 14, mat('#9aa6b4', 0.5, 0.2), 'z', [XV, inY + 19, -20], 40));
+  flange(scene, [XV - 9, inY, -20], 7.5, 'x');
+  flange(scene, [XV + 9, inY, -20], 7.5, 'x');
   const indicator = new THREE.Group();
   indicator.position.set(XV, inY + 27.5, -20);
   scene.add(indicator);
@@ -156,13 +176,18 @@ export const buildTank: SceneBuilder = (scene, clickable) => {
   scene.add(cyl(9.2, 6, mat('#9aa1a9', 0.55, 0.15), 'x', [R + 98, AY, 0], 40));
   scene.add(box(7, 5, 7, motorMat, [R + 84, AY + 10.5, 0]));
   for (const fx of [R + 74, R + 90]) scene.add(box(4, AY - 6, 16, motorMat, [fx, 3 + (AY - 6) / 2, 0]));
+  coolingFins(scene, [R + 82, AY, 0], 24, 8.5, motorMat);
+  flange(scene, [R + 16, 10, 0], 6.8, 'x');
+  flange(scene, [R + 50, AY + 18, 4], 5.8, 'y');
+  scene.add(cyl(1.7, 9, steel, 'x', [R + 65, AY, 0]));
   const spin = new THREE.Group();
   spin.position.set(R + 63, AY, 0);
   scene.add(spin);
   spin.add(cyl(3.6, 5, mat('#1f2329', 0.7), 'x', [0, 0, 0], 32));
   spin.add(box(4.4, 1, 0.4, flat('#facc15'), [0, 0, 3.6], false));
-  scene.add(tube([[R + 50, AY + 9, 4], [R + 50, 70, 4], [R + 56, 76, 4], [R + 150, 76, 4]], 3, pipeMat, 0.15).mesh);
+  scene.add(tube([[R + 50, AY + 9, 4], [R + 50, 70, 4], [R + 56, 76, 4], [R + 145, 76, 4], [R + 152, 72, 4], [R + 152, 66, 4]], 3, pipeMat, 0.15).mesh);
   scene.add(box(30, 1, 22, mat('#9aa1a9', 0.5, 0.2), [R + 152, 0.6, 4]));
+  for (let i = -5; i <= 5; i++) scene.add(box(1.3, 0.2, 18, steel, [R + 152 + i * 2.4, 1.12, 4], false));
   const outStream = stream(scene, 2.4);
   const overflow = stream(scene, 3.5);
 
@@ -196,6 +221,7 @@ export const buildTank: SceneBuilder = (scene, clickable) => {
   const sAuto = span(cAuto);
   const sAl = span(cAl);
 
+  let rotorSpeed = 0;
   let pulseT = 0;
   return {
     callouts: [cXV, cLT, cAl, cLSH, cAuto, cLSL, cP1],
@@ -224,19 +250,20 @@ export const buildTank: SceneBuilder = (scene, clickable) => {
       const surface = (s.level / 100) * H;
       water.visible = surface > 0.3;
       water.scale.y = Math.max(0.3, surface);
-      wTop.color.set(s.level >= 99.9 ? '#a5c8f5' : '#86b7f2');
+      rippleMap.offset.set(t * 0.055, t * 0.028);
 
       lsh(!k.fault.highFloatStuck && s.level >= 90, dt);
       lsl(s.level >= 10, dt);
 
       // valve: the vane turns 90° to open
       indicator.rotation.y += ((s.filling ? Math.PI / 2 : 0) - indicator.rotation.y) * Math.min(1, dt * 6);
-      inletStream.set(s.filling, -26, -20, H + 4, Math.max(surface, 0.5), dt);
-      inflowStream.set(s.inflow > 0, 26, -26, H + 3, Math.max(surface, 0.5), dt);
+      inletStream.set(s.filling, -26, -20, H + 8, Math.max(surface, 0.5), dt);
+      inflowStream.set(s.inflow > 0, 26, -26, H + 4, Math.max(surface, 0.5), dt);
       inflowStream.mesh.scale.x = inflowStream.mesh.scale.z = 0.6 + s.inflow * 0.12;
       const delivering = s.pumping && s.level > 0;
-      spin.rotation.x += (s.pumping ? 14 : 0) * dt;
-      outStream.set(delivering, R + 152, 4, 74, 1, dt);
+      rotorSpeed += ((s.pumping ? 14 : 0) - rotorSpeed) * (1 - Math.exp(-dt * 6));
+      spin.rotation.x += rotorSpeed * dt;
+      outStream.set(delivering, R + 152, 4, 66, 1.2, dt);
       overflow.set(s.level >= 99.9 && (s.filling || s.inflow > 0), -R * 1.04 * Math.sin(1.2), R * 1.04 * Math.cos(1.2), H, 0.5, dt);
 
       // transmitter: pulses run from the sensor down to the surface

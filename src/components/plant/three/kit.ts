@@ -1,8 +1,5 @@
-// Small helpers for the 3D plant scenes: matte materials with crisp outline edges, canvas-drawn
-// faceplates and HTML labels. The look stays flat and bright: no cast shadows, no bloom.
 import * as THREE from 'three';
-
-const EDGE = new THREE.LineBasicMaterial({ color: 0x1b2330, transparent: true, opacity: 0.32 });
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 export function mat(color: THREE.ColorRepresentation, rough = 0.72, metal = 0) {
   return new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
@@ -13,17 +10,14 @@ export function flat(color: THREE.ColorRepresentation, opts: THREE.MeshBasicMate
   return new THREE.MeshBasicMaterial({ color, ...opts });
 }
 
-export function outline<T extends THREE.Mesh>(mesh: T, threshold = 30): T {
-  mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, threshold), EDGE));
-  return mesh;
-}
-
 type M = THREE.Material | THREE.Material[];
 
-export function box(w: number, h: number, d: number, m: M, at?: [number, number, number], edges = true) {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+export function box(w: number, h: number, d: number, m: M, at?: [number, number, number], bevel = true) {
+  const radius = Math.min(0.65, Math.min(w, h, d) * 0.085);
+  const geometry = bevel && radius > 0.04 ? new RoundedBoxGeometry(w, h, d, 1, radius) : new THREE.BoxGeometry(w, h, d);
+  const mesh = new THREE.Mesh(geometry, m);
   if (at) mesh.position.set(...at);
-  return edges ? outline(mesh) : mesh;
+  return mesh;
 }
 
 /** A box whose front (+z) face carries a texture: module faceplates, name plates. */
@@ -35,13 +29,13 @@ export function plate(w: number, h: number, d: number, body: THREE.Material, fac
 export type Axis = 'x' | 'y' | 'z';
 
 /** A cylinder along the given axis. */
-export function cyl(r: number, len: number, m: M, axis: Axis = 'y', at?: [number, number, number], seg = 40, edges = true, rTop = r) {
+export function cyl(r: number, len: number, m: M, axis: Axis = 'y', at?: [number, number, number], seg = 40, rTop = r) {
   const g = new THREE.CylinderGeometry(rTop, r, len, seg);
   if (axis === 'x') g.rotateZ(-Math.PI / 2);
   if (axis === 'z') g.rotateX(Math.PI / 2);
   const mesh = new THREE.Mesh(g, m);
   if (at) mesh.position.set(...at);
-  return edges ? outline(mesh, 40) : mesh;
+  return mesh;
 }
 
 export function tube(points: [number, number, number][], r: number, m: THREE.Material, tension = 0.5) {
@@ -103,11 +97,24 @@ export function setText(el: HTMLElement, s: string) {
 export function disposeScene(scene: THREE.Scene) {
   scene.traverse((o) => {
     const m = o as THREE.Mesh;
+    if (m instanceof THREE.InstancedMesh) m.dispose();
     m.geometry?.dispose();
     const mats = Array.isArray(m.material) ? m.material : m.material ? [m.material] : [];
     for (const mt of mats) {
       for (const v of Object.values(mt)) if (v instanceof THREE.Texture) v.dispose();
-      if (mt !== EDGE) mt.dispose();
+      mt.dispose();
     }
   });
+}
+
+/** Repeatable grain for concrete, rubber and paper, generated once at scene creation. */
+export function grain(g: CanvasRenderingContext2D, w: number, h: number, strength: number) {
+  const pixels = g.getImageData(0, 0, w, h);
+  let seed = 41;
+  for (let i = 0; i < pixels.data.length; i += 4) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const delta = (seed / 0x100000000 - 0.5) * strength;
+    for (let j = 0; j < 3; j++) pixels.data[i + j] += delta;
+  }
+  g.putImageData(pixels, 0, 0);
 }

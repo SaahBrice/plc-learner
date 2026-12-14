@@ -1,3 +1,5 @@
+import { vehicle } from './vehicle';
+import { fasteners } from './hardware';
 // Machine add-ons for the cabinet scene: what a wired plant drives, beyond motors on the floor.
 // Each add-on claims the device tags it draws itself, so the generic layout leaves them out.
 import * as THREE from 'three';
@@ -35,6 +37,12 @@ const gate: Addon = {
     scene.add(box(2 * W + 20, 1.2, 8, galv, [gx + W, 0.6, 0])); // ground track
     scene.add(box(8, 150, 8, steel, [gx - 6, 75, 0])); // post A
     scene.add(box(8, 150, 8, steel, [gx + W - 4, 75, -14])); // post B, guide rollers
+    for (const x of [gx - 6, gx + W - 4]) {
+      const z = x === gx - 6 ? 0 : -14;
+      scene.add(box(15, 1, 15, steel, [x, 0.5, z]));
+      fasteners(scene, [[x-5, 1, z-5], [x+5, 1, z-5], [x-5, 1, z+5], [x+5, 1, z+5]], 0.8, 'y');
+      scene.add(box(9, 1.4, 9, galv, [x, 149.4, z]));
+    }
     // the leaf: a frame with vertical bars
     const leaf = new THREE.Group();
     scene.add(leaf);
@@ -70,18 +78,11 @@ const gate: Addon = {
     scene.add(beam);
     clickable(emitter, { name: 'CAR', kind: 'toggle', get: (p) => (p as WiredPlant).sim.dev.B3.pressed });
     // a car that drives into the opening when CAR is on
-    const car = new THREE.Group();
+    const van = vehicle('#2563eb');
+    const car = van.g;
+    car.rotation.y = Math.PI / 2;
+    car.scale.setScalar(3.75);
     scene.add(car);
-    const paint = mat('#2563eb', 0.4, 0.2);
-    car.add(box(70, 22, 150, paint, [0, 20, 0]));
-    car.add(box(62, 18, 80, mat('#93c5fd', 0.3), [0, 40, -6]));
-    for (const [cx, cz] of [
-      [-30, -48],
-      [30, -48],
-      [-30, 48],
-      [30, 48],
-    ])
-      car.add(cyl(9, 7, mat('#1f2329'), 'x', [cx, 9, cz]));
     car.position.set(gx + W / 2 - 4, 0, pz + 2);
     clickable(car, { name: 'CAR', kind: 'toggle', get: (p) => (p as WiredPlant).sim.dev.B3.pressed });
     const bc = beacon(scene, [gx - 6, 150, 0], '#f59e0b');
@@ -106,7 +107,9 @@ const gate: Addon = {
         b2.set(p.sim.dev.B2.pressed);
         const blocked = p.sim.dev.B3.pressed;
         beam.visible = !blocked;
-        carZ += ((blocked ? pz + 2 : 260) - carZ) * Math.min(1, dt * 3);
+        const travel = (carZ - (blocked ? pz + 60 : 260)) * (1 - Math.exp(-dt * 3));
+        carZ -= travel;
+        van.roll(travel / car.scale.x, blocked && carZ < pz + 80);
         car.position.z = carZ;
         car.visible = carZ < 250;
         bc.set(p.sim.isPowered('H1'), t);
@@ -138,7 +141,12 @@ const mixer: Addon = {
     const product = new THREE.Mesh(new THREE.CylinderGeometry(33, 33, 46, 48), new THREE.MeshStandardMaterial({ color: '#d9a441', roughness: 0.7, transparent: true, opacity: 0.38, depthWrite: false }));
     product.position.set(vx, 64, 0);
     scene.add(product);
-    scene.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.CylinderGeometry(34, 34, 60, 48, 1, true), 40), new THREE.LineBasicMaterial({ color: 0x1b2330, transparent: true, opacity: 0.32 })).translateX(vx).translateY(70));
+    for (const y of [41, 98]) {
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(34, 1.2, 10, 72), steel);
+      rim.rotation.x = Math.PI / 2;
+      rim.position.set(vx, y, 0);
+      scene.add(rim);
+    }
     // bridge over the vessel carrying the motor; the agitator shaft goes down through it
     scene.add(box(76, 4, 10, mat('#5a616b', 0.6, 0.2), [vx, 103, 0]));
     const m1 = plant.sim.def.devices.find((d) => d.tag === 'M1')!;
@@ -149,7 +157,7 @@ const mixer: Addon = {
     const agit = new THREE.Group();
     agit.position.set(vx, 0, 0);
     scene.add(agit);
-    agit.add(cyl(1.4, 62, mat('#9aa1a9', 0.35, 0.5), 'y', [0, 76, 0], 16, false));
+    agit.add(cyl(1.4, 62, mat('#9aa1a9', 0.35, 0.5), 'y', [0, 76, 0], 16));
     for (let i = 0; i < 3; i++) {
       const blade = box(22, 1, 6, mat('#9aa1a9', 0.35, 0.5), [0, 50, 0]);
       blade.rotation.y = (i * Math.PI * 2) / 3;
@@ -160,7 +168,7 @@ const mixer: Addon = {
     const hinge = new THREE.Group();
     hinge.position.set(vx, 101, 4);
     scene.add(hinge);
-    const lidGeo = new THREE.CylinderGeometry(34, 34, 1.6, 48, 1, false, 0, Math.PI);
+    const lidGeo = new THREE.CylinderGeometry(34, 34, 1.6, 48, 1, false, -Math.PI / 2, Math.PI);
     const lid = new THREE.Mesh(lidGeo, steel);
     lid.position.set(0, 0, 0);
     hinge.add(lid);
@@ -182,11 +190,11 @@ const mixer: Addon = {
       update(p, dt) {
         const st = p.sim.motor('M1');
         motor.set(st.state, st.dir, dt);
-        ang += motor.speed() * Math.PI * 2 * 1.2 * dt;
+        ang -= motor.speed() * Math.PI * 2 * 2.2 * dt;
         agit.rotation.y = ang;
         const closed = p.sim.dev.B1.pressed;
         lidA += ((closed ? 0 : 1.25) - lidA) * Math.min(1, dt * 6);
-        hinge.rotation.x = lidA;
+        hinge.rotation.x = -lidA;
         const on = st.state === 'run';
         setText(ms, on ? 'running' : 'stopped');
         ms.className = on ? 'p3-ok' : 'p3-num';

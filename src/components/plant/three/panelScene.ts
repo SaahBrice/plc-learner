@@ -1,3 +1,4 @@
+import { fasteners } from './hardware';
 // The training panel in 3D: a sloped operator desk with selector switches S1–S3, push buttons
 // PB1–PB3 and lamps H1–H4, wired to a small PLC whose DI and DO LEDs follow the I/O. The PB3
 // wire can be cut by a fault. Units are centimetres.
@@ -22,7 +23,13 @@ export const buildPanel: SceneBuilder = (scene, clickable) => {
   face.rotation.x = -SLOPE;
   scene.add(face);
   face.add(box(76, 40, 18, body, [0, 0, -9]));
-  face.add(box(70, 34, 0.4, mat('#eceef1', 0.7), [0, 0, 0.2], false));
+  face.add(box(70, 36, 0.4, mat('#b9c1c5', 0.65), [0, 0, 0.2], false));
+  fasteners(face, [[-33, 15, 0.4], [33, 15, 0.4], [-33, -15, 0.4], [33, -15, 0.4]]);
+  for (const x of [-34, 34]) {
+    scene.add(box(3, 3, 30, steel, [x, 14, 0]));
+    for (const z of [-14, 14]) scene.add(box(5, 2, 5, mat('#24282c'), [x, 1, z]));
+  }
+  scene.add(box(68, 3, 3, steel, [0, 14, -14]));
   const dev = new THREE.Group();
   dev.position.z = 0.4;
   face.add(dev);
@@ -64,10 +71,10 @@ export const buildPanel: SceneBuilder = (scene, clickable) => {
 
   // control cable from the desk to the PLC; the PB3 core runs separately so a break shows
   const grey = mat('#8a929c', 0.6);
-  scene.add(tube([[30, 62, -16], [56, 58, -18], [80, 70, -10], [88, 82, -4]], 1.2, grey).mesh);
+  scene.add(tube([[30, 62, -16], [56, 58, -18], [80, 70, -10], [89, 84, -9]], 1.2, grey).mesh);
   const core = mat("#1f4fbf", 0.55);
   const pb3a = tube([[24, 62, -17], [50, 52, -20], [62, 56, -16]], 0.45, core).mesh;
-  const pb3b = tube([[66, 58, -15], [78, 66, -10], [86, 80, -4]], 0.45, core).mesh;
+  const pb3b = tube([[66, 58, -15], [78, 66, -10], [86, 84, -9]], 0.45, core).mesh;
   const pb3gap = tube([[62, 56, -16], [64, 57, -15.5], [66, 58, -15]], 0.45, core).mesh;
   const spark = box(1.6, 1.6, 1.6, flat('#ef4444'), [64, 57, -15.5], false);
   scene.add(pb3a, pb3b, pb3gap, spark);
@@ -85,8 +92,8 @@ export const buildPanel: SceneBuilder = (scene, clickable) => {
   return {
     callouts: [cH, cPLC, cS, cPB, cCut],
     views: [
-      { label: 'Overview', pos: [40, 170, 190], target: [20, 72, 0] },
-      { label: 'Desk', pos: [0, 160, 105], target: [0, 90, 0] },
+      { label: 'Overview', pos: [40, 165, 208], target: [20, 62, 0] },
+      { label: 'Desk', pos: [0, 142, 80], target: [0, 90, 0] },
       { label: 'PLC', pos: [86, 104, 60], target: [86, 96, -4] },
     ],
     update(plant, dt) {
@@ -98,7 +105,7 @@ export const buildPanel: SceneBuilder = (scene, clickable) => {
         lamps[i].set(!!p.out[n]);
       });
       sels.forEach((s, i) => s.set(!!p.operator[`S${i + 1}`], dt));
-      pbs.forEach((b, i) => b.set(!!p.operator[`PB${i + 1}`]));
+      pbs.forEach((b, i) => b.set(!!p.operator[`PB${i + 1}`], dt));
       const cut = !!p.fault.pb3WireBreak;
       pb3gap.visible = !cut;
       spark.visible = cut;

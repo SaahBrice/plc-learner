@@ -1,3 +1,5 @@
+import { cableGland, contactorModule, ioTails, overloadTrim, powerTails, wiredStrip } from './switchgear';
+import { cabinetTrim, coolingFins, fasteners } from './hardware';
 // The 3D view of a wired plant, built from its drawing: the control cabinet with the PLC (DI and DO
 // cards labelled from the I/O list, live channel LEDs), breakers, contactors with their contact flag
 // and coil LED, overload relays under their contactor, a terminal strip; a control station with the
@@ -9,7 +11,7 @@ import type { DeviceDef } from '../../../../engine/schematic';
 import type { WiredPlant } from '../../../../plants/wired';
 import { box, callout, canvasTex, cyl, flat, mat, plate, setText, text, tube, type Callout } from './kit';
 import { duct } from './motorStarterScene';
-import { ANTHRACITE, LED_OFF, LED_ON, ground, ioCard, led, ledOffMat as ledOff, ledOnMat as ledOn, legend, pedestalStation, pilotLamp, pushButton, screwRow, selector, type Clickable, type V3 } from './parts3d';
+import { ANTHRACITE, LED_ON, ground, ioCard, led, legend, pedestalStation, pilotLamp, pushButton, screwRow, selector, type Clickable, type V3 } from './parts3d';
 import type { SceneBuilder } from './Scene3D';
 import { ADDONS } from './cabinetAddons';
 
@@ -52,49 +54,8 @@ function mcbModule(tag: string, clickable: Clickable) {
     g,
     set(tripped: boolean) {
       lever.position.y = tripped ? -0.8 : 0.8;
+      lever.rotation.x = tripped ? 0.45 : -0.45;
       flag.visible = tripped;
-    },
-  };
-}
-
-function contactorModule(tag: string, desc: string) {
-  const face = canvasTex(9, 12, 40, (g, w, h) => {
-    g.fillStyle = '#e2e5e9';
-    g.fillRect(0, 0, w, h);
-    screwRow(g, h * 0.07, 4, w, true);
-    screwRow(g, h * 0.93, 4, w, true);
-    text(g, '1/L1  3/L2  5/L3   A1', w * 0.5, h * 0.16, 15, '#374151', { align: 'center', mono: true });
-    text(g, '2/T1  4/T2  6/T3   A2', w * 0.5, h * 0.84, 15, '#374151', { align: 'center', mono: true });
-    text(g, `-${tag}`, w * 0.08, h * 0.27, 28, '#111827', { weight: 800 });
-    text(g, desc.slice(0, 22), w * 0.5, h * 0.72, 14, '#4b5563', { align: 'center', mono: true });
-  });
-  const g = new THREE.Group();
-  g.add(plate(9, 12, 10, mat('#8d949d'), face));
-  const raised = mat('#cfd4da', 0.7);
-  g.add(box(5, 4.6, 1.2, raised, [0, 0.2, 5.6]));
-  // contact indicator: white "O" while open, green "I" once the contacts have closed
-  const flagTex = canvasTex(2, 3, 80, (c, w, h) => {
-    c.fillStyle = '#ffffff';
-    c.fillRect(0, 0, w, h / 2);
-    c.fillStyle = '#16a34a';
-    c.fillRect(0, h / 2, w, h / 2);
-    text(c, 'O', w / 2, h / 4, 64, '#111827', { align: 'center', weight: 800 });
-    text(c, 'I', w / 2, (3 * h) / 4, 64, '#ffffff', { align: 'center', weight: 800 });
-  });
-  const flag = new THREE.Mesh(new THREE.BoxGeometry(2, 3, 0.4), [raised, raised, raised, raised, flat('#ffffff', { map: flagTex }), raised]);
-  flag.position.set(0, -0.55, 6.35);
-  g.add(flag);
-  g.add(box(2.8, 1.5, 0.4, raised, [0, 1.75, 6.7], false));
-  g.add(box(2.8, 1.5, 0.4, raised, [0, -1.35, 6.7], false));
-  const coil = led([3.2, 3.9, 5.15], LED_OFF, 0.8);
-  g.add(coil);
-  let y = 0;
-  return {
-    g,
-    set(closed: boolean, coilOn: boolean, dt: number) {
-      y += ((closed ? 1.5 : 0) - y) * Math.min(1, dt * 30);
-      flag.position.y = -0.55 + y;
-      coil.material = coilOn ? ledOn : ledOff;
     },
   };
 }
@@ -105,12 +66,13 @@ function overloadModule(tag: string, clickable: Clickable) {
     g.fillRect(0, 0, w, h);
     screwRow(g, h * 0.9, 4, w, true);
     text(g, `-${tag}`, w * 0.08, h * 0.14, 26, '#111827', { weight: 800 });
-    text(g, '95 96 97 98', w * 0.08, h * 0.72, 15, '#4b5563', { mono: true });
+    ['95', '96', '97', '98'].forEach((pin, i) => text(g, pin, w * (i + 0.5) / 4, h * 0.74, 22, '#374151', { align: 'center', mono: true }));
     text(g, 'TRIP', w * 0.6, h * 0.14, 16, '#374151', { mono: true });
-    text(g, 'TEST/RESET', w * 0.44, h * 0.5, 14, '#374151', { mono: true });
+    text(g, 'TEST/RESET', w * 0.41, h * 0.34, 20, '#374151', { mono: true });
   });
   const g = new THREE.Group();
   g.add(plate(9, 8, 10, mat('#8d949d'), face));
+  overloadTrim(g);
   g.add(cyl(1.1, 0.6, mat('#2563eb', 0.5), 'z', [-2.6, 0.1, 5.3]));
   const ok = flat('#22c55e');
   const bad = flat('#ef4444');
@@ -139,14 +101,9 @@ export function motorModel(parent: THREE.Object3D, x: number, d: DeviceDef, base
   if (base) g.add(box(56, 3, 26, mat('#4b525c', 0.6, 0.2), [8, 1.5, 0]));
   const body = mat('#2f5f9f', 0.55);
   g.add(cyl(10.5, 30, body, 'x', [0, AY, 0], 48));
-  for (let i = 0; i < 22; i++) {
-    const a = (i / 22) * Math.PI * 2;
-    if (Math.abs(Math.sin(a) + 1) < 0.25) continue;
-    const fin = new THREE.Mesh(new THREE.BoxGeometry(28, 0.7, 2.2), body);
-    fin.position.set(0, AY + Math.sin(a) * 11.2, Math.cos(a) * 11.2);
-    fin.rotation.x = -a + Math.PI / 2;
-    g.add(fin);
-  }
+  coolingFins(g, [0, AY, 0], 28, 10.5, body);
+  g.add(box(11, 1, 11, body, [2, AY + 17.4, 0]));
+  fasteners(g, [[-2, AY+18, 4], [6, AY+18, 4], [-2, AY+18, -4], [6, AY+18, -4]], 0.48, 'y');
   g.add(cyl(11.6, 8, mat('#9aa1a9', 0.55, 0.15), 'x', [-19, AY, 0], 48));
   g.add(cyl(10.8, 2.4, body, 'x', [16.2, AY, 0], 48));
   g.add(box(10, 7, 10, body, [2, AY + 13.5, 0]));
@@ -160,11 +117,11 @@ export function motorModel(parent: THREE.Object3D, x: number, d: DeviceDef, base
     text(c, `-${d.tag}  3~ motor`, 14, h * 0.27, 24, '#111827', { weight: 800 });
     text(c, d.desc.slice(0, 22), 14, h * 0.62, 18, '#374151', { mono: true });
   });
-  g.add(plate(10, 4.6, 0.3, mat('#d1d5db'), rating, [0, AY + 2, 11.6]));
+  g.add(plate(10, 4.6, 0.3, mat('#d1d5db'), rating, [0, AY + 2, 11.9]));
   const spin = new THREE.Group();
   spin.position.set(0, AY, 0);
   g.add(spin);
-  spin.add(cyl(1.6, 9, mat('#c7ccd3', 0.35, 0.5), 'x', [21.5, 0, 0], 24, false));
+  spin.add(cyl(1.6, 9, mat('#c7ccd3', 0.35, 0.5), 'x', [21.5, 0, 0], 24));
   spin.add(cyl(4.2, 3, mat('#5b6470', 0.5, 0.3), 'x', [26, 0, 0], 32));
   spin.add(box(3.4, 1.2, 0.5, flat('#facc15'), [26, 0, 4.25], false)); // the paint mark shows rotation
   let speed = 0;
@@ -190,11 +147,16 @@ function heaterModel(parent: THREE.Object3D, x: number, d: DeviceDef) {
   for (const sx of [-14, 14]) g.add(box(3, 20, 3, mat('#5a616b', 0.6, 0.2), [sx, 10, 0]));
   g.add(box(36, 26, 24, steel, [0, 33, -1]));
   g.add(box(30, 18, 0.6, mat('#2a2f36', 0.6), [0, 33, 11.3], false));
+  for (const x of [-16, 16]) g.add(box(1.2, 23, 1.8, steel, [x, 33, 11.6]));
+  for (const y of [23, 43]) g.add(box(33, 1.2, 1.8, steel, [0, y, 11.6]));
+  fasteners(g, [[-16, 23, 12.5], [16, 23, 12.5], [-16, 43, 12.5], [16, 43, 12.5]]);
   const cold = mat('#7c838c', 0.5, 0.4);
   const hot = new THREE.MeshStandardMaterial({ color: '#fb923c', emissive: '#f97316', emissiveIntensity: 0.9, roughness: 0.4 });
+  let glow = 0;
+  const incandescent = hot.color.clone();
   const rods: THREE.Mesh[] = [];
   for (let i = 0; i < 3; i++) {
-    const r = cyl(0.9, 26, cold, 'x', [0, 27 + i * 6, 11.8], 16, false);
+    const r = cyl(0.9, 26, cold, 'x', [0, 27 + i * 6, 11.8], 16);
     g.add(r);
     rods.push(r);
   }
@@ -206,8 +168,11 @@ function heaterModel(parent: THREE.Object3D, x: number, d: DeviceDef) {
   g.add(plate(14, 4, 0.3, mat('#d1d5db'), name, [0, 48, 11]));
   return {
     anchor: [x, 46, 11] as V3,
-    set(on: boolean) {
-      for (const r of rods) r.material = on ? hot : cold;
+    set(on: boolean, dt: number) {
+      glow += (Number(on) - glow) * (1 - Math.exp(-dt * (on ? 2 : 0.7)));
+      hot.color.copy(cold.color).lerp(incandescent, glow);
+      hot.emissiveIntensity = glow * glow;
+      for (const r of rods) r.material = glow > 0.001 ? hot : cold;
     },
   };
 }
@@ -231,13 +196,15 @@ export const buildCabinet: SceneBuilder = (scene, clickable, p0) => {
   const railKinds = new Set(['mcb', 'contactor', 'relay', 'timer', 'timerOff']);
   const railTags = order.filter((t) => railKinds.has(byTag(t).kind));
   const width = (t: string) => (byTag(t).kind === 'mcb' ? 5.4 : 9);
-  const railLen = railTags.reduce((s, t) => s + width(t) + 2.2, 0) + 16;
+  const nT = Math.min(14, Math.max(8, io.length + 3));
+  const railLen = railTags.reduce((s, t) => s + width(t) + 2.2, 0) + nT * 1.2 + 6;
   const CWID = Math.max(64, railLen + 14);
   const CX = -40 - CWID / 2;
   const CY = 68;
 
   // ---------------- cabinet shell, stand and mounting plate
   const cab = new THREE.Group();
+  cabinetTrim(cab, CWID);
   cab.position.set(CX, CY, 0);
   scene.add(cab);
   const shell = mat('#dde1e6', 0.7);
@@ -253,7 +220,7 @@ export const buildCabinet: SceneBuilder = (scene, clickable, p0) => {
     scene.add(box(8, 0.8, 14, steel, [CX + sx, 0.4, -4]));
   }
   cab.add(duct(CWID - 2.4, true, [0, 31, -7]));
-  cab.add(duct(CWID - 10, true, [0, 2.5, -7]));
+  cab.add(duct(CWID - 10, true, [0, 3.2, -7], 2.7));
   cab.add(duct(CWID - 2.4, true, [0, -30.5, -7]));
   cab.add(duct(53, false, [-CWID / 2 + 4.5, 0.25, -7]));
   cab.add(duct(53, false, [CWID / 2 - 4.5, 0.25, -7]));
@@ -270,11 +237,13 @@ export const buildCabinet: SceneBuilder = (scene, clickable, p0) => {
     screwRow(g, h * 0.05, 3, w, true);
     screwRow(g, h * 0.95, 3, w, true);
     text(g, 'PSU', w * 0.1, h * 0.17, 32, '#1f2937', { weight: 800 });
+    text(g, 'DC OK', w * 0.3, h * 0.5, 22, '#374151', { mono: true });
     text(g, '24 V DC', w * 0.1, h * 0.26, 26, '#374151', { mono: true });
     g.fillStyle = '#b9bfc7';
     for (let i = 0; i < 9; i++) g.fillRect(w * 0.12, h * (0.6 + i * 0.03), w * 0.76, 5);
   });
   cab.add(plate(9, 18, 9, mat(LIGHT), psuFace, [x0, 16.5, rowZ]));
+  cab.add(led([x0 - 3.1, 16.5, -0.45], LED_ON));
   const cpuFace = canvasTex(12, 18, 40, (g, w, h) => {
     g.fillStyle = ANTHRACITE;
     g.fillRect(0, 0, w, h);
@@ -291,15 +260,8 @@ export const buildCabinet: SceneBuilder = (scene, clickable, p0) => {
   const di = ioCard('DI 8', ins.map((p) => `${short(p.address)} ${p.name}`), [x0 + 22, 16.5, rowZ]);
   const dq = ioCard('DO 8', outs.map((p) => `${short(p.address)} ${p.name}`), [x0 + 32, 16.5, rowZ]);
   cab.add(di.g, dq.g);
-  const blue = mat('#1f4fbf', 0.55);
-  for (const [xc, n] of [
-    [x0 + 22, ins.length],
-    [x0 + 32, outs.length],
-  ] as const)
-    for (let i = 0; i < n; i++) {
-      const x = xc - 3.6 + i * 1.8;
-      cab.add(tube([[x, 7.6, -1.5], [x, 6.4, -2.6], [x + 0.3, 4.8, -5]], 0.32, blue).mesh);
-    }
+  ioTails(cab, x0 + 22, ins.map(q => short(q.address)));
+  ioTails(cab, x0 + 32, outs.map(q => short(q.address)));
 
   // ---------------- lower rail: breakers, contactors (overloads hang under their contactor)
   const contactors: Record<string, ReturnType<typeof contactorModule>> = {};
@@ -326,6 +288,7 @@ export const buildCabinet: SceneBuilder = (scene, clickable, p0) => {
       const m = mcbModule(t, clickable);
       m.g.position.set(cx, -10, -6.1);
       cab.add(m.g);
+      powerTails(cab, cx, false, true);
       breakers[t] = m;
     } else {
       const k = contactorModule(t, d.desc);
@@ -334,6 +297,7 @@ export const buildCabinet: SceneBuilder = (scene, clickable, p0) => {
       contactors[t] = k;
       callouts.push(callout(`<b>-${t}</b> ${d.kind}`, [CX + cx + 3, CY + KY - 2, 1.5], 'bottom'));
       const ol = olUnder[t];
+      powerTails(cab, cx, !!ol);
       if (ol) {
         const o = overloadModule(ol, clickable);
         o.g.position.set(cx, KY - 10.5, -4.6);
@@ -344,17 +308,8 @@ export const buildCabinet: SceneBuilder = (scene, clickable, p0) => {
     x += w + 2.2;
   }
   // terminal strip X1
-  const tFace = canvasTex(1.1, 10, 40, (g, w, h) => {
-    g.fillStyle = '#b8bec6';
-    g.fillRect(0, 0, w, h);
-    for (const yy of [0.15, 0.85]) {
-      g.fillStyle = '#2b3038';
-      g.fillRect(w * 0.15, h * yy - 9, w * 0.7, 18);
-    }
-  });
-  const nT = Math.min(14, Math.max(8, io.length + 3));
   const tx0 = Math.max(x + 2, CWID / 2 - 8 - nT * 1.2);
-  for (let i = 0; i < nT; i++) cab.add(plate(1.1, 10, 8, mat('#b8bec6'), tFace, [tx0 + i * 1.2, -12, -5.6]));
+  wiredStrip(cab, tx0, nT, io.length);
 
   // ---------------- control station: lamps on top, operator devices below
   const opKinds = new Set(['button', 'estop', 'selector']);
@@ -374,40 +329,36 @@ export const buildCabinet: SceneBuilder = (scene, clickable, p0) => {
     const px = colX(i, ops.length);
     legend(st, legendOf(d), [px, -12, 0], 9);
     if (d.kind === 'selector') return { tag: d.tag, sel: selector(st, [px, -3, 0], { name: d.tag, kind: 'toggle', get: (p) => (p as WiredPlant).sim.dev[d.tag].pressed }, clickable) };
-    if (d.kind === 'estop')
+    if (d.kind === 'estop') {
+      st.add(cyl(4.95, 0.36, mat('#f5bb18'), 'z', [px, -3, 0.18]));
       return { tag: d.tag, pb: pushButton(st, [px, -3, 0], '#dc2626', { name: d.tag, kind: 'toggle', get: (p) => (p as WiredPlant).sim.dev[d.tag].pressed }, clickable, true) };
+    }
     const red = /stop/i.test(d.desc);
     return { tag: d.tag, pb: pushButton(st, [px, -3, 0], red ? '#dc2626' : /reverse|black/i.test(d.desc) ? '#1f2937' : '#16a34a', { name: d.tag, kind: 'hold' }, clickable) };
   });
+  cableGland(cab, CWID / 2 - 6, 2);
   scene.add(tube([[CX + CWID / 2 - 6, CY - 38, 2], [CX + CWID / 2 - 6, 12, 4], [SX - 8, 1, 8], [SX, 1, 2], [SX, 3, 0]], 0.7, mat('#8a929c', 0.6)).mesh);
 
   // ---------------- machines in the room
   const addon = ADDONS[plant.def.id];
   const machines = def.devices.filter((d) => (d.kind === 'motor' || d.kind === 'heater') && !addon?.claims.includes(d.tag));
-  const powerFlow = canvasTex(4, 1, 32, (g, w, h) => {
-    g.fillStyle = '#22262d';
-    g.fillRect(0, 0, w, h);
-    g.fillStyle = '#22c55e';
-    g.fillRect(0, h * 0.15, w * 0.45, h * 0.7);
-  });
-  powerFlow.wrapS = powerFlow.wrapT = THREE.RepeatWrapping;
-  const cableOff = mat('#22262d', 0.6);
-  const cableOn = new THREE.MeshStandardMaterial({ map: powerFlow, roughness: 0.6 });
+  const jacket = mat('#22262d', 0.6);
   let mx = SX + SW / 2 + 42;
   const machineSet = machines.map((d, i) => {
     const z = 0;
+    const glandX = CWID / 2 - 12 - i * 4;
+    cableGland(cab, glandX, 1);
     const m = d.kind === 'motor' ? motorModel(scene, mx, d) : heaterModel(scene, mx, d);
-    const c = tube([[CX + CWID / 2 - 12 + i * 2, CY - 38, 1], [CX + CWID / 2 - 12 + i * 2, 4, 3 + i * 3], [mx - 22, 1.1, 16 + i * 3], [mx, 1.1, 16], [mx + (d.kind === 'motor' ? 2 : 0), d.kind === 'motor' ? 29 : 20, z + (d.kind === 'motor' ? 4 : 8)]], 0.9, cableOff);
+    const c = tube([[CX + glandX, CY - 38, 1], [CX + glandX, 4, 3 + i * 3], [mx - 22, 1.1, 16 + i * 3], [mx, 1.1, 16], [mx + (d.kind === 'motor' ? 2 : 0), d.kind === 'motor' ? 29 : 20, z + (d.kind === 'motor' ? 4 : 8)]], 0.9, jacket);
     scene.add(c.mesh);
     const lbl = callout(`<b>-${d.tag}</b> ${d.kind}`, m.anchor);
     const state = document.createElement('span');
     lbl.el.append(' ', state);
     callouts.push(lbl);
-    const out = { d, m, cable: c.mesh, state, x: mx };
+    const out = { d, m, state, x: mx };
     mx += d.kind === 'motor' ? 74 : 54;
     return out;
   });
-  powerFlow.repeat.set(30, 1);
   const ad = addon?.build(scene, mx, clickable, plant);
   if (ad) {
     callouts.push(...ad.callouts);
@@ -437,6 +388,8 @@ export const buildCabinet: SceneBuilder = (scene, clickable, p0) => {
   const half = Math.max(450, -(CX - CWID / 2) + 160, mx + 160);
   ground(scene, 2 * half);
   const midX = (CX - CWID / 2 + mx) / 2;
+  const contactorXs = Object.values(contactors).map(k => CX + k.g.position.x);
+  const contactorX = contactorXs.length ? (contactorXs[0] + contactorXs[contactorXs.length - 1]) / 2 : CX;
   const spanX = mx - (CX - CWID / 2);
 
   return {
@@ -445,37 +398,35 @@ export const buildCabinet: SceneBuilder = (scene, clickable, p0) => {
       { label: 'Overview', pos: [midX, 120, spanX * 0.95 + 60], target: [midX, 44, 0] },
       { label: 'Cabinet', pos: [CX + 4, CY + 2, CWID * 1.05 + 62], target: [CX, CY, -4] },
       { label: 'Station', pos: [SX + 10, 76, 90], target: [SX, 66, 0] },
-      { label: 'Machines', pos: [(SX + SW / 2 + mx) / 2, 125, Math.max(220, (mx - SX - SW / 2) * 1.05)], target: [(SX + SW / 2 + mx) / 2, 68, 0] },
+      { label: contactorXs.length === 1 ? 'Contactor' : 'Contactors', pos: [contactorX + 3, CY - 6, 47], target: [contactorX, CY - 10, 0] },
+      { label: 'PLC', pos: [CX + x0 + 19, CY + 19, 51], target: [CX + x0 + 16, CY + 16, -1] },
+      { label: 'Machines', pos: [(SX + SW / 2 + mx) / 2, 125, Math.max(addon ? 310 : 220, (mx - SX - SW / 2) * 1.05)], target: [(SX + SW / 2 + mx) / 2, addon ? 76 : 38, 0] },
     ],
     update(p0, dt) {
       const p = p0 as WiredPlant;
       const sim = p.sim;
       const inputs = p.inputs();
-      ins.forEach((q, i) => (di.leds[i].material = inputs[q.name] ? ledOn : ledOff));
-      outs.forEach((q, i) => (dq.leds[i].material = p.out[q.name] ? ledOn : ledOff));
+      ins.forEach((q, i) => di.set(i, inputs[q.name]));
+      outs.forEach((q, i) => dq.set(i, p.out[q.name]));
       for (const [t, k] of Object.entries(contactors)) k.set(sim.dev[t].closed || sim.dev[t].welded, sim.dev[t].coil, dt);
       for (const [t, o] of Object.entries(overloads)) o.set(sim.dev[t].tripped);
       for (const l of lampSet) l.l.set(sim.isPowered(l.tag));
       for (const o of opSet) {
         if ('sel' in o && o.sel) o.sel.set(sim.dev[o.tag].pressed, dt);
-        if ('pb' in o && o.pb) o.pb.set(sim.dev[o.tag].pressed);
+        if ('pb' in o && o.pb) o.pb.set(sim.dev[o.tag].pressed, dt);
       }
-      let anyOn = false;
       for (const ms of machineSet) {
         const st = sim.motor(ms.d.tag);
         const on = st.state !== 'stopped' && st.state !== 'open';
-        anyOn ||= on;
-        ms.cable.material = on ? cableOn : cableOff;
         if (ms.d.kind === 'motor') {
           (ms.m as ReturnType<typeof motorModel>).set(st.state, st.dir, dt);
           setText(ms.state, !on ? (st.state === 'open' ? 'windings open' : 'stopped') : st.state === 'star' ? 'star Y' : st.state === 'delta' ? 'delta Δ' : st.dir > 0 ? 'running ⟳' : 'reverse ⟲');
         } else {
-          (ms.m as ReturnType<typeof heaterModel>).set(on);
+          (ms.m as ReturnType<typeof heaterModel>).set(on, dt);
           setText(ms.state, on ? 'heating' : 'cold');
         }
         ms.state.className = on ? 'p3-ok' : 'p3-num';
       }
-      if (anyOn) powerFlow.offset.x -= dt * 2.5;
       for (const [t, b] of Object.entries(breakers)) b.set(sim.dev[t].blown);
       for (const l of limits) l.arm.rotation.z = sim.dev[l.d.tag].pressed ? -0.6 : 0;
       ad?.update(p, dt);

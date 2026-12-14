@@ -1,10 +1,11 @@
+import { vehicle } from './vehicle';
 // The crossroads in 3D: two roads, signal heads for directions A and B, a zebra crossing across A
 // with pedestrian signals and a request button, a controller cabinet with the NIGHT switch, and
 // cars that obey the lights the PLC drives. Units are decimetres (10 cm).
 import * as THREE from 'three';
 import type { TrafficLight } from '../../../../plants/trafficLight';
 import type { PlantInstance } from '../../../../engine/plant';
-import { box, callout, canvasTex, cyl, flat, mat, plate, setText, text } from './kit';
+import { box, callout, canvasTex, cyl, flat, grain, mat, plate, setText, text } from './kit';
 import { ground, legend, selector } from './parts3d';
 import type { SceneBuilder } from './Scene3D';
 
@@ -32,11 +33,13 @@ function signalHead(scene: THREE.Scene, x: number, z: number, face: number) {
     ] as const
   ).forEach(([on, off], i) => {
     const y = 8 - i * 8;
-    const m = new THREE.Mesh(new THREE.CircleGeometry(3, 32), mat(off, 0.35));
+    g.add(cyl(3.5, 0.36, mat('#101317'), 'z', [0, y, 3]));
+    const m = new THREE.Mesh(new THREE.SphereGeometry(3, 32, 16), mat(off, 0.22));
+    m.scale.z = 0.21;
     m.position.set(0, y, 3.05);
     g.add(m);
     const visor = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, 3, 24, 1, true, -Math.PI / 2, Math.PI), new THREE.MeshStandardMaterial({ color: '#1f2329', side: THREE.DoubleSide }));
-    visor.rotation.x = Math.PI / 2;
+    visor.rotation.x = -Math.PI / 2;
     visor.position.set(0, y, 4.5);
     g.add(visor);
     lenses.push({ on: flat(on), off: m.material as THREE.Material, m });
@@ -86,32 +89,41 @@ function walkHead(scene: THREE.Scene, x: number, z: number, face: number) {
   };
 }
 
-function car(color: string) {
-  const g = new THREE.Group();
-  g.add(box(CAR_L, 9, 18, mat(color, 0.45), [0, 7.5, 0]));
-  g.add(box(21, 7, 16, mat(color, 0.45), [-2, 15.5, 0]));
-  g.add(box(21.2, 5, 16.2, mat('#253041', 0.25), [-2, 15.8, 0], false));
-  for (const x of [-12, 12]) for (const z of [-8.4, 8.4]) g.add(cyl(3.4, 2.4, mat('#1b1e23', 0.8), 'z', [x, 3.4, z], 20));
-  g.add(box(0.4, 2, 4, flat('#fde68a'), [CAR_L / 2 + 0.1, 8, 5.5], false));
-  g.add(box(0.4, 2, 4, flat('#fde68a'), [CAR_L / 2 + 0.1, 8, -5.5], false));
-  return g;
-}
-
 interface Lane {
   axis: 'x' | 'z';
   dir: 1 | -1;
   off: number;
   stop: number; // stop-line position in travel coordinates
   dirn: 'A' | 'B';
-  cars: { g: THREE.Group; s: number; v: number }[];
+  cars: (ReturnType<typeof vehicle> & { s: number; v: number })[];
 }
 
 export const buildTraffic: SceneBuilder = (scene, clickable) => {
   ground(scene, 1600);
-  const asphalt = mat('#5b6069', 0.9);
+  const road = canvasTex(1, 1, 512, (g, w, h) => {
+    g.fillStyle = '#515457';
+    g.fillRect(0, 0, w, h);
+    grain(g, w, h, 54);
+  });
+  road.wrapS = road.wrapT = THREE.RepeatWrapping;
+  road.repeat.set(8, 1);
+  const asphalt = new THREE.MeshStandardMaterial({ map: road, roughness: 0.92 });
+  const cross = asphalt.clone();
+  cross.map = road.clone();
+  cross.map.repeat.set(1, 8);
   scene.add(box(640, 0.4, 2 * W, asphalt, [0, 0.2, 0], false));
-  scene.add(box(2 * W, 0.4, 640, asphalt, [0, 0.21, 0], false));
-  const pave = mat('#d9dde3', 0.85);
+  scene.add(box(2 * W, 0.4, 640, cross, [0, 0.21, 0], false));
+  const sidewalk = canvasTex(1, 1, 256, (g, w, h) => {
+    g.fillStyle = '#b3b0a7';
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#807f79';
+    g.lineWidth = 6;
+    g.strokeRect(0, 0, w, h);
+    grain(g, w, h, 20);
+  });
+  sidewalk.wrapS = sidewalk.wrapT = THREE.RepeatWrapping;
+  sidewalk.repeat.setScalar(28);
+  const pave = new THREE.MeshStandardMaterial({ map: sidewalk, roughness: 0.85 });
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) scene.add(box(280, 1.4, 280, pave, [sx * (W + 140), 0.7, sz * (W + 140)]));
 
   // markings
@@ -158,23 +170,38 @@ export const buildTraffic: SceneBuilder = (scene, clickable) => {
   const face = new THREE.Group();
   face.position.set(CX, 26, CZ + 7);
   scene.add(face);
+  scene.add(box(25, 1, 15, mat('#8d979d', 0.38, 0.4), [CX, 39.9, CZ]));
+  face.add(box(21.5, 31.5, 0.35, mat('#515961'), [0, -3.6, -0.36]));
+  face.add(box(21, 31, 0.42, mat('#cfd5dc'), [0, -3.6, -0.21]));
+  for (let i = 0; i < 4; i++) face.add(box(12, 0.48, 0.3, mat('#626c72'), [0, -16 + i, 0.11]));
+  face.position.z += 0.36;
   const night = selector(face, [0, 0, 0], { name: 'NIGHT', kind: 'toggle', get: (p) => !!(p as TrafficLight).operator.NIGHT }, clickable, 'DAY', 'NIGHT');
   legend(face, 'MODE', [0, -6.5, 0], 9);
 
   // a pedestrian who crosses on WALK
   const ped = new THREE.Group();
   scene.add(ped);
-  ped.add(new THREE.Mesh(new THREE.CapsuleGeometry(2.6, 8, 6, 16), mat('#3563e9', 0.6)));
-  ped.children[0].position.y = 12;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(2.4, 20, 14), mat('#e0b48a', 0.6));
-  head.position.y = 20.5;
+  const coat = mat('#285a93');
+  const skin = mat('#b57e58');
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(1.8, 3.8, 6, 16), coat);
+  torso.position.y = 11;
+  torso.scale.x = 0.72;
+  ped.add(torso);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(1.36, 20, 14), skin);
+  head.position.y = 15.7;
+  head.scale.y = 1.2;
   ped.add(head);
-  const legs = [-1, 1].map((sx) => {
-    const l = new THREE.Mesh(new THREE.BoxGeometry(1.6, 7, 1.6), mat('#1f2937', 0.7));
-    l.geometry.translate(0, -3.5, 0);
-    l.position.set(0, 7.2, sx * 1.2);
-    ped.add(l);
-    return l;
+  const limbs = [-1, 1].map(side => {
+    const leg = new THREE.Group();
+    leg.position.set(0, 8.2, side * 0.86);
+    leg.add(cyl(0.72, 7.6, mat('#243345'), 'y', [0, -3.8, 0], 12, 0.85));
+    leg.add(box(2.3, 1, 1.4, mat('#242525'), [0.42, -7.7, 0]));
+    const arm = new THREE.Group();
+    arm.position.set(0, 13.2, side * 1.95);
+    arm.add(cyl(0.48, 5.2, coat, 'y', [0, -2.6, 0], 12, 0.64));
+    arm.add(cyl(0.46, 1.3, skin, 'y', [0, -5.7, 0], 12));
+    ped.add(leg, arm);
+    return { leg, arm, side };
   });
   let pedSide = 1;
   let pedZ = W + 9;
@@ -192,10 +219,11 @@ export const buildTraffic: SceneBuilder = (scene, clickable) => {
   let ci = 0;
   for (const ln of lanes) {
     for (const s0 of [-120, -260]) {
-      const g = car(palette[ci++ % palette.length]);
+      const car = vehicle(palette[ci++ % palette.length]);
+      const { g } = car;
       g.rotation.y = ln.axis === 'x' ? (ln.dir > 0 ? 0 : Math.PI) : ln.dir > 0 ? -Math.PI / 2 : Math.PI / 2;
       scene.add(g);
-      ln.cars.push({ g, s: s0 + ci * 7, v: 0 });
+      ln.cars.push({ ...car, s: s0 + ci * 7, v: 0 });
     }
   }
   const place = (ln: Lane, c: Lane['cars'][number]) => {
@@ -278,6 +306,7 @@ export const buildTraffic: SceneBuilder = (scene, clickable) => {
           const vmax = 38;
           const want = limit === Infinity ? vmax : Math.min(vmax, Math.max(0, (limit - front) * 1.6));
           c.v += (want - c.v) * Math.min(1, dt * 3);
+          c.roll(c.v * dt, want < c.v - 0.5 || c.v < 0.4);
           c.s += c.v * dt;
           if (c.s > 330) {
             const last = sorted[sorted.length - 1];
@@ -299,10 +328,14 @@ export const buildTraffic: SceneBuilder = (scene, clickable) => {
           pedWalking = false;
         }
       }
-      ped.position.set(ZX + 6, 1.4, pedZ);
+      const stride = pedWalking ? Math.sin(pedPhase) : 0;
+      const curb = THREE.MathUtils.smoothstep(Math.abs(pedZ), W - 1, W + 1);
+      ped.position.set(ZX + 5.3, 0.4 + curb - 0.34 * stride ** 2, pedZ);
       ped.rotation.y = pedSide > 0 ? Math.PI / 2 : -Math.PI / 2;
-      legs[0].rotation.z = pedWalking ? Math.sin(pedPhase) * 0.5 : 0;
-      legs[1].rotation.z = pedWalking ? -Math.sin(pedPhase) * 0.5 : 0;
+      for (const { arm, leg, side } of limbs) {
+        leg.rotation.z = side * stride * 0.32;
+        arm.rotation.z = -side * stride * 0.28;
+      }
       void t;
     },
   };

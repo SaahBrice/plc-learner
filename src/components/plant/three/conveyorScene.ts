@@ -1,10 +1,12 @@
+import { cartonGeometry } from './carton';
+import { coolingFins, fasteners } from './hardware';
 // The conveyor in 3D: a 3 m belt on an aluminium frame, a shaft-mounted gear motor on the head
 // drum, two retro-reflective photo-eyes with visible beams, cardboard boxes riding the belt and
 // dropping into a bin, and a pedestal push-button station. Units are centimetres.
 import * as THREE from 'three';
 import { BELT_CM, BOX_CM, PE_END_CM, PE_IN_CM, type Conveyor } from '../../../../plants/conveyor';
 import type { PlantInstance } from '../../../../engine/plant';
-import { box, callout, canvasTex, cyl, flat, mat, plate, setText, text } from './kit';
+import { box, callout, canvasTex, cyl, flat, grain, mat, plate, setText, text, tube } from './kit';
 import { ground, legend, pedestalStation, pilotLamp, pushButton } from './parts3d';
 import type { SceneBuilder } from './Scene3D';
 
@@ -29,10 +31,22 @@ export const buildConveyor: SceneBuilder = (scene, clickable) => {
     for (const z of [-27, 27]) scene.add(box(10, 1, 10, mat('#5a616b', 0.6), [x, 0.5, z]));
   }
 
+  const trim = mat('#444a50', 0.53, 0.35);
+  for (const side of [-1, 1]) {
+    for (const y of [TOP - 7, TOP - 3]) scene.add(box(BELT_CM, 0.55, 0.12, trim, [0, y, side * 28.5], false));
+    for (const x of [-130, 0, 130]) {
+      scene.add(box(8, 10, 0.7, alu, [x, TOP - 8, side * 29.4]));
+      scene.add(box(0.5, 65, 0.12, trim, [x, 34, side * 29], false));
+      if (side > 0) fasteners(scene, [[x-2, TOP-5, 29.8], [x+2, TOP-5, 29.8], [x, TOP-11, 29.8]]);
+    }
+  }
+  for (let x = -135; x <= 135; x += 30) scene.add(cyl(3.8, 51, alu, 'z', [x, TOP - 5, 0], 24));
+
   // belt: the top run carries a scrolling texture, the return run is plain
   const beltTex = canvasTex(20, 50, 8, (g, w, h) => {
     g.fillStyle = '#2f343b';
     g.fillRect(0, 0, w, h);
+    grain(g, w, h, 25);
     g.fillStyle = '#41474f';
     g.fillRect(w * 0.45, 0, w * 0.1, h);
   });
@@ -60,13 +74,16 @@ export const buildConveyor: SceneBuilder = (scene, clickable) => {
   scene.add(cyl(6.5, 22, motorMat, 'x', [-X0 - 18, TOP - 5, 36], 40));
   scene.add(cyl(7, 6, mat('#9aa1a9', 0.55, 0.15), 'x', [-X0 - 31, TOP - 5, 36], 40));
   scene.add(box(7, 5, 7, motorMat, [-X0 - 16, TOP + 3.5, 36]));
+  coolingFins(scene, [-X0 - 18, TOP - 5, 36], 20, 6.5, motorMat);
+  scene.add(cyl(5.5, 1.2, motorMat, 'z', [-X0, TOP - 5, 42.5]));
+  fasteners(scene, [[145, 69, 42], [155, 69, 42], [145, 81, 42], [155, 81, 42]]);
   const rating = canvasTex(9, 3.6, 36, (g, w, h) => {
     g.fillStyle = '#eceef1';
     g.fillRect(0, 0, w, h);
     text(g, 'M1 0.75 kW', 10, h * 0.32, 24, '#111827', { weight: 800 });
     text(g, '400 V · i=40', 10, h * 0.72, 20, '#374151', { mono: true });
   });
-  scene.add(plate(9, 3.6, 0.3, mat('#d1d5db'), rating, [-X0 - 18, TOP - 5, 42.6]));
+  scene.add(plate(9, 3.6, 0.3, mat('#d1d5db'), rating, [-X0 - 18, TOP - 5, 43.4]));
 
   // photo-eyes: sensor on the front rail, reflector on the back rail, beam across the belt
   const beamY = TOP + 12;
@@ -77,6 +94,9 @@ export const buildConveyor: SceneBuilder = (scene, clickable) => {
     const body = mat('#e9b824', 0.55);
     scene.add(box(4.4, 6, 5, body, [x, beamY, 31.5]));
     scene.add(box(3.4, 3.4, 0.4, mat('#111418', 0.3), [x, beamY, 28.8], false)); // lens
+    scene.add(cyl(1, 2, trim, 'y', [x, beamY - 4, 33]));
+    scene.add(tube([[x, beamY - 5, 33], [x + 2, TOP - 3, 34], [x + 6, TOP - 8, 31], [x + 10, TOP - 8, 28]], 0.42, rubber).mesh);
+    scene.add(box(5.5, 5.5, 1, trim, [x, beamY, -30]));
     const dirt = box(3.2, 2.2, 0.2, flat('#7c5a33'), [x - 0.2, beamY - 0.3, 28.5], false);
     dirt.visible = false;
     scene.add(dirt);
@@ -86,7 +106,7 @@ export const buildConveyor: SceneBuilder = (scene, clickable) => {
     const pwr = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.5, 0.9), flat('#22e07a'));
     pwr.position.set(x + 1, beamY + 3.1, 32.5);
     scene.add(pwr);
-    scene.add(cyl(2.2, 0.6, flat('#dc2626'), 'z', [x, beamY, -29.1], 24));
+    scene.add(cyl(2.2, 0.6, mat('#be2523', 0.22), 'z', [x, beamY, -29.1], 24));
     const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1, 8), flat('#ef4444'));
     beam.rotation.x = Math.PI / 2;
     scene.add(beam);
@@ -114,37 +134,24 @@ export const buildConveyor: SceneBuilder = (scene, clickable) => {
   scene.add(box(2, 44, 60, binMat, [BIN_X - 31, 22, 0]));
   scene.add(box(2, 44, 60, binMat, [BIN_X + 31, 22, 0]));
 
-  // cardboard boxes
-  const card = canvasTex(30, 24, 8, (g, w, h) => {
-    g.fillStyle = '#c9a46c';
-    g.fillRect(0, 0, w, h);
-    g.fillStyle = '#f1f1ee';
-    g.fillRect(w * 0.12, h * 0.3, w * 0.42, h * 0.4);
-    g.fillStyle = '#374151';
-    for (let i = 0; i < 4; i++) g.fillRect(w * 0.16, h * (0.37 + i * 0.08), w * (0.3 - i * 0.05), 3);
-  });
-  const lid = canvasTex(30, 28, 8, (g, w, h) => {
-    g.fillStyle = '#c9a46c';
-    g.fillRect(0, 0, w, h);
-    g.fillStyle = '#b48c55';
-    g.fillRect(0, h * 0.42, w, h * 0.16);
-  });
-  const cardSide = mat('#c9a46c', 0.9);
-  const cardFace = new THREE.MeshStandardMaterial({ map: card, roughness: 0.9 });
-  const cardTop = new THREE.MeshStandardMaterial({ map: lid, roughness: 0.9 });
-  const boxGeo = new THREE.BoxGeometry(BOX_CM, BOX_H, BOX_D);
-  const boxEdges = new THREE.EdgesGeometry(boxGeo);
-  const boxLine = new THREE.LineBasicMaterial({ color: 0x6b4f2a, transparent: true, opacity: 0.5 });
+  for (const z of [-29, 29]) {
+    scene.add(box(68, 3, 5, binMat, [BIN_X, 43, z]));
+    for (const x of [-29, -20, 20, 29]) scene.add(box(2, 39, 3.8, binMat, [BIN_X + x, 22, z]));
+    scene.add(box(18, 4, 0.6, trim, [BIN_X, 36, z * 1.03]));
+  }
+  const carton = cartonGeometry(BOX_CM, BOX_H, BOX_D);
+  carton.visible = false;
+  scene.add(carton); // retain shared geometry and textures for disposal even when the belt is empty
   const makeBox = () => {
-    const m = new THREE.Mesh(boxGeo, [cardSide, cardSide, cardTop, cardSide, cardFace, cardSide]);
-    m.add(new THREE.LineSegments(boxEdges, boxLine));
+    const m = carton.clone();
+    m.visible = true;
     scene.add(m);
     return m;
   };
   const onBelt = new Map<number, { mesh: THREE.Mesh; x: number }>();
   const falling: { mesh: THREE.Mesh; t: number; slot: number }[] = [];
   const inBin: THREE.Mesh[] = [];
-  const slot = (k: number): [number, number, number] => [BIN_X + (k % 2 ? 13 : -13), 2 + BOX_H / 2 + Math.floor(k / 2) * BOX_H, (k % 4 < 2 ? 0 : 1) * 2 - 1];
+  const slot = (k: number): [number, number, number] => [BIN_X + (k % 2 ? 15 : -15), 2 + BOX_H / 2 + Math.floor(k / 2) * BOX_H, (k % 4 < 2 ? 0 : 1) * 2 - 1];
   let binCount = 0;
 
   // push-button station before the entry end
@@ -191,6 +198,7 @@ export const buildConveyor: SceneBuilder = (scene, clickable) => {
     views: [
       { label: 'Overview', pos: [0, 250, 520], target: [0, 50, 0] },
       { label: 'Entry', pos: [-110, 150, 230], target: [-140, 75, 10] },
+      { label: 'Photo-eye', pos: [-163, 120, 80], target: [-122, 88, 8] },
       { label: 'Discharge', pos: [150, 150, 240], target: [165, 55, 0] },
     ],
     extras: [
@@ -234,30 +242,36 @@ export const buildConveyor: SceneBuilder = (scene, clickable) => {
         }
         v.x = b.x;
         v.mesh.position.set(X0 + b.x, TOP + BOX_H / 2, 0);
-        v.mesh.rotation.set(0, 0, 0);
+        // The leading edge tips once the centre passes the end drum.
+        const overhang = Math.max(0, b.x - BELT_CM);
+        const tilt = 0.26 * (overhang / (BOX_CM / 2)) ** 2;
+        v.mesh.rotation.z = -tilt;
+        v.mesh.position.y -= overhang * Math.tan(tilt);
       }
       for (const [id, v] of onBelt) {
         if (seen.has(id)) continue;
         onBelt.delete(id);
+        if (binCount % 4 === 0) {
+          for (const old of inBin) scene.remove(old);
+          inBin.length = 0;
+        }
         falling.push({ mesh: v.mesh, t: 0, slot: binCount % 4 });
         binCount++;
       }
       for (let i = falling.length - 1; i >= 0; i--) {
         const f = falling[i];
-        f.t = Math.min(1, f.t + dt / 0.7);
         const [tx, ty, tz] = slot(f.slot);
         const sx = -X0 + BOX_CM / 2;
-        const k = f.t;
-        f.mesh.position.set(sx + (tx - sx) * k, TOP + BOX_H / 2 + 6 * k - (TOP + BOX_H / 2 + 6 - ty) * k * k, tz * k);
-        f.mesh.rotation.z = -0.5 * Math.sin(Math.PI * k);
-        if (f.t >= 1) {
+        const sy = TOP + BOX_H / 2 - BOX_CM / 2 * Math.tan(0.26);
+        const duration = Math.sqrt(2 * (sy - ty) / 981);
+        f.t += dt;
+        const k = Math.min(1, f.t / duration);
+        const bounce = Math.min(1, Math.max(0, (f.t - duration) / 0.13));
+        const lift = 3.6 * bounce * (1 - bounce);
+        f.mesh.position.set(sx + (tx - sx) * k, sy - (sy - ty) * k * k + lift, tz * k);
+        f.mesh.rotation.z = -(0.26 + 0.55 * k) * (1 - k) - lift * 0.035;
+        if (bounce === 1) {
           falling.splice(i, 1);
-          f.mesh.rotation.z = 0;
-          const old = inBin.find((m) => m.position.distanceTo(f.mesh.position) < 1);
-          if (old) {
-            scene.remove(old);
-            inBin.splice(inBin.indexOf(old), 1);
-          }
           inBin.push(f.mesh);
         }
       }
@@ -275,8 +289,8 @@ export const buildConveyor: SceneBuilder = (scene, clickable) => {
       setText(sb, `${s.delivered} delivered`);
 
       lamp.set(!!c.out.LAMP_RUN);
-      start.set(!!c.operator.START);
-      stop.set(!!c.operator.STOP);
+      start.set(!!c.operator.START, dt);
+      stop.set(!!c.operator.STOP, dt);
       void t;
     },
   };
