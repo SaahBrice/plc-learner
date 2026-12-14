@@ -158,12 +158,12 @@ export function Bench({ card, onPass }: { card: BenchCard; onPass: (solution: bo
   }
   return (
     <section className="bench">
-      {job ? <strong className="badge">Challenge</strong> : <h2>{card.title}</h2>}
+      {job ? <strong className="ex-badge">Challenge</strong> : <h2>{card.title}</h2>}
       <div className="bench-layout">
         <div>
           {!two && (
             <Suspense fallback={<p>Loading model…</p>}>
-              <ButtonView wiring={wire||view==='test'?w:undefined} numbered={numbered} cut={cut} down={first} />
+              <ButtonView wiring={wire || view === 'test' ? w : undefined} numbered={numbered} cut={cut} down={first} />
             </Suspense>
           )}
           {two && <Circuit w={w} first={first} second={second} two />}

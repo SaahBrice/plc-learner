@@ -8,6 +8,8 @@ export interface GlossaryEntry {
 }
 
 export const glossary: Record<string, GlossaryEntry> = {
+  pushButton: { match: ['push button', 'push buttons'], def: 'A switch you operate by pressing a cap. On this bench the cap returns as soon as you let go.' },
+  continuity: { match: ['continuity'], def: 'An unbroken path between two test points.' },
   // the controller
   plc: { match: ['PLC', 'PLCs'], def: 'Programmable Logic Controller: a rugged industrial computer that reads sensors, runs a control program in a fixed cycle and switches actuators. Built to run for decades in heat, vibration and electrical noise.' },
   scanCycle: { match: ['scan cycle', 'scan cycles'], def: 'The loop a PLC repeats forever: read every input into memory, run the whole program once, write every output. One pass is one scan, typically 1–20 ms.' },
@@ -25,8 +27,8 @@ export const glossary: Record<string, GlossaryEntry> = {
   contactor: { match: ['contactor', 'contactors'], def: 'A heavy-duty relay that switches a motor’s three-phase power. Its coil is driven at 24 V by the PLC; its main contacts carry tens of amps at 400 V.' },
   relay: { match: ['relay', 'relays'], def: 'An electrically operated switch: current through the coil pulls in an armature that moves one or more contacts.' },
   coil: { match: ['coil'], def: 'In a relay or contactor, the electromagnet that moves the contacts. In ladder, an output element that writes the rung’s result to a tag.' },
-  no: { match: ['NO', 'normally open'], def: 'Normally open: the contact is open at rest and closes when the button is pressed (or the relay is energised).' },
-  nc: { match: ['NC', 'normally closed'], def: 'Normally closed: the contact is closed at rest and opens when actuated. Used for Stop and safety circuits, so a broken wire acts like pressing Stop.' },
+  no: { match: ['NO', 'normally open'], def: 'An open gap at rest. Operating the switch closes the gap.' },
+  nc: { match: ['NC', 'normally closed'], def: 'A complete path at rest. Operating the switch breaks the path.' },
   failSafe: { match: ['fail-safe', 'fail safe'], def: 'Designed so that the likely failures (a broken wire, lost power) put the machine into its safe state rather than a dangerous one.' },
   overload: { match: ['overload relay', 'thermal overload'], def: 'A device in the motor supply that heats up with the motor current and trips its contacts if the current stays too high, before the windings burn.' },
   auxContact: { match: ['auxiliary contact', 'auxiliary contacts'], def: 'A small extra contact on a contactor that moves with the main contacts. Wired to a PLC input, it confirms the contactor really pulled in.' },
@@ -43,7 +45,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   counts: { match: ['raw counts', 'raw value'], def: 'The integer an analog card’s ADC produces. A common scale: 0–27648 counts for the nominal range.' },
   scaling: { match: ['scaling'], def: 'Converting raw counts into engineering units (%, bar, °C) with a straight-line formula.' },
   adc: { match: ['ADC'], def: 'Analog-to-digital converter: turns a voltage or current into a number.' },
-  terminal: { match: ['terminal', 'terminals'], def: 'A screw or spring clamp where a field wire lands on the PLC or in the cabinet.' },
+  terminal: { match: ['terminal', 'terminals'], def: 'A connection point for a wire, often a screw clamp or a spring clamp.' },
   commonTerm: { match: ['common terminal'], def: 'The shared return terminal of a group of inputs or outputs (often marked M or COM).' },
 
   // programming

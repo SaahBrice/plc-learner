@@ -102,3 +102,4 @@ Another agent works on 3D (`improve-3d-visuals`) and sounds (`course-audio`) in 
 Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learner review. The earlier merged Stage 1 remains available below the pilot.
 - [x] Ordered pilot concept ledger and prerequisite checks, moving contact model, bench grading, animation readability changes.
 - [x] Under the green cap (s1.bench.1). Six cards, two quizzes and a working continuity challenge. Checked the challenge and Playwright captures at 1500 and 1280 wide. TypeScript, content checks and 119 tests passed.
+- [x] Reading the screws (s1.bench.2). Six cards, two quizzes and crossed-lead repair. Checked moving symbols, 3D lead placement, wrong and corrected results at 1500 and 1280 wide. TypeScript, content checks and 119 tests passed.

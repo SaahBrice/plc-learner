@@ -62,9 +62,9 @@ export function buttonModel(canvas: HTMLCanvasElement, cut: boolean, numbered: b
   for (const s of [-1, 1]) {
     scene.add(box(5, 2.1, 10, black, [-7.6, 15.4 * s, 0]), box(3, 1, 6, steel, [-7.6, 16.3 * s, 0]));
   }
-  const lens = new T.Mesh(new T.SphereGeometry(10,64,32),cap);
-  lens.scale.x=.85/10;
-  lens.position.x=-26.4;
+  const lens = new T.Mesh(new T.SphereGeometry(10, 64, 32), cap);
+  lens.scale.x = 0.85 / 10;
+  lens.position.x = -26.4;
   travel.add(lens);
   const springs: T.Mesh[] = [];
   for (const side of [1, -1]) {
@@ -147,33 +147,47 @@ export function buttonModel(canvas: HTMLCanvasElement, cut: boolean, numbered: b
   }
   // The key light is fixed in the workshop as the observer moves.
   scene.background = new T.Color('#e9eef1');
-  renderer.toneMapping=T.NeutralToneMapping;
-  scene.add(new T.HemisphereLight(0xe9f3ff,0xded1b8,1.28));
-  const key=new T.DirectionalLight(0xfff9ef,2.4);
-  key.position.set(-42,65,57);
-  key.castShadow=true;
-  Object.assign(key.shadow.camera,{left:-36,right:36,top:36,bottom:-36,near:1,far:170});
+  renderer.toneMapping = T.NeutralToneMapping;
+  scene.add(new T.HemisphereLight(0xe9f3ff, 0xded1b8, 1.28));
+  const key = new T.DirectionalLight(0xfff9ef, 2.4);
+  key.position.set(-42, 65, 57);
+  key.castShadow = true;
+  Object.assign(key.shadow.camera, { left: -36, right: 36, top: 36, bottom: -36, near: 1, far: 170 });
   key.shadow.camera.updateProjectionMatrix();
   key.shadow.mapSize.setScalar(1024);
-  key.shadow.normalBias=.036;
-  renderer.shadowMap.enabled=true;
-  renderer.shadowMap.type=T.PCFSoftShadowMap;
-  const edge=new T.DirectionalLight(0xe2f3ff,1.7);
-  edge.position.set(44,23,-22);
-  scene.add(key,edge);
-  scene.traverse(m=>{if(m instanceof T.Mesh)m.castShadow=m.receiveShadow=true;});
-  const leads=[mat(0xbb2535,.46),black].map((jacket,i)=>{
-    const lead=new T.Group();
-    lead.add(cyl(1.1,3,steel,'x',[26.4,0,0]),cyl(1.46,3.8,jacket,'x',[29,0,0]),
-      tube([[30,0,0],[34,0,0],[38,i?-2:2,2],[49,i?-7:7,5]],1,jacket).mesh);
+  key.shadow.normalBias = 0.036;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  const edge = new T.DirectionalLight(0xe2f3ff, 1.7);
+  edge.position.set(44, 23, -22);
+  scene.add(key, edge);
+  scene.traverse((m) => {
+    if (m instanceof T.Mesh) m.castShadow = m.receiveShadow = true;
+  });
+  const leads = [mat(0xbb2535, 0.46), black].map((jacket, i) => {
+    const lead = new T.Group();
+    lead.add(
+      cyl(1.1, 3, steel, 'x', [26.4, 0, 0]),
+      cyl(1.46, 3.8, jacket, 'x', [29, 0, 0]),
+      tube(
+        [
+          [30, 0, 0],
+          [34, 0, 0],
+          [38, i ? -2 : 2, 2],
+          [49, i ? -7 : 7, 5],
+        ],
+        1,
+        jacket,
+      ).mesh,
+    );
     scene.add(lead);
-    lead.visible=false;
+    lead.visible = false;
     return lead;
   });
-  function wire(w?: Wiring){
-    leads.forEach((g,i)=>{
-      g.visible=!!w;
-      if(w)g.position.y=({13:11.85,14:4.15,21:-4.15,22:-11.85})[i?w.b:w.a];
+  function wire(w?: Wiring) {
+    leads.forEach((g, i) => {
+      g.visible = !!w;
+      if (w) g.position.y = { 13: 11.85, 14: 4.15, 21: -4.15, 22: -11.85 }[i ? w.b : w.a];
     });
     render();
   }
@@ -219,7 +233,8 @@ export function buttonModel(canvas: HTMLCanvasElement, cut: boolean, numbered: b
     move(start);
   }
   return {
-    wire,press,
+    wire,
+    press,
     reset,
     dispose() {
       cancelAnimationFrame(frame);

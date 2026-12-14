@@ -91,3 +91,15 @@
     gap: 12px;
   }
 }
+.button-view .block-key {
+  padding: 14px 14px 0;
+  flex-wrap: wrap;
+}
+.block-key span {
+  border-left: 6px solid #00865c;
+  padding-left: 8px;
+  font-weight: 600;
+}
+.block-key span:last-child {
+  border-color: #bf3733;
+}
