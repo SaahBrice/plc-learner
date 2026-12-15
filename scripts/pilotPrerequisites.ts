@@ -50,6 +50,8 @@ function checkRungs(text:string,uses:Set<string>){
  for(const rung of parseLadderText(text)){
  if(rung.links.length)uses.add('branch')
  for(const cell of Object.values(rung.cells)){
+ if(cell.t==='contact'&&cell.kind==='NC')uses.add('invertTool')
+ if(cell.t==='wire')uses.add('wireTool')
  if(cell.t==='contact'&&!['NO','NC'].includes(cell.kind))uses.add('contact '+cell.kind)
  if(cell.t==='coil'&&cell.kind!=='normal')uses.add('coil '+cell.kind)
  if(cell.t==='fb')uses.add('block '+cell.fbType)

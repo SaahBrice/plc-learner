@@ -108,6 +108,23 @@ lab('sample','[S1] [PB1] (H1)','S1 PB1 PB3 H1',`S1 requests the green ready lamp
 Correct the tag. Try S1 with both buttons released, then press the red one. Check the LED and H1 together.`)
 ]),
 
+lesson(7,'A lamp for the open path',[
+read('Which colour would you choose?',`The green lamp has been useful at the cabinet. Across the room the packer wants a red light that comes on when the Stop path opens. You’ve still got the very same wire from PB3.
+
+When the wire brings in a 1, the green lamp belongs on. When it brings in a 0, the red lamp belongs on. That second question is what the **slash tool** gives you.
+
+Select the contact and press **/**. Give it the tag PB3 again. Those slashed bars pass a 0 test. You’ll see the editor call them “Normally closed”. The slash tells you which value the program wants.`),
+trace('[/PB3] (H3)',[
+[{PB3:true},'The button is out. The TRUE underneath the contact comes from the closed block. The test asks for zero, so the line stops here.','PB3 = 1, H3 = 0'],
+[{PB3:false},'Press the button. The metal opens and PB3 falls to zero. Follow the green line all the way through the slash.','PB3 = 0, H3 = 1'],
+[{PB3:true},'Let go. The wire brings back a 1 and the red lamp goes out. The drawing on the rung stays the same throughout.','PB3 = 1, H3 = 0']
+]),
+quiz('A spare green lamp should come on while 24 V reaches PB3. Which contact belongs on its rung?',['Slashed bars, because the block is NC','Plain bars, because the input reads 1','A wire in place of the test'],1,'Start with the input value you want. The green lamp needs a 1. The letters on the plastic block tell you when that 1 arrives.'),
+lab('inverse','[PB3] (H3)','PB3 H3',`H3 is red. At the moment it shines when the operator’s hand is off Stop. Change the test so it warns of an open path.
+
+Run it and press PB3. Can you get the red lamp to come on just as the little input LED goes dark?`)
+]),
+
 // next lesson
 ]
 export const pilot:Substage[]=[

@@ -155,3 +155,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 1B.1 Compare the live terminal with the last input copy. TypeScript, full content check and Vitest passed. Reviewed every card at both sizes. Next, find the call path that skips S3.
 - [x] 1B.2 Trace and repair a bypass around the service switch. TypeScript, full content check and Vitest passed. Reviewed every card at both sizes. Next, follow the NC block to the PLC input.
 - [x] 1C.1 Follow PB3 from contact block to input LED and stored bit. TypeScript, full content check and Vitest passed. Reviewed every card at both sizes. Next, choose the test from the requested value.
+- [x] 1C.2 Choose plain or slashed bars from the required input value. TypeScript, full content check and Vitest passed. Reviewed every card at both sizes. Next, diagnose an open Stop lead.
