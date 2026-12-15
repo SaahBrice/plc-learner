@@ -336,6 +336,14 @@ Leave the run command in ordinary memory on our starter. When power returns, it 
 In the next task STOP reads zero during a press. OL reads zero during a trip. Acknowledging a trip should only clear the memory after OL has come back.`),
 ...old('5.2',4,6)
 ]),
+lesson(29,'s1.6.1','Commission the lift station',[
+read('Rain is due at four',`Your sump is now collecting water from a whole building. The pump lifts it to a drain above the pit. That makes this a **lift station**.
+
+The inlet valve controls the usual feed. Rain can still enter with the valve shut. Set the normal start level at 70% so the pump gets a head start on the storm. Stop at 15%.
+
+The upper float sits at 90%. The lower one sits at 10%. If the transmitter cable breaks, those two switches are all you have left. What should the lamp tell the operator?`),
+...old('6.1',1,2,3)
+]),
 ]
 export function route():Substage[]{
 const groups=[['field','Power and motion',0,3],['control','Inside the controller',3,9],['logic','From wires to logic',9,13],['code','Structured Text',13,17],['process','The lift station',17,22]] as const
