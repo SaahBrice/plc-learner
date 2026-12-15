@@ -15,7 +15,11 @@
 .workshop .ld-val,.workshop .ld-tag {font-size:15px}
 .workshop .pv {container-type:inline-size}
 .workshop .pv-svg text {font-size:22px}
-.workshop .pv-svg text.pv-sub {font-size:20px}
-.workshop .pv-svg text.pv-sub[x="-30"] {transform:translateX(-11px)}
-.workshop .pv-svg text.pv-sub[x="30"] {transform:translateX(11px)}
-.workshop .pv-svg .pv-btn .pv-sub {transform:translateY(6px)}
+.workshop .pv-svg .pv-btn .pv-sub {transform:translateY(8px)}
+.workshop .pv-svg text[x="-30"] {transform:translateX(-22px)}
+.workshop .pv-svg text[x="30"] {transform:translateX(22px)}
+@container (width < 450px) {
+ .workshop .pv-svg text {font-size:30px}
+ .workshop .pv-svg .pv-sub {display:none}
+ .workshop .pv-svg .pv-label {transform:translateY(9px)}
+}

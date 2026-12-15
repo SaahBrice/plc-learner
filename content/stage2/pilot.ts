@@ -63,6 +63,21 @@ quiz('The panel is running. PB1 is down, but the green line stops at S3. Where w
 quiz('On a wired panel, the driver has to wait for both packers to press together. How might the two NO blocks have been connected?',['In series','In parallel','One block left out'],0,'In series the current has to cross both gaps. One finger closes only one of them.')
 ]),
 
+lesson(4,'Two readings of the same switch',[
+lab('sample','[S1] (H1)','S1 H1',`Click **Step** once. Now turn S1 on and leave the PLC paused. How can the two numbers beside S1 disagree?
+
+The **Field column** tells you what’s at the input now. The **Copy column** holds the reading the program took at the start of its last scan. A dash means it hasn’t taken one yet. Click Step again and watch H1.`),
+quiz('You leave the PLC paused with both readings at 0. Someone presses and releases PB1 before you take the next step. What will that scan read?',['1, because someone called','0, because the finger is already off','It will read both values'],1,'The input changed twice between readings. By the time the PLC looks, the button is back where it started.'),
+trace('[S3] [PB1] (H1)',[
+[{S3:true,PB1:false},'The driver is here. Follow the green line through S3. It stops at PB1 because the packer hasn’t called yet.','S3 = 1, PB1 = 0'],
+[{PB1:true},'This time the finger is still down when the PLC takes its copy. Both tests pass and the driver sees the lamp.','H1 = 1 AND 1 = 1'],
+[{S3:false},'The packer is still calling. Look under PB1. Its value is true, but there’s nothing coming from the left to pass along.','H1 = 0 AND 1 = 0']
+]),
+lab('sample','[S3] [PB1] (H1)','S3 PB1 H1',`Turn on service switch S3 and take one step. Press and release PB1 between steps, then take another step. Did the driver see a call?
+
+Try again. This time leave PB1 pressed until you’ve taken the step. Find the first place the green line changes when you switch S3 off and step again.`)
+]),
+
 // next lesson
 ]
 export const pilot:Substage[]=[
@@ -87,4 +102,7 @@ function calls(enable:string,a:string,b:string):Scenario[]{
  {at:600,set:{[enable]:true,[a]:false,[b]:false}},
  {at:700,expect:{H1:false},note:'Nobody is calling.'}
  ]}))
+}
+function trace(text:string,steps:[Record<string,boolean>,string,string][]):Card{
+return {type:'animation',speedMs:5600,anim:{kind:'ladder',src:{text},steps:steps.map(([set,note,calc])=>({set,note,calc}))}}
 }
