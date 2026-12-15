@@ -124,6 +124,17 @@ function Cycle({v}:{v:number}){
  </g>})}
  <text x="32" y="394">{['At rest','Press between reads','Read inputs','Run the rule','Write outputs','Finger comes off','Read again','Run again','Write again'][v]}</text></>
 }
+function TimeChart({v,mode}:{v:number;mode:number}){
+const delay=mode===3?2:mode===4?v:0
+return <>
+{[0,1,2,3,4,5,6].map(i=><g key={i} transform={'translate('+(114+i*62)+' 0)'}><text x="0" y="46" textAnchor="middle">{i*10}</text><path d="M0 64V378" stroke="#ccd4da" strokeWidth="2" strokeDasharray="5 6"/></g>)}
+<text x="28" y="46">ms</text>
+{['S1','H1'].slice(0,mode===1?1:2).map((tag,i)=><g key={tag} transform={'translate(0 '+(107+i*155)+')'}>
+<text x="20" y="41">{tag}</text><text x="70" y="6">1</text><text x="70" y="88">0</text>
+<path d={'M114 82H'+(176+(i?delay*62:0))+'V0H424V82H486'} stroke={i?green:ink} strokeWidth="5" fill="none"/>
+</g>)}
+{mode<4?<path className="part-slide" style={{transform:'translateX('+v*62+'px)'}} d="M114 56V383" stroke={hot} strokeWidth="3"/>:<text x="118" y="401">Lamp delay · {delay*10} ms</text>}
+</>}
 function picture(card:FieldCard,v:number,change:(i:number)=>void){
 const {scene,mode}=card
 if(scene==='drive'||scene==='valve')return <Drive v={v} mode={mode} valve={scene==='valve'}/>
@@ -131,6 +142,7 @@ if(scene==='starter'||scene==='print')return <Starter v={v} print={scene==='prin
 if(scene==='rack')return <Rack v={v} mode={mode}/>
 if(scene==='cabinet')return <Cabinet v={v} change={change}/>
 if(scene==='cycle')return <Cycle v={v}/>
+if(scene==='time')return <TimeChart v={v} mode={mode}/>
 return <Protection v={v} mode={mode}/>
 }
 export function Field({card,onPass}:{card:FieldCard;onPass:(sol:boolean)=>void}){

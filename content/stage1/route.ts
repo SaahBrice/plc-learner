@@ -118,6 +118,22 @@ ask('14a','The drawing says -K2 beside three poles. Where is the matching coil?'
 fill('14b','Trace down through the healthy overload. Which terminal comes next?','95 → 96 → ___ on K2',['A1|a1'],'A1 takes the feed. A2 connects to M.'),
 lab('print',1,'Find the missing return path',`S1 is held and the main feed is healthy. Recreate an open contact between 95 and 96. Then replay a healthy press, followed by a release. Look for current all the way to M during the press.`,'Release|Press S1|Trip F2|Open Q1',[2,1,0],'Trip F2, select Press S1 for a fresh trial, then Release.')
 ]),
+lesson(15,'s1.control.15','Read the time along the top',[
+lab('time',1,'When did my finger move?',`Read this **timing diagram** like a scope. Time runs left to right in milliseconds. One division is 10 ms.
+
+Follow S1 from the left. Low means released. The vertical step up records a press. The high stretch tells you how long the finger stayed down. Slide the orange line along to the drop.`,'0|10|20|30|40|50|60'),
+ask('15a','S1 rises at 10 ms and falls at 50 ms. How long was the press?',['10 ms','40 ms','50 ms'],1,'Subtract the two readings, just as you would with scope cursors.'),
+lab('time',2,'Read straight down',`We wired the lamp directly through S1. Put the line at 20 ms. Read the button first, then the lamp underneath it.
+
+Both traces are high. Move to 60 ms. What do the two low lines mean now?`,'0|10|20|30|40|50|60'),
+lab('time',3,'Now the lamp waits',`Start at 10 ms again. The button goes high. The lamp takes until 30 ms to join it.
+
+The gap between those rising edges is the **delay**. Follow the falling edges as well. This circuit switches off immediately.`,'0|10|20|30|40|50|60'),
+fill('15b','A different lamp rises at 40 ms after a press at 10 ms. How long did it wait?','___ ms',['30'],'Read the two rising edges against the same scale.'),
+lab('time',4,'Match the recorded lamp',`S1 goes high at 10 ms. The customer wants H1 to light at exactly 30 ms and go dark at 50 ms.
+
+First run a direct connection as a reference. Then set the delay that matches the request. Check the falling edges line up.`,'Direct|10 ms|20 ms|30 ms',[0,2],'Choose Direct, then 20 ms. A rise at 10 plus 20 lands at 30.')
+]),
 ]
 export function route():Substage[]{
 const groups=[['field','Power and motion',0,3],['control','Inside the controller',3,9],['logic','From wires to logic',9,13],['code','Structured Text',13,17],['process','The lift station',17,22]] as const
