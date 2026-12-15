@@ -125,6 +125,28 @@ lab('inverse','[PB3] (H3)','PB3 H3',`H3 is red. At the moment it shines when the
 Run it and press PB3. Can you get the red lamp to come on just as the little input LED goes dark?`)
 ]),
 
+lesson(8,'The red lamp nobody asked for',[
+lab('break','[/PB3] (H3)','PB3 H3',`Run the panel. Keep your hands off the red button and choose **Break wire**. See the gap just beyond 22? We’ve disconnected the return lead in the simulation. The button is still out, yet H3 is on.
+
+Choose **Repair wire**. Now press PB3. Compare the two readings with the ones you saw when the lead was loose.`),
+quiz('The maintenance desk gets only the PB3 bit. It reads 0. What could you honestly put on the display?',['Stop was pressed','The cable is broken','Stop path open'],2,'One bit gives you two readings. Both faults in the path and an ordinary press give you the same zero. A more specific message would send someone looking for a cause you haven’t proved.'),
+task('break','[S1] [/PB3] (H1)','[S1] [PB3] (H1)','S1 PB3 H1',`A maintenance desk has a green lamp marked “Stop path healthy”. S1 turns the desk on. PB3 is the red Stop button, wired through its NC block.
+
+Someone pulled the return lead loose in the simulation and the green lamp came on. Repair the rung. Prove H1 goes dark on a press or a wire break and stays dark with S1 off.`,'Leave S1 on. Which value reaches the input with the button out and a good lead? Choose the test that passes that value.',[
+{name:'Press and release',steps:[
+{at:0,set:{S1:true}},{at:100,expect:{H1:true},note:'A closed path should light H1.'},
+{at:200,set:{PB3:true}},{at:300,expect:{H1:false},note:'Pressing Stop opens the path.'},
+{at:400,set:{PB3:false}},{at:500,expect:{H1:true},note:'The path closes again.'}]},
+{name:'Loose return lead',steps:[
+{at:0,set:{S1:true},fault:{pb3WireBreak:true}},{at:100,expect:{H1:false},note:'The lead is off terminal 22.'},
+{at:200,fault:{pb3WireBreak:false}},{at:300,expect:{H1:true},note:'The lead is back.'},
+{at:400,set:{S1:false}},{at:500,expect:{H1:false},note:'The desk is off.'}]}
+]),
+quiz('The lead is still off. Someone lets go of Stop. What reaches the input?',['0','1','A brief 1, then 0'],0,'The metal bridge is back in place, but the gap further along the wire is still there.'),
+quiz('With the PLC paused, you repair the wire and the LED lights. Copy is still 0. How do you get exactly one fresh reading?',['Reset','Step','Run for a second'],1,'Step takes one scan. It samples the repaired path and uses that sample on the rung.'),
+quiz('Two desks share one service switch. A call gets through with service off. Which change could explain it?',['Both buttons were released','The switch was moved ahead of the fork','One path was joined after the switch, bypassing it'],2,'Cover the switch on the drawing. If you can still trace a route to the lamp, that route can call with service off.')
+]),
+
 // next lesson
 ]
 export const pilot:Substage[]=[
