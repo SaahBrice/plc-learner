@@ -110,9 +110,13 @@ Try it the other way round, too. Hold a call and turn S3 off. You’ll sometimes
       '[S3] [PB1] (H1)',
       '[S3] [PB1] (H1)\n. +[PB2] +.',
       'S3 PB1 PB2 H1',
-      `Two packers share call lamp H1. With service switch S3 on, either PB1 or PB2 should light it while held. With S3 off, neither should get through.
+      `Two packers share a driver. Each has a button, but only PB1 can light the driver’s lamp H1.
 
-**Submit** runs a few short trials. Each **scenario** tries one sequence of actions. Read the first failed check and try again.
+- Make either PB1 or PB2 light H1 while held with service switch S3 on.
+- Make the lamp go out when both packers let go.
+- Turning S3 off must cancel every call.
+
+**Submit** runs a few trials. Each **scenario** tries one sequence of actions. Read the first failed check and try again.
 
 **Start over** restores the original rung. **Hint** appears after two misses. Opening **Solution** before you pass limits this attempt to one star.`,
       'Look at the part both packers need. Where should the paths separate so that both go through S3?',
@@ -209,9 +213,11 @@ You can put S3 before the paths split. You can also put it after they meet. On t
       '[PB1] [S3] (H1)\n[PB2] --- +.',
       '[PB1] [S3] (H1)\n[PB2] +.',
       'PB1 PB2 S3 H1',
-      `The driver’s desk has one lamp, H1. S3 tells you the desk is open. PB1 and PB2 are the buttons at two packing tables.
+      `The driver has switched S3 off and gone home. Someone at the second table can still light H1.
 
-Repair the lower path. Either packer should be able to call while holding a button, but closing the desk must cancel every call. Try it with both buttons down.`,
+- Repair the lower path so both PB1 and PB2 need S3.
+- With the desk open, either button should light H1 while held.
+- Close the desk with both buttons down and check that H1 goes dark.`,
       'Select the lower wire. Use E to remove its right join, then delete the wire. Where should PB2 meet the top row?',
       calls('S3', 'PB1', 'PB2'),
     ),
@@ -330,9 +336,11 @@ Choose **Repair wire**. Now press PB3. Compare the two readings with the ones yo
       '[S1] [/PB3] (H1)',
       '[S1] [PB3] (H1)',
       'S1 PB3 H1',
-      `A maintenance desk has a green lamp marked “Stop path healthy”. S1 turns the desk on. PB3 is the red Stop button, wired through its NC block.
+      `The green lamp H1 tells the fitter the Stop path is closed. Yesterday it came on when the return lead came loose. PB3 is the red button on that lead.
 
-Someone pulled the return lead loose in the simulation and the green lamp came on. Repair the rung. Prove H1 goes dark on a press or a wire break and stays dark with S1 off.`,
+- With the desk switch S1 on, light H1 only when the Stop path is closed.
+- Check that pressing PB3 or breaking the wire puts the lamp out.
+- Leave H1 dark whenever S1 is off.`,
       'Leave S1 on. Which value reaches the input with the button out and a good lead? Choose the test that passes that value.',
       [
         {
@@ -550,13 +558,16 @@ Run the simulation. Press START in Run and look at K1. Now switch to Jog with ST
         starter: ld(faulty, 'rungs'),
         solution: ld(repaired + '\n\n[AUX] (LAMP_RUN)\n\n[/OL] (LAMP_FAULT)', 'rungs'),
         show: starterSignals.split(' '),
-        task: `Repair the simulated wash pump. Use one MOTOR coil.
+        task: `The wash tank is empty. The fitter can turn the pump in Jog, but the operator can’t start a fill in Run.
 
-In Run, tap START to keep filling. In Jog, run only while START is down. With START released, changing to Jog must end a fill.
-
-STOP or a trip at OL must stop either mode, even with START down. Release START before resetting OL. The pump should stay off.
-
-Light LAMP_RUN from K1’s reply, AUX. Light LAMP_FAULT when OL trips.`,
+- Use one MOTOR coil for both jobs.
+- In Run, a tap on START should keep the pump running.
+- In Jog, the pump should run only while START is down.
+- Let go of START during a fill and switch to Jog. The pump should stop.
+- STOP or an overload trip must stop the pump in either mode.
+- Release START and reset the overload. The pump should stay off.
+- Light LAMP_RUN when K1 closes its auxiliary contact AUX.
+- Light LAMP_FAULT when the overload contact OL opens.`,
         hint: `Take out the second MOTOR rung. Which part of the first one keeps the pump going after release? Put the selector test there. Add a wire above it so the two paths meet before STOP.`,
         requires: [
           {
