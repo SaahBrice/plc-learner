@@ -142,3 +142,10 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 30 lessons, 200 cards and all 14 original lesson IDs. Lessons 9–30 each have their own commit. The course map and Stage 2 dependency review are in docs/stage1-rebuild.md.
 - [x] Tested expanded quiz feedback and stepped through the animations at 1280 × 840. Rechecked the seven paired product and wiring views at 1280 × 840 and 1500 × 1000. Longer code, traces and results scroll inside their panes.
 - [x] The full content check, TypeScript, all 125 tests and production build passed. Vite reported large chunks. The lesson-by-lesson checks used the Stage 1 content filter for lessons 10–30 and the final check covered the entire course.
+
+## Stage 2 rebuild · stage2-rebuild
+
+- [x] Started from main at 2083e92. Audited the registered Stage 2 against Stage 1. Verified 30 lesson IDs, 226 cards, 88 quizzes, 22 graded exercises and the pin lists for all ten function blocks. The handoff listed 27 lessons.
+- [x] Proposed ten modules with 40 grouped substages and 120 short lessons in [docs/stage2-rebuild.md](docs/stage2-rebuild.md). This is an outline only. Existing course code and progress remain unchanged.
+- [ ] Wait for outline approval. Then implement the ordered Stage 2 ledger and checker before writing cards, the grouped map, WebGL notice with usable fallback, and the twelve lessons of module 1. Preserve IDs and review behaviour. Follow the per-lesson checks, screenshots, progress update, commit and push instructions in the outline.
+- [ ] Send pilot screenshots and wait for approval. After approval finish modules 2–10 without further review stops. Check Stage 3 and drills against the final order.
