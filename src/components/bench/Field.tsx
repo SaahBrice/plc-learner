@@ -80,10 +80,46 @@ function Starter({v,print}:{v:number;print:boolean}){
  <text x="361" y="365">M 3~</text><text x="446" y="366">-M1</text><text x="113" y="384">{run?'Running':coil?'Coil only':'Stopped'}</text>
  </>
 }
+const parts=['Door','24 V','CPU','DI','DO','Q1','K2','F2','Strip']
+const functions=['Open the training cabinet.','Supplies the rack and coil.','Runs the stored instructions.','Receives the Start wire.','Switches the coil current.','Interrupts the main feed.','Connects the three phases.','Opens 95–96 on overload.','Joins the field cables.']
+function Cabinet({v,change}:{v:number;change:(i:number)=>void}){
+return <>
+<defs><linearGradient id="shell" x2="0.8" y2="1"><stop stopColor="#f8fafc"/><stop offset="1" stopColor="#a1adb5"/></linearGradient></defs>
+<rect x="45" y="12" width="440" height="340" rx="8" fill="url(#shell)" stroke="#667786" strokeWidth="7"/>
+{[40,180,302].map(y=><g key={y}><path d={'M70 '+y+'h390'} stroke="#738391" strokeWidth="20" strokeDasharray="9 3"/></g>)}
+{parts.slice(1).map((name,i)=>{
+ const x=75+i%4*97,y=i<4?59:204,sel=v===i+1
+ return <g key={name} transform={'translate('+x+' '+y+')'} onClick={()=>change(i+1)} style={{cursor:'pointer'}}>
+ <path d="M25 -18V104M38 -18V104M51 -18V104" stroke={sel?green:i<4?'#3369a0':'#44515a'} strokeWidth="4"/>
+ <rect width="79" height="89" rx="4" fill={i>0&&i!==4?'#303b44':'url(#shell)'} stroke={sel?'#008953':ink} strokeWidth={sel?6:1}/>
+ {[11,78].flatMap(b=>[13,31,49,67].map(a=><g key={a+b*10}><circle cx={a} cy={b} r="6" fill="#9ea8ae" stroke={ink}/><path d={'M'+(a-3)+' '+(b+3)+'l6 -6'} stroke={ink}/></g>))}
+ <rect x="7" y="25" width="65" height="25" fill="#fff"/><text x="39" y="45" textAnchor="middle">{name}</text>
+ <rect x="12" y="55" width={i<4?10:48} height="10" fill={i<4?'#5ad381':i===4?'#1875ad':'#cd7429'}/>
+ </g>})}
+<g onClick={()=>change(1)} style={{transformOrigin:'43px 0',transform:v?'scaleX(.07)':'',transition:'transform .5s',cursor:'pointer'}}>
+<rect x="43" y="10" width="444" height="343" rx="5" fill="url(#shell)" stroke="#8998a3" strokeWidth="4"/>
+<rect x="432" y="148" width="16" height="80" rx="6" fill={ink}/><text x="149" y="151">PUMP STATION</text>
+</g>
+<text x="24" y="395">{parts[v]} · {functions[v]}</text>
+</>}
+function Rack({v,mode}:{v:number;mode:number}){
+const di=v>0,output=v===1
+return <>
+{['Start · 24 V','DI · light across gap','CPU · copy Start','DO · switch','K2 · 24 V coil'].map((name,i)=>{
+const live=i===0?di:i===1?di:output
+return <g key={name} transform={'translate(0 '+(37+80*i)+')'}>
+<rect x="110" y="-25" width="324" height="55" fill={live?'#c2efdb':'white'} stroke={ink} strokeWidth="2" rx="5"/>
+<circle cx="140" cy="2" r="11" fill={live?green:'#bcc6ce'}/>
+<text x="164" y="8">{name}</text>{i<4&&<Wire d="M274 30V55" on={live}/>}
+</g>})}
+{mode>1&&<><text x="20" y="125">In 0</text><text x="20" y="284">Out 0</text><text x="20" y="365">A1</text><text x="450" y="365">A2</text></>}
+</>}
 function picture(card:FieldCard,v:number,change:(i:number)=>void){
 const {scene,mode}=card
 if(scene==='drive'||scene==='valve')return <Drive v={v} mode={mode} valve={scene==='valve'}/>
 if(scene==='starter'||scene==='print')return <Starter v={v} print={scene==='print'}/>
+if(scene==='rack')return <Rack v={v} mode={mode}/>
+if(scene==='cabinet')return <Cabinet v={v} change={change}/>
 return <Protection v={v} mode={mode}/>
 }
 export function Field({card,onPass}:{card:FieldCard;onPass:(sol:boolean)=>void}){

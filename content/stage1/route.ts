@@ -70,6 +70,24 @@ lab('starter',1,'Prove where the sound comes from',`Start M1. Simulate a fault t
 
 Each fault button starts a separate trial with S1 held.`,'Release|Press S1|Trip F2|Open Q1',[1,3,2,0],'Press S1, open Q1, trip F2, then release. Compare the rectangle on the left with the circle on the right.')
 ]),
+lesson(12,'s1.1.1','The box between Start and K2',[
+lab('rack',0,'Follow the little green lights',`Yesterday the operator wanted jog. Today she wants one tap to keep the pump running. You could move a wire. Or you could put this rack between Start and K2 and change the instructions inside it.
+
+The white supply feeds a **programmable logic controller**, or **PLC**. Find the processor marked **CPU**. PWR means it has power.
+
+Try Start. The **DI** card reads digital inputs. The **DO** card switches digital outputs. Look for an LED on each.`,'Release|Start'),
+lab('rack',1,'Where the copper stops',`Inside this input, current lights a tiny emitter. On the other side of a gap a receiver sees the light. That gives the processor electrical **isolation** from the field wire.
+
+The processor asks an output transistor to switch the coil. Select **Input only**. A lit input LED doesn’t promise an output. The processor gets a say in between.`,'Release|Start|Input only'),
+ask('12a','The Start light comes on. Which part decides whether K2 should follow?',['DI','CPU','The supply'],1,'DI reports a signal. The CPU runs the rule.'),
+lab('rack',2,'One screw, one light',`A single signal on a card is a **channel**. Our first one is numbered zero. On the drawing, the DI box represents the input card. Start feeds 24 V into In 0. Its common returns to 0 V.
+
+Follow Out 0 to A1 of K2. A2 goes to 0 V. Try Start. The line through the CPU shows information passing between cards. The output draws its coil current from the 24 V supply.`,'Release|Start|Input only'),
+lab('cabinet',1,'Open the cabinet',`Click the door. Pick each unit inside. The identification strip on the front matches the name under the drawing.
+
+Find the rail with the processor. Now look one rail down. A change to the instructions leaves all that motor wiring in place.`,'Door|Supply|CPU|DI|DO|Q1|K2|F2|Strip'),
+lab('rack',2,'Prove the output follows',`The starter has been changed to jog. First give the input a signal with the output inhibited. Then let the controller pass Start through to K2. Release the button and check both lights go out.`,'Release|Start|Input only',[2,1,0],'Choose Input only, Start, then Release. Follow the green path one card at a time.')
+]),
 ]
 export function route():Substage[]{
 const groups=[['field','Power and motion',0,3],['control','Inside the controller',3,9],['logic','From wires to logic',9,13],['code','Structured Text',13,17],['process','The lift station',17,22]] as const

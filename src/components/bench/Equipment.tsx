@@ -63,6 +63,14 @@ function assemble(canvas: HTMLCanvasElement, d: Device | Model, marked: boolean,
  for(const sign of [-1,1]){add(cyl(2.12,3,gold,'x',[4*sign,-2.5,0],6),cyl(1.49,.12,dark,'x',[5.53*sign,-2.5,0]));screw(sign*2.35,-2.56,2,.34)}
  badge('24 V DC',0,3.1,2.4,4.7,1.1);badge('→',0,-2.5,2.1,2.5,1.3)
 }else
+if(d==='rack'){
+ const rack=miniPlc(body,[1,0,0],['Start','Stop','AUX'],['K2','Lamp'])
+ rack.g.scale.setScalar(.51)
+ add(box(4,9,5,white,[-10,0,0]))
+ badge('24 V',-10,.6,2.6,3,.94)
+ for(const s of [-1,1])for(const x of [-11,-10,-9])screw(x,s*3.77,2.55,.29)
+ animate=t=>{rack.di.set(0,t>.3);rack.dq.set(0,t>.7)}
+}else
 if(d==='protection'){
     rail(22,-3)
     const blue=mat('#1269a0')
