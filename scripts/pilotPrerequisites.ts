@@ -11,6 +11,7 @@ const terms: Record<string,RegExp>={
  fieldColumn:/field column/i,copyColumn:/copy column/i,permission:/permission/i,healthySignal:/healthy signal/i,
  invertTool:/slash tool|\*\*\/\*\*/,injectBreak:/break wire/i,insertRung:/\+ Rung/,removeRung:/− Rung/,moveRung:/move rung/i,commentRung:/comment/i,undo:/undo/i,redo:/redo/i,
  previousValue:/previous value/i,doubleWrite:/double write/i,modeSelect:/\bJOG\b/,feedbackLamp:/LAMP_RUN/,
+ faultLamp:/LAMP_FAULT/,startTag:/\bSTART\b/,stopTag:/\bSTOP\b/,motorTag:/\bMOTOR\b/,
 };
 const names=new Set(pilotPlan.flatMap(rows=>rows.flatMap(row=>row.split('>')[1]?.split(' ')??[])));
 export function checkPilot(lessons:Lesson[],known:Set<string>,fail:(where:string,msg:string)=>void){

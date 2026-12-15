@@ -177,6 +177,23 @@ lab('rungs','[PB1] (H1)\n\n[PB2] (H1)','PB1 PB2 H1',`Repair the two-table panel.
 Try a handover. Hold PB1, add PB2, then release PB1. The light should stay on until the last packer lets go.`,'panel',true)
 ]),
 
+lesson(11,'One pump, two ways to start it',[
+read('How far should one press take you?',`At the wash tank you tap **START**, let go and walk away while the pump fills it. On the test stand you want the pump to turn only while your finger is down. The little selector chooses between those jobs. Its tag is **JOG**. It reads 0 in Run and 1 in Jog.
+
+**MOTOR** asks contactor K1 to pull in. Its own contact in the program can carry that request after you let go. Where would you put a test of JOG to take away just that holding path?
+
+**STOP** and the overload contact **OL** both read 1 while closed. Either can take the request away.
+
+Look for K1’s flag. When K1 pulls in, its auxiliary contact **AUX** closes. We’ll use that reply to light **LAMP_RUN**. The red **LAMP_FAULT** tells us OL has opened.`),
+lab('rungs','[START] --- [STOP] [OL] (MOTOR)\n[MOTOR] [/JOG] +.\n\n[AUX] (LAMP_RUN)','START STOP JOG OL AUX MOTOR LAMP_RUN',`Run the simulation. Click START once to press and again to release. Watch K1’s flag and the reading beside AUX. Now click JOG. Which path did you just take away?
+
+Try START again in Jog. Click OL to trip the overload while START is down. Release START before you restore OL.`,'wiredStarter'),
+quiz('K1 hasn’t pulled in yet. MOTOR reads 1 but AUX still reads 0. What should the green lamp say?',['On, because START was pressed','Off, until K1 replies','On, because OL is closed'],1,'MOTOR tells you what the PLC asked for. AUX tells you the contactor moved. Even that doesn’t prove water is flowing.'),
+lab('rungs','[START] --- [STOP] [OL] (MOTOR)\n[MOTOR] [JOG] +.\n\n[MOTOR] (LAMP_RUN)','START STOP JOG OL AUX MOTOR LAMP_RUN',`The pump holds in the wrong mode. Correct the lower test so a tap works in Run and a release stops it in Jog.
+
+The lamp also comes from the request. Change its contact so the driver sees the reply from K1. Take single steps after pressing START to catch the difference.`,'wiredStarter')
+]),
+
 // next lesson
 ]
 export const pilot:Substage[]=[

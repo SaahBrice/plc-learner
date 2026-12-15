@@ -37,3 +37,13 @@
 .workshop .ld-warn {font-size:15px;margin-top:1px;padding:3px}
 .workshop .ld:has(.ld-comment) .ld-svg {zoom:.8}
 .workshop .ld:has(.ld-comment) :is(.ld-val,.ld-tag) {font-size:19px}
+.work-starter {position:relative;text-align:center}
+.work-starter .button-view canvas {height:166px}
+.work-starter .button-view div {padding:2px 6px}
+.work-starter strong {position:absolute;top:3px;left:6px;color:#21384a;background:#ffffffd9;border-radius:4px;padding:3px}
+.work-starter svg{max-height:150px}
+.workshop .minilab-grid:has(.work-starter){grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}
+.workshop .ld-props-where{letter-spacing:0}
+.workshop .minilab-grid:has(.work-starter)  input.ld-input {width:136px!important}
+.workshop .work-panel:has(.work-starter) {gap:3px}
+.workshop .work-panel:has(.work-starter) .work-signals>div {padding:1px}

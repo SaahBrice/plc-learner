@@ -1,15 +1,26 @@
+import {lazy,Suspense} from 'react';
+import {initial} from '../../../content/station';
+import {Section} from '../bench/Sections';
 import type { BasePlant } from '../../../engine/plant';
 import type { Palette } from '../../../content/stage2/pilotLedger';
 import type { Sim } from '../../lib/sim';
 import { PlantView } from '../plant/PlantView';
 import './workshop.css';
 
+const Equipment=lazy(()=>import('../bench/Equipment'));
 export function WorkshopPanel({sim,names,palette}:{sim:Sim;names:string[];palette:Palette}){
  const plant=sim.plant as BasePlant;
  const panel=plant.def.id==='panel', field=plant.inputs(), faults=plant.faults()
  const sample=!['cells','paths'].includes(palette)
  const inputs=names.filter(n=>n in field)
  return <div className="work-panel">
+ {!panel&&<div className="work-starter">
+ <Suspense fallback="Loading K1…">
+ <Equipment device="contactor" marked={false} active={!!field.AUX} held={false} lit={false}
+ fallback={<Section device="contactor" s={{...initial,run:!!field.AUX}} lit={false}/>}/>
+ </Suspense>
+ <strong>K1 · {field.AUX?'pulled in':'released'}</strong>
+ </div>}
  {panel&&<PlantView plant={plant} onOperate={sim.operate}/>}
  {inputs.includes('PB3')&&<div className="work-contact">
  <strong>PB3 · NC</strong>

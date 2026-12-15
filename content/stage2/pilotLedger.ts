@@ -30,7 +30,7 @@ export const pilotPlan=[
  // 1D. Order, duplicate writes, mode selection and project.
  ['assignment image>insertRung removeRung moveRung commentRung undo redo','moveRung>previousValue','previousValue','previousValue'],
  ['assignment>doubleWrite','doubleWrite','doubleWrite','doubleWrite'],
- ['jog holding OL>modeSelect feedbackLamp','modeSelect','modeSelect','modeSelect feedbackLamp'],
+ ['jog holding OL AUX>modeSelect feedbackLamp faultLamp startTag stopTag motorTag','modeSelect','modeSelect','modeSelect feedbackLamp'],
  ['doubleWrite modeSelect','modeSelect','modeSelect doubleWrite feedbackLamp','doubleWrite','invertTool','previousValue']
 ];
 export function pilotRows(n:number):NonNullable<Lesson['concepts']>{

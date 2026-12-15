@@ -38,7 +38,7 @@ export function MiniLab({ palette, plantId, value, onChange, show, faults, actio
   // read-only code with long lines would be clipped beside the plant: put the plant underneath
   const stacked = !palette && ( !!plantDef.diagram || (!onChange && value.lang === 'st' && Math.max(...value.code.split('\n').map((l) => l.length)) > 52));
   const live =
-    value.lang === 'ladder' && rt && compiled.program?.lang === 'ladder' && !compiled.stale
+    value.lang === 'ladder' && rt && (!palette || rt.time > 0) && compiled.program?.lang === 'ladder' && !compiled.stale
       ? { traces: (compiled.program as CompiledLadder).lastTrace, read: (r: string) => rt.read(r) }
       : undefined;
 
