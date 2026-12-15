@@ -57,6 +57,7 @@ export function LessonPage() {
     <LessonPlayer
       key={`${id}:${attempt}`}
       cards={lesson.cards}
+      route={loc.sub.id.startsWith('s2.ld.')}
       startAt={Number(search.get('card')) || 0}
       title={`${loc.sub.title} · ${lesson.title}`}
       onExit={() => nav('/')}

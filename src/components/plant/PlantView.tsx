@@ -39,11 +39,11 @@ function useViewMode(key: string, dflt: string): [string, (m: string) => void] {
   ];
 }
 
-export function PlantView({ plant, onOperate }: PlantViewProps) {
+export function PlantView({ plant, onOperate, inspection }: PlantViewProps & {inspection?:boolean}) {
   const V = plant.def.diagram ? WiredView : VIEWS[plant.def.id];
   const V3 = IDS_3D.has(plant.def.id) || plant.def.diagram ? Plant3D : undefined;
   const wired = !!plant.def.diagram;
-  const [mode, setMode] = useViewMode(wired ? 'plc.wiredView' : 'plc.plantView', wired ? '2d' : '3d');
+  const [mode, setMode] = useViewMode(inspection ? 'plc.inspectionView' : wired ? 'plc.wiredView' : 'plc.plantView', wired && !inspection ? '2d' : '3d');
   const flat = V ? <V plant={plant} onOperate={onOperate} /> : <div className="pv-missing">No drawing for {plant.def.title}</div>;
   return (
     <div className="pv">

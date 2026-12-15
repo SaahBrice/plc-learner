@@ -1,3 +1,6 @@
+import {replay} from './checkedScenarios';
+import {checkRoute,checkSaved} from './checkRoute';
+import {units} from '../content/stage2/units';
 import {answers,checkStation,setups} from '../content/station';
 import { firstFailure, jobs } from '../content/bench';
 import { checkPilot } from './pilotPrerequisites';
@@ -29,11 +32,13 @@ const fail = (where: string, msg: string) => {
 };
 
 const foundations=prerequisites(allLessons.filter(l => l.id.startsWith("s1.")), fail);
-const workshop = course.flatMap(s=>s.substages).filter(s=>s.module).flatMap(s=>s.lessons);
+const workshop = course.flatMap(s=>s.substages).filter(s=>s.module?.startsWith('Module 1 ·')).flatMap(s=>s.lessons);
 for(const lesson of allLessons) {
   if ((lesson.id.startsWith('s2.edit.') || lesson.id === 's2.2.3') && !workshop.includes(lesson)) fail(lesson.id,'missing module heading');
 }
 checkPilot(workshop, foundations, fail);
+checkRoute(units,foundations,fail);
+checkSaved(allLessons,fail);
 const ids = new Set<string>();
 const seen = (id: string, where: string) => {
   if (ids.has(id)) fail(where, `duplicate id ${id}`);
@@ -110,7 +115,6 @@ function checkCard(card: Card, where: string) {
       for (const s of a.steps) for (const n of [...a.inputs, ...a.outputs]) if (!(n in s.field) || !(n in s.image)) fail(where, `scan step is missing ${n}`);
   }
   if (card.type === 'quiz') {
-    seen(card.id, where);
     const q = card.quiz;
     if (q.kind === 'mcq') {
       if (q.answer < 0 || q.answer >= q.options.length) fail(where, 'mcq answer index out of range');
@@ -138,7 +142,6 @@ function checkCard(card: Card, where: string) {
     }
   }
   if (card.type === 'exercise') {
-    seen(card.id, where);
     const ex = card.exercise;
     if (!PLANTS[ex.plant]) return fail(where, `unknown plant ${ex.plant}`);
     if (ex.starter.lang !== ex.solution.lang) fail(where, 'starter and solution are in different languages');
@@ -172,7 +175,9 @@ for (const lesson of allLessons) {
   if (lesson.cards.length < 3) fail(lesson.id, 'lesson has fewer than 3 cards');
   lesson.cards.forEach((card, i) => {
     try {
-      checkCard(card, `${lesson.id} card ${i + 1}`);
+      const location = `${lesson.id} card ${i + 1}`;
+      if(card.type==="quiz" || card.type==="exercise")seen(card.id,location);
+      replay(card,()=>{const before=errors;checkCard(card,location);return errors===before});
     } catch (e) {
       fail(`${lesson.id} card ${i + 1}`, (e as Error).message);
     }

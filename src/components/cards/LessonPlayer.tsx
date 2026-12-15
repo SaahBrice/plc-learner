@@ -1,3 +1,4 @@
+import {MachineCard} from './MachineCard';
 import { Field } from '../bench/Field';
 import { Station } from '../bench/Station';
 import { Bench } from '../bench/Bench';
@@ -14,6 +15,7 @@ import { AnimationCard, SchematicCard, CautionCard, ProgramCard, TextCard, TipCa
 export interface LessonOutcome { mistakes: string[]; usedSolution: boolean; stars: number }
 
 interface Props {
+  route?:boolean;
   cards: Card[];
   title: string;
   onExit: () => void;
@@ -22,7 +24,7 @@ interface Props {
   startAt?: number; // jump straight to a card (URL ?card=N), handy for review
 }
 
-export function LessonPlayer({ cards, title, onExit, onFinish, onItemResult, startAt = 0 }: Props) {
+export function LessonPlayer({ route, cards, title, onExit, onFinish, onItemResult, startAt = 0 }: Props) {
   const [queue, setQueue] = useState<number[]>(() => cards.map((_, i) => i));
   const [pos, setPos] = useState(() => Math.max(0, Math.min(startAt, cards.length - 1)));
   const [done, setDone] = useState<Record<number, boolean>>({}); // position -> completed
@@ -70,6 +72,7 @@ export function LessonPlayer({ cards, title, onExit, onFinish, onItemResult, sta
 
   const body = useMemo(() => {
     switch (card.type) {
+      case 'machine': return <MachineCard {...card}/>;
       case 'field': return <Field card={card} onPass={sol => { if(sol) setUsedSolution(true); setDone(d => ({...d, [pos]: true})); }} />;
       case 'station': return <Station card={card} onPass={sol => { if(sol) setUsedSolution(true); setDone(d => ({...d, [pos]: true})); }} />;
       case 'bench': return <Bench card={card} onPass={sol => { if(sol) setUsedSolution(true); setDone(d => ({...d, [pos]: true})); }} />;
@@ -84,15 +87,15 @@ export function LessonPlayer({ cards, title, onExit, onFinish, onItemResult, sta
     }
   }, [pos, cardIdx]);
 
-  const wide = card.type==='field' || card.type==='station' || card.type === 'bench' || card.type === 'exercise' || card.type === 'animation' || card.type === 'program' || card.type === 'schematic' || (card.type === 'quiz' && (card.quiz.kind === 'predict' || card.quiz.kind === 'pick'));
+  const wide = card.type==='machine'||card.type==='field' || card.type==='station' || card.type === 'bench' || card.type === 'exercise' || card.type === 'animation' || card.type === 'program' || card.type === 'schematic' || (card.type === 'quiz' && (card.quiz.kind === 'predict' || card.quiz.kind === 'pick'));
 
   const workshop = cards.some(c => {
     const src = c.type === 'exercise' ? c.exercise.starter : c.type === 'program' ? c.src : null;
     return src?.lang === 'ladder' && src.palette;
   });
-  const foundations = workshop || cards.some(c => c.type === 'field') || location.pathname.includes('/lesson/s1.');
+  const foundations = route || workshop || cards.some(c => c.type === 'field') || location.pathname.includes('/lesson/s1.');
   return (
-    <div className={`player${foundations ? ' foundations' : ''}${workshop ? ' workshop' : ''}`}>
+    <div className={`player${route?' route':''}${foundations ? ' foundations' : ''}${workshop ? ' workshop' : ''}`}>
       <div className="player-top">
         <button className="icon-btn" onClick={onExit} title="Leave lesson">✕</button>
         <div className="player-title">{title}</div>

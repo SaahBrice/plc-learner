@@ -1,0 +1,182 @@
+{
+  "2A": [
+    "From the drawing to ladder",
+    "Locate the device",
+    "Match the starter cabinet to two sheets"
+  ],
+  "2B": [
+    "From the drawing to ladder",
+    "Follow a reference",
+    "Read path numbers and the contact list under a coil"
+  ],
+  "2C": [
+    "From the drawing to ladder",
+    "Translate one path",
+    "Meet the oven fan, heater and selector at the cabinet"
+  ],
+  "3A": [
+    "Memory",
+    "Seal-in",
+    "Trace the first scan after Start"
+  ],
+  "3B": [
+    "Memory",
+    "Set and Reset coils",
+    "Add a local Boolean and set an inspection flag"
+  ],
+  "3C": [
+    "Memory",
+    "Function-block instances",
+    "Follow a stateful call as a C struct plus update function"
+  ],
+  "3D": [
+    "Memory",
+    "Latch priority",
+    "Connect SR and trace both requests together"
+  ],
+  "3E": [
+    "Memory",
+    "Loss of power",
+    "Cut the simulated field supply while the PLC stays on"
+  ],
+  "4A": [
+    "Edges",
+    "One object, many scans",
+    "Move a carton through the entry and exit eyes"
+  ],
+  "4B": [
+    "Edges",
+    "Rising events",
+    "Place a P contact and watch its one-scan result"
+  ],
+  "4C": [
+    "Edges",
+    "Falling events",
+    "Follow the trailing edge with an N contact"
+  ],
+  "4D": [
+    "Edges",
+    "Occupancy",
+    "Add and subtract once with arithmetic boxes"
+  ],
+  "4E": [
+    "Edges",
+    "One press, one decision",
+    "Store a pulse once for a two-state light"
+  ],
+  "5A": [
+    "Timers",
+    "Timing at the panel",
+    "Turn a timer relay dial and watch its contact"
+  ],
+  "5B": [
+    "Timers",
+    "TON",
+    "Connect IN and PT, then read ET and Q"
+  ],
+  "5C": [
+    "Timers",
+    "TOF",
+    "Follow a fan after the heat request ends"
+  ],
+  "5D": [
+    "Timers",
+    "TP",
+    "Trigger a pulse and release the button early"
+  ],
+  "5E": [
+    "Timers",
+    "Coordinating timers",
+    "Pass one timer’s result to a second instance"
+  ],
+  "6A": [
+    "Counters",
+    "CTU",
+    "Follow one carton into CU and watch CV"
+  ],
+  "6B": [
+    "Counters",
+    "CTD",
+    "Load a rivet magazine and follow CD"
+  ],
+  "6C": [
+    "Counters",
+    "CTUD",
+    "Trace simultaneous arrival and departure"
+  ],
+  "6D": [
+    "Counters",
+    "Batch handover",
+    "Decide where a carton becomes part of a pallet"
+  ],
+  "7A": [
+    "Interlocks and motion",
+    "Opposing directions",
+    "Inspect the gate, its limits and the paired contactors"
+  ],
+  "7B": [
+    "Interlocks and motion",
+    "A reversal request",
+    "Separate direction requests from output permissions"
+  ],
+  "7C": [
+    "Interlocks and motion",
+    "Missing confirmation",
+    "Compare an auxiliary and a mirror contact on the physical pair"
+  ],
+  "7D": [
+    "Interlocks and motion",
+    "Warning before motion",
+    "Start a warning from a stored request"
+  ],
+  "7E": [
+    "Interlocks and motion",
+    "Star-delta",
+    "Match the motor terminal board and three contactors to the drawing"
+  ],
+  "8A": [
+    "E-stop and fail-safe behaviour in simulation",
+    "Independent stop path",
+    "Inspect the mixer, mushroom, guard and safety relay"
+  ],
+  "8B": [
+    "E-stop and fail-safe behaviour in simulation",
+    "Fault acknowledgement",
+    "Reproduce an intermittent overload"
+  ],
+  "8C": [
+    "E-stop and fail-safe behaviour in simulation",
+    "Healthy signals",
+    "Compare the guard signal with a broken conductor"
+  ],
+  "9A": [
+    "Troubleshooting",
+    "Voltage",
+    "Put two probes on the simulated bench and identify the reference"
+  ],
+  "9B": [
+    "Troubleshooting",
+    "Continuity",
+    "Select continuity on the isolated virtual bench"
+  ],
+  "9C": [
+    "Troubleshooting",
+    "Wiring or program",
+    "Compare input, command, feedback and movement on a hidden mixer fault"
+  ],
+  "10A": [
+    "Yard gate checkpoint",
+    "Specification",
+    "Walk the gate, beam, limits and warning beacon"
+  ],
+  "10B": [
+    "Yard gate checkpoint",
+    "Controller",
+    "Integrate movement, warning and fault handling"
+  ],
+  "10C": [
+    "Yard gate checkpoint",
+    "Commissioning",
+    "Run the nominal cycle and record the evidence"
+  ]
+}

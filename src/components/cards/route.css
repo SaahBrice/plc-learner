@@ -1,0 +1,26 @@
+.inspect-machine{display:grid;grid-template-columns: minmax(270px,32%) 1fr;gap:22px;align-items:start}
+.inspect-machine .md {font-size:18px;line-height:1.55}
+.inspect-machine .pv{max-width:900px}
+.route .player-stage.wide{max-width:1520px}
+.route :is(.sch-sheet,.pv-wired,.ld-scroll,.live-sch) {max-width:100%;overflow:auto}
+.route :is(.sch-svg text,.sch-mirror text,.p3-tag,.p3-bar button,.pv-mode button,.ld-tag,.ld-val,.anim-step-no,.live-sch-hint,.pick-count,.btn,.ex-review,.sol-head,.ld-comment,.ld button,.ld span,.ld input,.ld select){font-size:15px}
+.route .sch-mirror text{font-size:14px}
+.route .card-program>.md p{margin-bottom:7px}
+.route .card-program>.md {line-height:1.35}
+.route .player-stage:has(.pick){max-width:1440px}
+.route .quiz:has(.pick){display:grid;grid-template-columns:30% minmax(0,1fr);column-gap:18px;align-content:start;grid-template-rows:auto auto auto 1fr}
+.route .quiz>.pick{grid-area:1/2/6/3;min-width:0;max-height:calc(100dvh - 166px);overflow:auto}
+.route .quiz:has(.pick)>:not(.pick){grid-column:1;align-self:start}
+.route .live-sch{max-height:calc(100dvh - 267px)}
+.route .sch-sheets{justify-content:safe center}
+.route .inspect-machine .pv-wired{max-height:calc(100dvh - 235px)}
+.route .ex-brief li{margin-bottom:6px}
+.route .ex-brief ul{padding-left:20px}
+.route .exercise .ex-brief p{margin-bottom:8px}
+.route .minilab-plant .pv-wired {overflow:auto}
+.route .minilab-plant .pv-wired .sch-svg{max-width:none}
+.route .minilab-plant .pv-wired .sch-sheet {flex:none}
+.route .minilab-plant .pv-wired .sch-sheets {justify-content:start}
+@media(max-width:900px){
+ .inspect-machine,.route .quiz:has(.pick){display:block}
+}
