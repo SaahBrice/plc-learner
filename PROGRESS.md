@@ -135,3 +135,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] Lesson 27 · Scale raw counts to litres and test float fallback. Checked content, TypeScript, Vitest and browser layouts at 1280 × 840 and 1500 × 1000.
 - [x] Lesson 28 · Retain trip history and test the starter after a power cycle. Checked content, TypeScript, Vitest and browser layouts at 1280 × 840 and 1500 × 1000.
 - [x] Lesson 29 · Commission the lift station through storm and signal loss. Checked content, TypeScript, Vitest and browser layouts at 1280 × 840 and 1500 × 1000.
+- [x] Lesson 30 · Diagnose and restore three faults on the live lift station. Checked content, TypeScript, Vitest and browser layouts at 1280 × 840 and 1500 × 1000.

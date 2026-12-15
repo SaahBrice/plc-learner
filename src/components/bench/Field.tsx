@@ -1,3 +1,4 @@
+import {diagnostic} from '../../../content/stage1/mission'
 import {lazy,Suspense,useState,useEffect} from 'react'
 import {cue,machineVoice,useAudible} from '../../lib/audio/sound'
 import {Markdown} from '../../lib/Markdown'
@@ -273,7 +274,7 @@ if(scene==='syntax')return <Syntax v={v} lines={card.lines!}/>
 if(scene==='level')return <Level v={v} mode={mode}/>
 return <Protection v={v} mode={mode}/>
 }
-export function Field({card,onPass}:{card:FieldCard;onPass:(sol:boolean)=>void}){
+function Demonstration({card,onPass}:{card:FieldCard;onPass:(sol:boolean)=>void}){
 const [v,set]=useState(0),[past,record]=useState<number[]>([]),[hint,reveal]=useState(false),[playing,play]=useState(false)
 const {goal,scene,controls,mode}=card
 const done=!!goal&&past.length===goal.length
@@ -294,4 +295,26 @@ return <section className="bench field"><h2>{card.title}</h2><div className="ben
 </div><div><Markdown>{card.body}</Markdown>
 {goal&&<><div className="state" role="status">{done?'Test passed':past.length?'Step '+past.length+' of '+goal.length+' complete':'Start the test · '+goal.length+' steps'}</div><div className="bench-row"><button onClick={()=>reveal(true)}>See solution</button></div>{hint&&<Markdown>{card.solution!}</Markdown>}</>}
 </div></div></section>
+}
+function Repair({card,onPass}:{card:FieldCard;onPass:(sol:boolean)=>void}){
+const [job,call]=useState(0),[cleared,fix]=useState<number[]>([]),[hint,show]=useState(false),[message,report]=useState('')
+const state=diagnostic(job,cleared)
+function choose(i:number){
+ const next=diagnostic(job,[...cleared,i])
+ if(JSON.stringify(next.readings)===JSON.stringify(state.readings)){report('No change. Compare command, delivery and the measured level.');cue('retry');return}
+ fix([...cleared,i]);cue(next.solved?'correct':'tick')
+ report(next.solved?job===2?'Test passed':'Restored. Compare the readings before taking the next call.':'One fault cleared. Check the other inputs.')
+ if(next.solved&&job===2)onPass(hint)
+}
+return <section className="bench field"><h2>Call {job+1} of 3 · {['Missing measurement','No delivery','Two broken signals'][job]}</h2><div className="bench-layout"><div>
+<svg viewBox="0 0 530 350"><rect width="530" height="350" rx="14" fill={ink}/>
+{state.readings.map(([label,value],i)=><g key={label} transform={'translate(0 '+(37+i*46)+')'}><text x="25" fill="#e1edf6">{['Water after 1 s','Raw input','Upper float','Lower float','Pump command','Water delivery','Alarm'][i]}</text><text x="490" textAnchor="end" fill="#91f0ca">{value+(i===0?'%':'')}</text></g>)}</svg>
+<div className="bench-row">{card.controls.map((name,i)=><button key={i} disabled={state.solved||cleared.includes(i)} onClick={()=>choose(i)}>{name}</button>)}</div>
+</div><div><Markdown>{card.body}</Markdown>
+<p>Starting level · {[50,82,95][job]}%</p>
+<div role="status">{message}</div>
+<div className="bench-row">{state.solved&&job<2&&<button className="action" onClick={()=>{call(job+1);fix([]);report('')}}>Next call</button>}<button onClick={()=>show(true)}>See solution</button></div>{hint&&<Markdown>{card.solution!}</Markdown>}</div></div></section>
+}
+export function Field(props:{card:FieldCard;onPass:(sol:boolean)=>void}){
+return props.card.scene==='repair'?<Repair {...props}/>:<Demonstration {...props}/>
 }

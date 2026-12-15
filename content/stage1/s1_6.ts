@@ -2,7 +2,7 @@
 import { ramp, st } from '../helpers';
 import type { Substage } from '../types';
 
-const liftStation = st`
+export const liftStation = st`
   VAR
     level_pct : REAL;
     signal_ok : BOOL;

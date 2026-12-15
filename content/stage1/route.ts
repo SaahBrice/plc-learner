@@ -344,9 +344,18 @@ The inlet valve controls the usual feed. Rain can still enter with the valve shu
 The upper float sits at 90%. The lower one sits at 10%. If the transmitter cable breaks, those two switches are all you have left. What should the lamp tell the operator?`),
 ...old('6.1',1,2,3)
 ]),
+lesson(30,'s1.6.2','Three calls from the pit',[
+read('The electrician has your number',`A month later the operator calls. Before changing the program, write down what the controller sees and what it asks for. Then check what the water actually does.
+
+On the next card run the station in AUTO. Try each fault separately. A broken transmitter loop drives LEVEL_RAW to zero. A failed pump leaves the command intact. Watch the water for a second after each change.`),
+...old('6.2',1,2,3,4,5),
+{...lab('repair',1,'Restore the station',`You have three simulated service calls. Each trial runs the same lift-station program for one second from the stated starting level. AUTO is on. The inlet adds 4% per second while open. A working pump takes out 6%.
+
+Choose the repair that fits the evidence. Check the new readings. The last call has two faults. A working high float can keep the alarm on until the water drops below 90%.`,'Restore level loop|Restore pump|Restore low float',[0,1,2,0],'First restore the level loop. On the second call restore the pump. On the third, repair both the low float and the level loop.')}
+]),
 ]
 export function route():Substage[]{
 const groups=[['field','Power and motion',0,3],['control','Inside the controller',3,9],['logic','From wires to logic',9,13],['code','Structured Text',13,17],['process','The lift station',17,22]] as const
 const built=groups.map(([id,title,start,end])=>({id:'s1.'+id,title,desc:field.slice(start,end).map(l=>l.title).join(' · '),lessons:field.slice(start,end)}))
-return [...built,...original.map(s=>({...s,lessons:s.lessons.filter(l=>!field.some(f=>f.id===l.id))}))].filter(s=>s.lessons.length)
+return built
 }

@@ -27,7 +27,7 @@ const fail = (where: string, msg: string) => {
   console.log(`  ✗ ${where}: ${msg}`);
 };
 
-prerequisites(allLessons.filter(l => l.id.startsWith("s1.bench.") || l.concepts), fail);
+prerequisites(allLessons.filter(l => l.id.startsWith("s1.") || l.concepts), fail);
 const ids = new Set<string>();
 const seen = (id: string, where: string) => {
   if (ids.has(id)) fail(where, `duplicate id ${id}`);
