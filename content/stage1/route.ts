@@ -30,6 +30,29 @@ lab('protection',2,'Reproduce two service calls',`The first caller lost the coil
 
 Reproduce the first fault. Return the simulator to **Normal**, then reproduce the second. Normal starts a fresh test with the simulated fault removed.`,trips,[1,0,2],'Heavy load opens 95–96. Select Normal, then Short circuit to open Q1.')
 ]),
+lesson(10,'s1.field.10','Things that move',[
+lab('drive',0,'Start at the pipe',`Follow the pipe down to the round casing on the right. That’s the **pump**. The ribbed body on the left is its motor. Those ribs shed heat.
+
+Read the plate. The little wave means AC. The 3 tells you there are three phases. Each **phase** is a supply waveform, a third of a cycle behind the previous one. Here we have 400 V between phases.`,'Inspect'),
+lab('drive',1,'Watch the centre',`Switch on. Three sets of windings round the outside produce a rotating magnetic field. That field induces current in the centre piece. The turning piece is the **rotor**.
+
+The rotor follows the field a little behind its speed. The shaft turns a vaned wheel in the pump called the impeller. Water enters near its centre and leaves at the rim. We’ve slowed the view down.`,'Off|Run'),
+ask('10a','The shaft turns. Which part pushes the water?',['The cooling ribs','The impeller','The fixed windings'],1,'The vanes carry water out towards the casing.'),
+lab('drive',2,'Find the joint',`The bronze piece joining the shafts is a **coupling**. We’ve removed the guard in the model so you can see it.
+
+Look below. A circle with M and 3~ stands for the motor. The drawing calls this one **M1**. Follow the three leads from the contactor outlets to the circle. Start it, then drop K2.`,'Drop K2|Pick up K2'),
+lab('valve',0,'The other pipe just clicks',`The tank fills from a pipe that’s already under pressure. All we need is a way to let water through.
+
+Rotate this brass fitting. The arrow shows the intended flow direction. The black box above it contains a coil. Together they make a **solenoid valve**.`,'Inspect'),
+lab('valve',1,'Look under the plunger',`With the coil off, the spring pushes a seal onto the seat. The inlet ends there.
+
+Apply 24 V. Just like the relay armature, the iron plunger moves towards the winding. Now the pressure difference can drive water under the seal.`,'Coil off|Apply 24 V'),
+lab('valve',2,'A rectangle with a slash',`That slash identifies a solenoid on this drawing. The coil on this example has pins 1 and 2. A switched 24 V feed reaches 1. Pin 2 returns to 0 V.
+
+Find **Y1**, the tag beside the symbol. Switch off and watch which part seats the seal again.`,'Off|On'),
+ask('10b','Y1 has power but both sides of the valve are at the same pressure. What can you promise?',['A healthy plunger lifts.','The tank fills at full flow.'],0,'Opening the valve provides a path. Flow also needs a pressure difference.'),
+lab('valve',2,'Give the tank two short fills',`Water is waiting at the inlet. Y1 is closed with its coil off. Admit water twice, with a definite stop between fills. Leave the inlet shut.`,'Off|On',[1,0,1,0],'Select On, Off, On, Off. Each time current disappears the spring seats the seal.')
+]),
 ]
 export function route():Substage[]{
 const groups=[['field','Power and motion',0,3],['control','Inside the controller',3,9],['logic','From wires to logic',9,13],['code','Structured Text',13,17],['process','The lift station',17,22]] as const

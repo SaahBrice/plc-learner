@@ -52,7 +52,18 @@ function assemble(canvas: HTMLCanvasElement, d: Device | Model, marked: boolean,
     void held;
   };
   // Field equipment shares the same camera, lighting and orbit controls.
-  if(d==='protection'){
+  if(d==='drive'){
+ const paint=mat('#256795',.45,.27)
+ add(box(21,.62,8,grey,[0,-4.36,0]),cyl(3.47,8,paint,'x',[-5,0,0]),cyl(3.9,1.42,dark,'x',[-9.5,0,0]),box(4,2,4,paint,[-5,4,0]),cyl(.71,7,steel,'x',[1,0,0]),cyl(1.55,2,gold,'x',[1.4,0,0]),cyl(3.8,4,paint,'x',[6.5,0,0]),cyl(1.53,4,steel,'x',[10,0,0]),cyl(1.42,5,paint,'y',[6.5,3.8,0]),cyl(2.31,.67,steel,'y',[6.5,6.1,0]))
+ coolingFins(body,[-5,0,0],7.6,3.4,paint)
+ for(const x of [-7,-3,6])add(box(1.2,1.3,6,paint,[x,-3.6,0]))
+ badge('3~  400 V',-5,0,4,6,1.45)
+}else if(d==='valve'){
+ add(box(7,3.3,4,gold,[0,-2.5,0]),cyl(2.8,1.65,gold,'y',[0,-.58,0]),cyl(.95,7,steel,'y',[0,3,0]),box(5.1,4.6,4.6,dark,[0,3.1,0]),box(3.3,3.6,3.3,grey,[4,3.1,0]),cyl(1,2.4,grey,'x',[6.3,3,0]),cyl(.46,4,dark,'x',[9,3,0]))
+ for(const sign of [-1,1]){add(cyl(2.12,3,gold,'x',[4*sign,-2.5,0],6),cyl(1.49,.12,dark,'x',[5.53*sign,-2.5,0]));screw(sign*2.35,-2.56,2,.34)}
+ badge('24 V DC',0,3.1,2.4,4.7,1.1);badge('→',0,-2.5,2.1,2.5,1.3)
+}else
+if(d==='protection'){
     rail(22,-3)
     const blue=mat('#1269a0')
     for(const x of [-5,5]){
