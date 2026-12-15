@@ -154,6 +154,26 @@ function Input({v,mode,stop}:{v:number;mode:number;stop:boolean}){
  <text x="19" y="334">{mode===2?'%IX0.0 · ':''}LED {high?'on':'off'} · bit {Number(bit)}</text>
  {stop&&<text x="19" y="377">{(nc?bit:!bit)?'Run permitted':'Stop requested'}</text>}
  </>}
+function Rung({v,mode}:{v:number;mode:number}){
+const a=v===1||v===3,b=v>=2,pass=mode===3?!a:a,live=mode===1||pass||(mode===5&&b)
+function contact(x:number,y:number,closed:boolean,label:string,slash=false){
+ return <g transform={'translate('+x+' '+y+')'}>
+ <text x="-14" y="-45">{label}</text>
+ <path d={'M-13 -26V26M13 -26V26'+(slash?'M-23 27L23 -27':'')} stroke={closed?green:ink} strokeWidth="5"/>
+ <Wire d="M-70 0H-13 M13 0H70" on={closed}/>
+ </g>}
+return <>
+<text x="34" y="46">Left rail</text><text x="365" y="46">Right rail</text>
+<path d="M48 72V339M482 72V339" stroke={ink} strokeWidth="7"/>
+<Wire d="M48 161H121" on/>
+{mode>1?contact(191,161,pass,'S1',mode===3):<Wire d="M121 161H261" on/>}
+{mode===5&&<><Wire d="M97 161V284H121 M261 284H288V161" on={b}/>{contact(191,284,b,'S2')}</>}
+<Wire d="M261 161H360" on={live}/>
+{mode>3?<><text x="381" y="114">H1</text>
+<path d="M382 130Q349 161 382 192M408 130Q441 161 408 192" fill="none" stroke={live?green:ink} strokeWidth="5"/>
+<circle cx="395" cy="161" r="15" fill={live?'#efae2b':'#c6d0d5'}/><Wire d="M423 161H482" on={live}/></>:<Wire d="M360 161H482" on={live}/>}
+<text x="34" y="387">{mode===1?'Wire · left to right':(live?'Path passes':'Path blocked')}</text>
+</>}
 function picture(card:FieldCard,v:number,change:(i:number)=>void){
 const {scene,mode}=card
 if(scene==='drive'||scene==='valve')return <Drive v={v} mode={mode} valve={scene==='valve'}/>
@@ -163,6 +183,7 @@ if(scene==='cabinet')return <Cabinet v={v} change={change}/>
 if(scene==='cycle')return <Cycle v={v}/>
 if(scene==='time')return <TimeChart v={v} mode={mode}/>
 if(scene==='input'||scene==='stopWire')return <Input v={v} mode={mode} stop={scene==='stopWire'}/>
+if(scene==='rungs')return <Rung v={v} mode={mode}/>
 return <Protection v={v} mode={mode}/>
 }
 export function Field({card,onPass}:{card:FieldCard;onPass:(sol:boolean)=>void}){

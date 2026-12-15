@@ -67,10 +67,12 @@ export function ExerciseCard({ id, exercise, onResult }: { id: string; exercise:
 
   return (
     <div className="exercise">
+      <div className="ex-brief">
       <div className="ex-head">
         <span className="ex-badge">Challenge</span>
       </div>
       <Markdown>{exercise.task}</Markdown>
+      </div>
 
       <MiniLab
         key={labKey}
@@ -109,6 +111,7 @@ export function ExerciseCard({ id, exercise, onResult }: { id: string; exercise:
         }
       />
 
+      <div className="ex-review">
       <AnimatePresence>
         {showHint && (
           <motion.div className="callout tip" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }}>
@@ -156,6 +159,7 @@ export function ExerciseCard({ id, exercise, onResult }: { id: string; exercise:
       </AnimatePresence>
 
       {res && <Results res={res} exercise={exercise} />}
+      </div>
     </div>
   );
 }

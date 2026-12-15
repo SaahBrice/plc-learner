@@ -166,6 +166,29 @@ This single input cannot detect every fault. The exercise simulates a process st
 ask('17b','Which case can hide a request to stop?',['A broken NC circuit','A broken NO circuit with one meaning stop'],1,'With the NO wire open the request can never reach the input.'),
 lab('stopWire',1,'Test a replacement Stop',`Choose the circuit that withdraws permission if a wire breaks. Prove it works when healthy, press the button, and then simulate the broken wire. Finish with the circuit restored and the button released.`,'NC healthy|NC pressed|NC break|NO healthy|NO pressed|NO break',[0,1,2,0],'NC healthy → NC pressed → NC break → NC healthy. A one permits running. Starting is a separate request.')
 ]),
+lesson(18,'s1.3.1','Turn the drawing sideways',[
+lab('rungs',1,'Two rails and a wire',`Take the two supply rails from our schematic. Turn the page until the positive rail stands on the left. Add another line between the rails and the picture starts to look like a **ladder**.
+
+Each horizontal line is a **rung**. In the controller we can try a bare wire. Green shows a logical path from left to right. There’s no physical current here.`,'Trace'),
+lab('rungs',2,'Put a question in the wire',`The two short bars ask whether S1 is on. Press S1. Green reaches the other side. The PLC calls a one **TRUE** and a zero **FALSE**.
+
+That’s a normally open ladder contact. It tests a stored bit. The metal contact out on the door could be either kind.`,'Released|Press S1'),
+lab('rungs',3,'Now add a slash',`Try the same press. The slash reverses the question. This normally closed test passes when the bit is zero.
+
+Think of a healthy NC Stop. Its bit is one. To let the path through while Stop is healthy you’d use the plain bars.`,'Released|Press S1'),
+lab('rungs',4,'Give the path a job',`The curved brackets are a ladder coil. Each scan writes the state arriving at the brackets into H1, the lamp command. Try both positions.
+
+You’ve just run a one-rung **program**. When the path goes grey the coil writes zero.`,'Released|Press S1'),
+lab('rungs',5,'Add a second route',`You once ran a wire around Start so K1 could keep itself on. Here a **parallel branch** gives a second switch the same chance to light H1.
+
+Either route works. In series you would need both. On the next panel H2, H3 and H4 are more lamps. PB1, PB2 and PB3 are its momentary push buttons and S1 to S3 are maintained switches.`,'Neither|S1|S2|Both'),
+ask('18a','A closed Stop circuit puts a one in memory. Which test passes it?',['Bars with a slash','Plain bars'],1,'The plain test passes a one, regardless of the construction of the button.'),
+read('Before you edit',`Click a cell. Press **C** for plain bars, **/** for a slashed pair, **W** for wire or **O** for a coil. Type the name above the rung. Delete clears the cell.
+
+For a second path, add a row with **+ Row**. **E** joins its right edge to the row above. **B** joins the left edge. Run starts repeated scans. Step does one.`),
+{...old('3.1',5)[0] as Extract<Card,{type:'program'}>,body:'Run this series circuit. Try both switches. Then move S2 onto a branch below S1 and check whether either switch can light H1 alone.'},
+...old('3.1',7)
+]),
 ]
 export function route():Substage[]{
 const groups=[['field','Power and motion',0,3],['control','Inside the controller',3,9],['logic','From wires to logic',9,13],['code','Structured Text',13,17],['process','The lift station',17,22]] as const

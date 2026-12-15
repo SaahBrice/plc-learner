@@ -29,7 +29,7 @@ export function MiniLab({ plantId, value, onChange, show, faults, actions, injec
   const record = useMemo(() => (show ?? []).filter((s) => !plantDef.io.some((p) => p.name === s)), [show, plantDef]);
   const sim = useSim(compiled.program, plantDef, { windowMs: 15000, record, inject });
   const rt = sim.rt;
-  const [showTiming, setShowTiming] = useState(true);
+  const [showTiming, setShowTiming] = useState(() => !location.pathname.includes("/lesson/s1."));
   const globals = plantDef.io.map((p) => ({ name: p.name, type: p.type, dir: p.dir, address: p.address, desc: p.desc }));
   const signals = show ?? plantDef.io.map((p) => p.name);
   // read-only code with long lines would be clipped beside the plant: put the plant underneath

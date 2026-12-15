@@ -2,3 +2,25 @@
 .field .bench-layout>div:first-child>svg:first-child{max-height:450px}
 .field .md{font-size:18px;line-height:1.45}
 .field .md p{margin-bottom:13px}
+@media(min-width:1100px){
+ .foundations :is(.player-top,.player-foot){padding-block:6px}
+ .foundations .player-stage{padding:14px 18px}
+ .foundations .player-stage.wide:has(.minilab){max-width:1510px}
+ .foundations .exercise{display:grid;grid-template-columns: minmax(310px,29%) minmax(0,1fr);grid-template-rows:auto 1fr;gap:8px 18px}
+ .foundations .exercise .ex-brief{font-size:16px;line-height:1.42;max-height:calc(100dvh - 186px);overflow:auto}
+ .foundations .exercise:has(.ex-review:not(:empty)) .ex-brief{max-height:32dvh}
+ .foundations .ex-review{grid-column:1;max-height:calc(68dvh - 167px);overflow:auto}
+ .foundations .exercise .minilab{grid-area:1/2/3/3;align-self:start;margin:0}
+ .foundations .minilab-grid{padding:8px;gap:9px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .foundations .minilab-bar{padding:6px;gap:4px}
+ .foundations .minilab-bar button{padding:7px 10px}
+ .foundations :is(.minilab-prog,.minilab-plant){max-height:calc(100dvh - 286px);overflow:auto}
+ .foundations .card-program>.md{font-size:17px}
+ .foundations .card-program :is(.minilab-prog,.minilab-plant){max-height:calc(100dvh - 356px)}
+ .foundations .minilab:has(.minilab-timing svg) .minilab-grid{display:none}
+ .foundations .minilab-timing{max-height:calc(100dvh - 340px);overflow:auto}
+ .foundations .ex-review .sol-head{flex-wrap:wrap}
+ .foundations .ex-review .callout{padding:10px;font-size:16px}
+ .foundations .anim-note{font-size:17px;padding:8px}
+ .foundations .anim-note-wrap,.foundations .anim-controls{margin-top:7px}
+}

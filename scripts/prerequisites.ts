@@ -102,7 +102,7 @@ export function prerequisites(lessons: Lesson[], fail: (where: string, msg: stri
       if (card.type === 'schematic') uses.add('schematic');
       if (card.type === 'program' || card.type === 'exercise') uses.add('program');
       if(text.includes('"lang":"st"')) uses.add('ST')
-      if(text.includes('"lang":"ld"')) uses.add('ladder')
+      if(text.includes('"lang":"ladder"')) uses.add('ladder')
       if(card.type==='field'){
         const {goal,controls,solution}=card
         if(goal && (!solution || !goal.length || goal.some(i=>!controls[i])))fail(where,'invalid practical task')
