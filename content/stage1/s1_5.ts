@@ -142,7 +142,7 @@ Good programs use tag names everywhere and addresses in exactly one place, the d
             task: `The operators of the sump pit want to see the water in **millimetres** and **litres**, not just percent. The pit is a square concrete box, **1.5 m × 1.5 m**, and the transmitter spans its full **2000 mm** depth.
 
 Compute, every scan:
-- **level_pct** (REAL): the level in percent, scaled from \`LEVEL_RAW\` as in lesson 1.4
+- **level_pct** (REAL): the level in percent, scaled from \`LEVEL_RAW\` with 5530 counts empty and 27648 full
 - **height_mm** (INT): the water depth in millimetres, 0–2000
 - **volume_l** (REAL): the volume of water in litres
 

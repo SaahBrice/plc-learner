@@ -314,6 +314,14 @@ On the next plot read current across the bottom and level up the side. The slope
 ...old('4.1',7,8),
 lab('level',2,'Separate an empty pit from a broken cable',`Show a healthy empty tank first. Then simulate a broken loop with water still in the tank. Restore a half-full reading. Leave the input at 12 mA.`,'Empty|Half|Full|Break|High fault',[0,3,1],'Empty → Break → Half. Only the broken wire gives zero current.')
 ]),
+lesson(27,'s1.4.2','How many litres are really in there?',[
+read('The tank is empty. The screen says 20%.',`Someone divided the reading by 27648. Try it with an empty tank. You get 5530 divided by 27648. There’s the missing fifth.
+
+Put the zero back where it belongs. Subtract 5530 from each reading. Full scale is now 27648 minus 5530, or 22118 counts.
+
+For percent, use **INT_TO_REAL(LEVEL_RAW - 5530) * 100.0 / 22118.0**. That gives you a fraction even when the tank is barely wet.`),
+...old('4.2',2,4,6,7),...old('5.1',8),...old('4.2',9)
+]),
 ]
 export function route():Substage[]{
 const groups=[['field','Power and motion',0,3],['control','Inside the controller',3,9],['logic','From wires to logic',9,13],['code','Structured Text',13,17],['process','The lift station',17,22]] as const
