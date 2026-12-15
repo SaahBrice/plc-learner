@@ -240,6 +240,23 @@ return <>
 <text x="36" y="290" fill="#a2c6de">Memory · step {v+1}/{lines.length}</text>
 <text x="36" y="347" fill="white">{values}</text>
 </>}
+function Level({v,mode}:{v:number;mode:number}){
+const ma=[4,12,20,0,21][v],pct=[0,50,100,50,50][v],valid=v<3
+return <>
+<rect x="32" y={251-pct*1.95} width="186" height={pct*1.95} fill="#8ecce7" className="part-slide"/>
+<path d="M32 44V251H218V44" stroke={ink} strokeWidth="7" fill="none"/>
+<text x="54" y="33">{pct}% water</text>
+<path d={'M218 185Q'+(218+pct*.78)+' 213 218 245'} fill="none" stroke={hot} strokeWidth="7"/>
+<text x="43" y="291">Diaphragm</text>
+<Wire d={v===3?'M247 210H290 M333 210H385':'M247 210H385'} on={ma>0}/>
+<rect x="365" y="69" width="144" height="197" rx="8" fill={ink}/><text x="396" y="113" fill="white">{ma} mA</text>
+<text x="391" y="178" fill="white">{mode===1?'Input':Math.round(ma*27648/20)}</text>
+<text x="385" y="224" fill="white">{mode===1?'current':'counts'}</text>
+{mode>1&&<><Wire d="M28 364H149 M223 364H342 M421 364H508" on={ma>0}/><circle cx="186" cy="364" r="37" fill="white" stroke={ink} strokeWidth="3"/><text x="167" y="371">LT1</text>
+<rect x="342" y="341" width="79" height="46" stroke={ink} strokeWidth="3" fill="white"/><text x="365" y="372">AI</text>
+<text x="26" y="346">24 V</text><text x="470" y="346">0 V</text><text x="123" y="335">+</text><text x="236" y="335">−</text>
+<text x="269" y="305" fill={valid?green:hot}>{valid?'In range':'Check signal'}</text></>}
+</>}
 function picture(card:FieldCard,v:number,change:(i:number)=>void){
 const {scene,mode}=card
 if(scene==='drive'||scene==='valve')return <Drive v={v} mode={mode} valve={scene==='valve'}/>
@@ -253,6 +270,7 @@ if(scene==='rungs')return <Rung v={v} mode={mode}/>
 if(scene==='switches')return <Switches v={v} mode={mode}/>
 if(scene==='eyes')return <Eyes v={v} mode={mode}/>
 if(scene==='syntax')return <Syntax v={v} lines={card.lines!}/>
+if(scene==='level')return <Level v={v} mode={mode}/>
 return <Protection v={v} mode={mode}/>
 }
 export function Field({card,onPass}:{card:FieldCard;onPass:(sol:boolean)=>void}){

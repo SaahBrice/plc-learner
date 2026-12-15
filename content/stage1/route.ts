@@ -295,6 +295,25 @@ In the next exercises, > and < work as in C. Add an equals sign to include the e
 fill('25a','Keep the fraction in a division by 10.','x := ___(n) / 10.0;',['INT_TO_REAL|int_to_real'],'Convert the numerator before the division.'),
 {type:'exercise',id:'s1.code.25.ex1',exercise:{plant:'panel',task:'This bench adds one carton per scan starting at 32766. Keep the count rising past 32767. Light H1 once the count reaches 32768 and leave it lit as counting continues.',starter:{lang:'st',code:'VAR n : INT := 32766; END_VAR\nn := n + 1;\nH1 := n >= 32768;'},solution:{lang:'st',code:'VAR n : DINT := 32766; END_VAR\nn := n + 1;\nH1 := n >= 32768;'},hint:'Check the width of n.',scenarios:[{name:'Across the boundary',steps:[{at:10,expect:{n:32767,H1:false}},{at:20,expect:{n:32768,H1:true}},{at:100,expect:{n:32776,H1:true}}]}]}}
 ]),
+lesson(26,'s1.4.1','An empty tank still draws current',[
+lab('level',0,'How much room is left?',`Both floats on the pit can be dry. Is there room for another tanker?
+
+Look at the threaded fitting under the round head. It sits near the bottom of an open tank. The weight of the water above it creates pressure. This **level transmitter** turns that pressure into a current. The module beside it measures milliamps.`,'Inspect'),
+lab('level',1,'Watch the thin wall',`Fill the tank. Pressure bends a thin diaphragm. Its movement is tiny, so we’ve exaggerated it. The electronics measure the deflection and adjust the current.
+
+Empty the tank. The reading stops at 4 mA. That gives us a live zero. A cable break would take us all the way to zero current.`,'Empty|Half|Full'),
+lab('level',2,'Only two wires',`The circle is our transmitter **LT1**. Supply positive goes to +. The − terminal feeds the analog input **AI**, which returns to zero. The same current powers the head and carries its reading around this **4–20 mA loop**.
+
+The card turns current into a whole number of **raw counts**. Our 0–20 mA card uses 0 to 27648. Empty gives 5530. We call that input LEVEL_RAW. Its address %IW0 means input word zero, a 16-bit value.`,'Empty|Half|Full|Break'),
+...old('4.1',3,5),
+read('What does a reading of 21 mA mean?',`You can set some transmitters to announce a fault by driving the current high. Others drive it low. **NAMUR NE 43** reserves signals at or below 3.6 mA and at or above 21 mA for failure.
+
+Our training logic accepts the measurement band from 3.8 to 20.5 mA. The small gaps at either end are outside that band too. The simulated tank injects low failures only. Its exercises check the lower limit.
+
+On the next plot read current across the bottom and level up the side. The slope tells you how many percent you gain per milliamp.`),
+...old('4.1',7,8),
+lab('level',2,'Separate an empty pit from a broken cable',`Show a healthy empty tank first. Then simulate a broken loop with water still in the tank. Restore a half-full reading. Leave the input at 12 mA.`,'Empty|Half|Full|Break|High fault',[0,3,1],'Empty → Break → Half. Only the broken wire gives zero current.')
+]),
 ]
 export function route():Substage[]{
 const groups=[['field','Power and motion',0,3],['control','Inside the controller',3,9],['logic','From wires to logic',9,13],['code','Structured Text',13,17],['process','The lift station',17,22]] as const

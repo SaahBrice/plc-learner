@@ -90,6 +90,15 @@ if(d==='eyes'){
  for(const y of [-1.4,1.4])add(cyl(1.25,.36,grey,'z',[4,y,2.65]),cyl(1.09,.42,mat('#9f1f29',.15),'z',[4,y,2.75]))
  for(const x of [2,6])screw(x,3.54,2.2,.26)
 }else
+if(d==='level'){
+ const blue=mat('#196ab0')
+ add(cyl(3.43,4,blue,'z',[-4,2,0]),cyl(3.1,.7,steel,'z',[-4,2,2.2]),cyl(2.74,.65,dark,'z',[-4,2,2.6]),cyl(1.31,5,steel,'y',[-4,-3.6,0]),cyl(2,1.3,steel,'y',[-4,-3,0],6),cyl(.96,3,steel,'x',[0,2,0]),cyl(.51,4,dark,'x',[2,2,0]),box(5.2,10,5,grey,[6,0,0]))
+ badge('50.0 %',-4,2,3,4.6,1.73,'#c7d6a5')
+ badge('mA',6,2.6,2.6,3,.94)
+ for(const x of [4.5,6,7.5])for(const y of [-4,4])screw(x,y,2.55,.45)
+ for(let i=0;i<8;i++)add(box(3,.18,.2,dark,[6,1.65-i*.47,2.6]))
+ for(let i=0;i<7;i++)add(cyl(1.43,.15,grey,'y',[-4,-4.58-i*.25,0]))
+}else
 if(d==='protection'){
     rail(22,-3)
     const blue=mat('#1269a0')
