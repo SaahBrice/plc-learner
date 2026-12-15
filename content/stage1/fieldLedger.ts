@@ -17,7 +17,7 @@ export const plan: Record<number,string[]> = {
 22:['scan>ST PROGRAM END_PROGRAM','PROGRAM','PROGRAM>VAR END_VAR BOOL','VAR','BOOL>assign comment','assign','assign>compare','compare','assign'],
 23:['assign>AND OR NOT','AND','AND>IF THEN ELSE END_IF','IF','IF','IF','IF'],
 24:['assign','assign','assign','scan>watchdog','watchdog','watchdog','assignment H4','H4'],
-25:['BOOL>INT register','INT','INT>DINT REAL TIME','DINT','REAL>INT_TO_REAL REAL_TO_INT','REAL','INT'],
+25:['BOOL>INT DINT register','INT','INT>REAL TIME','DINT','REAL>INT_TO_REAL REAL_TO_INT','REAL','INT'],
 26:['sensor REAL>transmitter','transmitter','transmitter>loop','loop','loop','loop>NAMUR','NAMUR>scale','NAMUR','NAMUR'],
 27:['scale REAL','scale','scale','scale','scale','INT_TO_REAL','REAL_TO_INT'],
 28:['VAR>RETAIN','RETAIN','RETAIN','RETAIN','RETAIN','RETAIN'],

@@ -278,6 +278,23 @@ For a short pulse, use hardware that counts changes between scans. Check the inp
 A slow scan costs time. A stalled scan costs you control. A **watchdog** is a timer the controller expects to service regularly. A timeout can stop the task and raise a fault. Check the configured output behaviour for the particular controller.`),
 ...old('1.2',6,7,10,12)
 ]),
+lesson(25,'s1.5.1','The shift that made a negative count',[
+lab('syntax',1,'One more than 32 767',`At lunch the counter shows 32 767. One carton later the display goes negative. Open the declaration.
+
+**INT** is a signed 16-bit integer. In our simulator the next increment wraps. Use **DINT**, the signed 32-bit type, for a longer shift. Check the target controller’s overflow behaviour before relying on it.
+
+The register view groups binary digits with underscores. A 2# prefix means base two. The assignment inside a declaration sets the starting value. It doesn’t run every scan.`,'Narrow|Add one|Wider',undefined,undefined,[['n : INT := 32767;','int16_t n = 32767;','INT','n   32767','Largest signed 16-bit value'],['n := n + 1;','n = n + 1;','+ 1','n  −32768','Simulator wraps at 16 bits'],['n : DINT := 32767;','int32_t n = 32767;','DINT','n   32767','Restart with a wider counter']]),
+...old('5.1',1),
+lab('syntax',1,'A fraction and a duration',`Use **REAL** for a 32-bit floating point measurement. Use **TIME** for a duration. T#2s means two seconds. In the C column we’ve chosen to count milliseconds.
+
+`,'Fraction|Duration',undefined,undefined,[['level : REAL;','float level;','REAL','level  0.0','Keep the fractional part'],['t : TIME := T#2s;','int32_t ms = 2000;','T#2s','t  2000 ms','Store a duration']]),
+...old('5.1',7),
+lab('syntax',1,'Keep half a litre',`Divide two integers and the fraction disappears before the result reaches a REAL. Convert first. **INT_TO_REAL** turns the count into a floating point value. **REAL_TO_INT** takes you back to a rounded integer.
+
+In the next exercises, > and < work as in C. Add an equals sign to include the endpoint.`,'Divide|Convert|Round',undefined,undefined,[['x := n / 2;','x = n / 2;','/','n  7    x  3.0','Integer division'],['x := INT_TO_REAL(n);','x = (float)n;','INT_TO_REAL','n  7    x  7.0','Now divide x by 2.0 to get 3.5'],['n := REAL_TO_INT(x);','n = lrintf(x);','REAL_TO_INT','x  3.5    n  4','Round to an integer']]),
+fill('25a','Keep the fraction in a division by 10.','x := ___(n) / 10.0;',['INT_TO_REAL|int_to_real'],'Convert the numerator before the division.'),
+{type:'exercise',id:'s1.code.25.ex1',exercise:{plant:'panel',task:'This bench adds one carton per scan starting at 32766. Keep the count rising past 32767. Light H1 once the count reaches 32768 and leave it lit as counting continues.',starter:{lang:'st',code:'VAR n : INT := 32766; END_VAR\nn := n + 1;\nH1 := n >= 32768;'},solution:{lang:'st',code:'VAR n : DINT := 32766; END_VAR\nn := n + 1;\nH1 := n >= 32768;'},hint:'Check the width of n.',scenarios:[{name:'Across the boundary',steps:[{at:10,expect:{n:32767,H1:false}},{at:20,expect:{n:32768,H1:true}},{at:100,expect:{n:32776,H1:true}}]}]}}
+]),
 ]
 export function route():Substage[]{
 const groups=[['field','Power and motion',0,3],['control','Inside the controller',3,9],['logic','From wires to logic',9,13],['code','Structured Text',13,17],['process','The lift station',17,22]] as const
