@@ -153,3 +153,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 1A.2 Build a parallel call path with the editor. TypeScript, full content check and Vitest passed. Reviewed every card at both sizes. Next, restore the shared service switch.
 - [x] 1A.3 Grade the two-station panel and revisit wired paths. TypeScript, full content check and Vitest passed. Reviewed every card at both sizes. Next, compare field and sampled input values.
 - [x] 1B.1 Compare the live terminal with the last input copy. TypeScript, full content check and Vitest passed. Reviewed every card at both sizes. Next, find the call path that skips S3.
+- [x] 1B.2 Trace and repair a bypass around the service switch. TypeScript, full content check and Vitest passed. Reviewed every card at both sizes. Next, follow the NC block to the PLC input.

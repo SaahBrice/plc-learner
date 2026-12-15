@@ -78,6 +78,23 @@ lab('sample','[S3] [PB1] (H1)','S3 PB1 H1',`Turn on service switch S3 and take o
 Try again. This time leave PB1 pressed until you’ve taken the step. Find the first place the green line changes when you switch S3 off and step again.`)
 ]),
 
+lesson(5,'The call that got through after six',[
+trace('[PB1] [S3] (H1)\n[PB2] --- +.',[
+[{PB1:true,S3:false},'It’s 6:10. The driver has switched S3 off. PB1 can’t call. Will the same be true at the far table?','PB1 = 1, S3 = 0'],
+[{PB1:false,PB2:true},'There’s the call. Freeze here and follow the lower wire. It joins after S3. Only the first packer needs permission from the service switch.','PB2 = 1, H1 = 1'],
+[{PB2:false},'Let go and there’s no sign anything was wrong. That’s why you need to try each table with the desk closed.','PB1 = PB2 = 0']
+]),
+read('Stand at the fork',`Put a fingertip on S3 and cover it up. Can you still trace a route from the left rail to the lamp? If you can, someone can call without permission.
+
+You can put S3 before the paths split. You can also put it after they meet. On this panel the shorter repair is to bring the lower path back up one cell sooner. A contact in the first column already touches the left rail.`),
+task('sample','[PB1] [S3] (H1)\n[PB2] --- +.','[PB1] [S3] (H1)\n[PB2] +.','PB1 PB2 S3 H1',`The driver’s desk has one lamp, H1. S3 tells you the desk is open. PB1 and PB2 are the buttons at two packing tables.
+
+Repair the lower path. Either packer should be able to call while holding a button, but closing the desk must cancel every call. Try it with both buttons down.`,'Select the lower wire. Use E to remove its right join, then delete the wire. Where should PB2 meet the top row?',calls('S3','PB1','PB2')),
+quiz('PB2 shows 1 in Field and 0 in Copy. The PLC is paused. What will Step do if the finger stays down?',['Copy changes to 1','Field falls to 0','Both stay as they are'],0,'The new scan starts by reading the input. This time the finger is there when the reading happens.'),
+quiz('You deleted a wire but the short upright line on its right stayed behind. How can you take that line out?',['Delete the empty cell again','Select that cell and press E','Press W twice'],1,'The join belongs to the boundary between cells. E switches the right join on or off.'),
+quiz('You move S3 from just before the fork to just after the paths meet. What changes for the packers?',['Only PB1 can call','Both must press together','Neither notices a change'],2,'Both paths still pass through S3. With the desk open, either button works.')
+]),
+
 // next lesson
 ]
 export const pilot:Substage[]=[
