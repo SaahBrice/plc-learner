@@ -111,7 +111,7 @@ export function Station({ card, onPass }: { card: StationCard; onPass: (solution
       <div className="bench-layout">
         <div>
           <Suspense fallback={<p>Loading model…</p>}>
-            <Equipment device={d} marked={drawing} active={s.run} lit={lit} held={main ? s.start : s.stop} />
+            <Equipment route={rail?choice:undefined} device={d} marked={drawing} active={s.run} lit={lit} held={main ? s.start : s.stop} />
           </Suspense>
           <span className="state" aria-live="polite">
             {panel

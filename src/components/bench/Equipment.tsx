@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import * as T from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { box, mat, plate, canvasTex, cyl, disposeScene, text } from '../plant/three/kit';
+import { box, mat, plate, canvasTex, cyl, disposeScene, text, tube } from '../plant/three/kit';
 import { contactorModule } from '../plant/three/switchgear';
 import type { Device } from '../../../content/station';
 
-function assemble(canvas: HTMLCanvasElement, d: Device, marked: boolean) {
+function assemble(canvas: HTMLCanvasElement, d: Device, marked: boolean, route:number) {
   const r = new T.WebGLRenderer({ canvas, antialias: true });
   r.setPixelRatio(Math.min(2, devicePixelRatio));
   const scene = new T.Scene(),
@@ -118,6 +118,13 @@ function assemble(canvas: HTMLCanvasElement, d: Device, marked: boolean) {
         add(box(1.28, 1.1, 0.2, dark, [x, 2.98 * y, 2.83]));
       }
       badge(String(i + 1), x, 0, 3.8, 1.45, 0.75);
+    }
+    for(const i of [0,1]){
+      const x=i?[6.5,2.4,4.25][route]:route===1?1.6:2;
+      const color=mat(i?'#175fba':'#c72f27');
+      add(tube([[x,3,2.85],[x,3,3.7],[x,4.6,4.1],[x,6.65,4.1],[x+.48,7.65,3.5]],.21,color).mesh);
+      add(cyl(.33,.9,grey,'y',[x,4,4]));
+      if(marked)badge(String(101+i),x,5+i*1.12,4.25,1.9,.94);
     }
   } else if (d === 'relay') {
     rail(17, -4.1);
@@ -245,8 +252,9 @@ export default function Equipment({
   marked,
   active,
   lit,
-  held,
+  held, route=2,
 }: {
+  route?:number;
   device: Device;
   marked: boolean;
   active: boolean;
@@ -258,14 +266,14 @@ export default function Equipment({
   const [error, setError] = useState(false);
   useEffect(() => {
     try {
-      model.current = assemble(ref.current!, device, marked);
+      model.current = assemble(ref.current!, device, marked,route);
     } catch (e) {
       console.warn(e);
       setError(true);
     }
     return () => model.current?.dispose();
-  }, [device, marked]);
-  useEffect(() => model.current?.set(active, lit, held), [active, lit, held, device, marked]);
+  }, [device, marked,route]);
+  useEffect(() => model.current?.set(active, lit, held), [active, lit, held, device, marked,route]);
   return error ? (
     <p>3D unavailable. Use the sectional view on the next card.</p>
   ) : (

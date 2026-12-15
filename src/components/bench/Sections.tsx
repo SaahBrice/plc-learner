@@ -286,7 +286,7 @@ export function Drawing({
       {rail && (
         <>
           <circle cx="105" cy="181" r="7" fill="white" stroke={ink} strokeWidth="2" />
-          <text x="121" y="186">
+          <text x="121" y="171">
             1 · wire 101
           </text>
         </>
@@ -313,7 +313,7 @@ export function Drawing({
           <text x="241" y="300">
             {c === 0 ? '3 · spare' : '1 · feed'}
           </text>
-          {c === 1 && <path d="M235 296 H355 V40" fill="none" stroke={ink} strokeWidth="3" />}
+          {c === 1 && <path d="M235 296 H355 V181 H105" fill="none" stroke={ink} strokeWidth="3" />}
         </>
       ) : (
         <Path d={main || holding ? 'M105 283 V312' : 'M105 286 V312'} on={coil} />

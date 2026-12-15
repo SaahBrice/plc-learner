@@ -27,4 +27,26 @@ Try the series connection. What job does S3 do now?`]
 ['What keeps the lamp lit when you let go of the handle?',['The handle stays turned and the cam holds the contact closed.','The lamp remembers the last press.','The contact springs open.'],0,'The handle holds its position mechanically. The lamp follows the current.'],
 ['S3 is at 0. S1 can still light H1. Which route did you just prove works?',['A route through both switches in series','A route through S1 that bypasses S3','Only the route through S3'],1,'The open selector rules out any route that must pass through it.']
 ],`A packer needs a short call from push button S1 and a steady call from selector S3. Connect the 24 V pilot lamp H1 so either control can light it independently. With both off it must go dark.`),
+lesson(5,'Where the return wire went','rail',[
+['A light that went out after a door change',`Yesterday the call lamp worked. Today there’s a new door on the desk, and the lamp is dark. You can see the new wires land on the little grey and blue blocks.
+
+Rotate the assembly. The metal channel under everything is a **DIN rail**. It holds the parts in place. The row of connection blocks is a **terminal strip**.
+
+The vented box beside it is our supply. It converts alternating current into the 24 V DC we used at the bench.`],
+['What joins two wires?',`Look into one of the grey blocks. The two screws sit over opposite ends of one piece of metal.
+
+Seat the clamps. Each clamp presses a wire against that link. A wire from the door can now meet a wire from the supply without a long cable running all the way through the desk.
+
+The next block along has its own link. You can’t jump from one to the next through the rail on this strip.`],
+['Match the sleeves',`A wire number is like a label at both ends of a cable. Here 101 carries the switched feed to the lamp through block 1. The little circle on the line marks that connection.
+
+Follow wire 102 back from the lamp through blue block 2 to 0 V. Move its return to spare block 3. Now press S1.
+
+Try the feed instead. Both sides of the lamp are at the same potential. How much voltage is left across it?`]
+],[
+['A spare block clips onto the same rail. What connects it to the next block on this strip?',['The steel underneath','The pair of screws','Nothing unless a separate connection is added'],2,'The rail supports the blocks. Each of these links stays inside its own block.'],
+['The lamp has 24 V on each side relative to the return. What voltage is across the lamp?',['48 V','0 V','24 V'],1,'Subtract one reading from the other. The difference is zero.']
+],`The new door carries a 24 V call lamp. Wire 101 brings the switched feed through block 1. Wire 102 came loose. Block 2 goes to 0 V and block 3 is spare.
+
+Choose where 102 lands. Make the lamp follow push button S1.`),
 ];
