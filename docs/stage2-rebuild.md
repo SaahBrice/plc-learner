@@ -59,7 +59,7 @@ The boundary is the **registered** Stage 1 ledger in [ledger.ts](../content/stag
 
 ## Proposed teaching order
 
-Codes such as 1A are map labels. They do not replace stored IDs. Each lesson finishes with something the learner can make work. Each third lesson includes the task in its column and a three-question drill. The drill asks for a prediction, a diagnosis and a transfer to a different case. Two questions revisit earlier sub-modules, starting with Stage 1 in the first set. The review column gives the main recall target. A project replaces the final ordinary practice task of its module.
+Codes such as 1A are map labels. They do not replace stored IDs. Each lesson finishes with something the learner can make work. Each sub-module ends with a graded task and a three-question drill. Lesson counts follow the concept. The drill asks for a prediction, a diagnosis and a transfer to a different case. Two questions revisit earlier sub-modules, starting with Stage 1 in the first set. The review column gives the main recall target. A project replaces the final ordinary practice task of its module.
 
 ### 1 · Ladder editor and first rungs · pilot
 
@@ -69,6 +69,8 @@ Codes such as 1A are map labels. They do not replace stored IDs. Each lesson fin
 | 1B · Follow a path | Step one scan and read the live colours against the input table | Put a common permission before or after a fork | Find why the second station can still call with service off | 1A joins |
 | 1C · What a contact asks | Compare the NC block, its LED and the stored bit | Choose plain or slashed bars from the required behaviour | Correct a maintenance panel that reports a broken Stop wire as healthy | 1A editing and 1B paths |
 | 1D · Who writes last | Add and reorder rungs, then catch a stale lamp value | Trace two writers and combine their requests | **Project** Repair Run and Jog on the starter and verify the stop path in both modes | 1B branches and 1C polarity |
+
+The [implemented pilot](stage2-pilot/README.md) has three lessons in 1A, two in 1B, three in 1C and four in 1D. In 1B the second lesson combines the bypass and the repair. In 1D a separate lesson introduces the Run/Jog selector and K1 feedback before the project.
 
 The first editor lesson is guided. Its Run and Step demonstration shows the difference between a true input, a conducting path and an energised coil. The second lesson teaches row creation and both joins before the first independent ladder exercise. In 1D the starter uses the Stage 1 device view, an explicit tag key and a basic panel of controls. The full wired drawing opens in module 2. The pilot review includes screenshots of the editor, a live branch, the NC comparison, a failed test, its repair and the project.
 
@@ -199,3 +201,18 @@ Each of the ten blocks in [the simulator library](../engine/stdlib.ts) gets a se
 4. **Build the pilot.** Implement module 1 and the grouped home map. Add the WebGL notice to the plant and button fallbacks. Give the equipment viewer a useful flat illustration below the same notice. Suggested copy is “3D could not start in this browser. Turn on graphics acceleration or try another browser.” Keep intentional 2D mode free of the warning. Test both successful and deliberately unavailable WebGL.
 5. **Verify each lesson.** Run `npx tsc --noEmit -p .`, `npm run check-content` and `npx vitest run`. Capture every card at 1500 × 1000 and 1280 × 840. Check normal, answer, retry, solution and result states with labels at least 15 px. Keep controls, the active view and navigation on screen. Use switchable views for longer drawings and traces. Read each card from the perspective of someone who knows only the preceding lessons. Update `PROGRESS.md`, commit and push after every lesson.
 6. **Review points.** Approve this outline first. Review the completed twelve-lesson pilot with screenshots next. Once the pilot is accepted, finish modules 2–10 without further review stops. Check the Stage 3 entry point and drill generator against the final ledger and lesson order.
+
+
+## Pilot progress inventory
+
+The baseline at bf6beba has 30 lesson IDs and 110 graded item IDs. All survive once each. The pilot adds 11 lessons, 19 quizzes and three exercises. The existing path follows the pilot while modules 2–10 await the next phase.
+
+| Location | Saved IDs |
+|---|---|
+| 1A | s2.edit.1 through s2.edit.3 |
+| 1B | s2.edit.4 and s2.edit.5 |
+| 1C | s2.edit.6 through s2.edit.8 |
+| 1D | s2.edit.9 through s2.edit.11 and the existing s2.2.3 |
+| Pump project | s2.2.3.ex1, s2.2.3.q1 and s2.2.3.q2 retained, s2.2.3.q3 added |
+
+All five original project scenarios and the prediction times are unchanged. Extra checks cover simultaneous Start and Stop in Run and an overload during Jog. The exercise assumes Start is released before resetting the overload. This simulation does not establish restart prevention with Start held.

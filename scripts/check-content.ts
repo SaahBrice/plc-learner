@@ -29,7 +29,11 @@ const fail = (where: string, msg: string) => {
 };
 
 const foundations=prerequisites(allLessons.filter(l => l.id.startsWith("s1.")), fail);
-checkPilot(course.flatMap(s=>s.substages).filter(s=>s.module).flatMap(s=>s.lessons), foundations, fail);
+const workshop = course.flatMap(s=>s.substages).filter(s=>s.module).flatMap(s=>s.lessons);
+for(const lesson of allLessons) {
+  if ((lesson.id.startsWith('s2.edit.') || lesson.id === 's2.2.3') && !workshop.includes(lesson)) fail(lesson.id,'missing module heading');
+}
+checkPilot(workshop, foundations, fail);
 const ids = new Set<string>();
 const seen = (id: string, where: string) => {
   if (ids.has(id)) fail(where, `duplicate id ${id}`);

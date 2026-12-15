@@ -1,49 +1,255 @@
-.work-panel {font-size:15px;display:grid;gap:6px}
-.work-signals>div,.work-lamps,.module-heading {display:flex;align-items:center;gap:6px;padding:2px}
-.work-lamps {flex-wrap:wrap}
-.work-panel button,.work-lamps span {background:var(--panel);color:inherit;border:1px solid var(--line);border-radius:6px;font-size:15px;padding:4px 9px}
-.work-signals>div>:first-child{flex:1}
-.work-signals span{width:53px;text-align:center}
-.work-panel .lit,.work-panel button[aria-pressed=true]{background:#087550;color:white;border-radius:6px}
-.module-heading {justify-content:space-between;grid-column:1/-1;margin:20px 0 10px}
-.workshop .ld :is(button,input,select,span,.ld-tag),.workshop .minilab :is(button,span){font-size:15px}
-@media(min-width:1100px){
-.workshop .minilab-grid{grid-template-columns:minmax(0,1.42fr) minmax(0,1fr)}
-.workshop .card-program>.md p{margin-bottom:6px}
-.workshop .pv {max-width:480px;margin:auto;width:100%}
+.work-panel {
+  font-size: 15px;
+  display: grid;
+  gap: 6px;
 }
-.workshop .ld-val,.workshop .ld-tag {font-size:15px}
-.workshop .pv {container-type:inline-size}
-.workshop .pv-svg text {font-size:22px}
-.workshop .pv-svg .pv-btn .pv-sub {transform:translateY(8px)}
-.workshop .pv-svg text[x="-30"] {transform:translateX(-22px)}
-.workshop .pv-svg text[x="30"] {transform:translateX(22px)}
+.work-signals > div,
+.work-lamps,
+.module-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px;
+}
+.work-lamps {
+  flex-wrap: wrap;
+}
+.work-panel button,
+.work-lamps span {
+  background: var(--panel);
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 15px;
+  padding: 4px 9px;
+}
+.work-signals > div > :first-child {
+  flex: 1;
+}
+.work-signals span {
+  width: 53px;
+  text-align: center;
+}
+.work-panel .lit,
+.work-panel button[aria-pressed='true'] {
+  background: #087550;
+  color: white;
+  border-radius: 6px;
+}
+.module-heading {
+  justify-content: space-between;
+  grid-column: 1/-1;
+  margin: 20px 0 10px;
+}
+.workshop .ld :is(button, input, select, span, .ld-tag),
+.workshop .minilab :is(button, span) {
+  font-size: 15px;
+}
+@media (min-width: 1100px) {
+  .workshop .minilab-grid {
+    grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+  }
+  .workshop .card-program > .md p {
+    margin-bottom: 6px;
+  }
+  .workshop .pv {
+    max-width: 480px;
+    margin: auto;
+    width: 100%;
+  }
+}
+.workshop .ld-val,
+.workshop .ld-tag {
+  font-size: 15px;
+}
+.workshop .pv {
+  container-type: inline-size;
+}
+.workshop .pv-svg text {
+  font-size: 22px;
+}
+.workshop .pv-svg .pv-btn .pv-sub {
+  transform: translateY(8px);
+}
+.workshop .pv-svg text[x='-30'] {
+  transform: translateX(-22px);
+}
+.workshop .pv-svg text[x='30'] {
+  transform: translateX(22px);
+}
 @container (width < 450px) {
- .workshop .pv-svg text {font-size:30px}
- .workshop .pv-svg .pv-sub {display:none}
- .workshop .pv-svg .pv-label {transform:translateY(9px)}
+  .workshop .pv-svg text {
+    font-size: 30px;
+  }
+  .workshop .pv-svg .pv-sub {
+    display: none;
+  }
+  .workshop .pv-svg .pv-label {
+    transform: translateY(9px);
+  }
 }
-.work-contact {display:flex;align-items:center;justify-content:center;gap:6px}
-.work-contact .led:before {content:'';display:inline-block;width:13px;height:13px;background:#627588;border-radius:50%;margin-right:5px}
-.work-contact .active:before {background:#0ec773;box-shadow:0 0 7px #0ec773}
-.work-panel:has(.work-contact) .pv {max-width:356px}
-.workshop .card-program .minilab-plant {max-height:calc(100dvh - 322px)}
-.workshop .work-signals button {padding-block:3px}
-.workshop .ld:has(.ld-comment) .ld-rung {padding:2px 6px}
-.workshop .ld:has(.ld-comment) :is(.ld-toolbar,.ld-props) {min-height:0;padding:4px;gap:4px}
-.workshop .ld:has(.ld-comment) .ld-group {padding-right:4px}
-.workshop .ld:has(.ld-comment) .ld-mini {padding:5px 7px}
-.workshop .ld:has(.ld-comment) .ld-rung-head {margin:0}
-.workshop .ld-warn {font-size:15px;margin-top:1px;padding:3px}
-.workshop .ld:has(.ld-comment) .ld-svg {zoom:.8}
-.workshop .ld:has(.ld-comment) :is(.ld-val,.ld-tag) {font-size:19px}
-.work-starter {position:relative;text-align:center}
-.work-starter .button-view canvas {height:166px}
-.work-starter .button-view div {padding:2px 6px}
-.work-starter strong {position:absolute;top:3px;left:6px;color:#21384a;background:#ffffffd9;border-radius:4px;padding:3px}
-.work-starter svg{max-height:150px}
-.workshop .minilab-grid:has(.work-starter){grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}
-.workshop .ld-props-where{letter-spacing:0}
-.workshop .minilab-grid:has(.work-starter)  input.ld-input {width:136px!important}
-.workshop .work-panel:has(.work-starter) {gap:3px}
-.workshop .work-panel:has(.work-starter) .work-signals>div {padding:1px}
+.work-contact {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.work-contact .led:before {
+  content: '';
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  background: #627588;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+.work-contact .active:before {
+  background: #0ec773;
+  box-shadow: 0 0 7px #0ec773;
+}
+.work-panel:has(.work-contact) .pv {
+  max-width: 356px;
+}
+.workshop .card-program .minilab-plant {
+  max-height: calc(100dvh - 322px);
+}
+.workshop .work-signals button {
+  padding-block: 3px;
+}
+.workshop .ld:has(.ld-comment) .ld-rung {
+  padding: 2px 4px;
+}
+.workshop .ld:has(.ld-comment) :is(.ld-toolbar, .ld-props) {
+  min-height: 0;
+  padding: 4px;
+  gap: 4px;
+}
+.workshop .ld:has(.ld-comment) .ld-group {
+  padding-right: 4px;
+}
+.workshop .ld:has(.ld-comment) .ld-mini {
+  padding: 5px 7px;
+}
+.workshop .ld:has(.ld-comment) .ld-rung-head {
+  margin: 0;
+}
+.workshop .ld-warn {
+  font-size: 15px;
+  margin-top: 1px;
+  padding: 3px;
+}
+.workshop .ld:has(.ld-comment) .ld-svg {
+  zoom: 0.8;
+}
+.workshop .ld:has(.ld-comment) :is(.ld-val, .ld-tag) {
+  font-size: 19px;
+}
+.work-starter {
+  position: relative;
+  text-align: center;
+}
+.work-starter .button-view canvas {
+  height: 166px;
+}
+.work-starter .button-view div {
+  padding: 2px 4px;
+}
+.work-starter strong {
+  position: absolute;
+  top: 3px;
+  left: 6px;
+  color: #21384a;
+  background: #ffffffd9;
+  border-radius: 4px;
+  padding: 3px;
+}
+.work-starter svg {
+  max-height: 150px;
+}
+.workshop .minilab-grid:has(.work-starter) {
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+}
+.workshop .ld-props-where {
+  letter-spacing: 0;
+}
+.workshop .minilab-grid:has(.work-starter) input.ld-input {
+  width: 136px !important;
+}
+.workshop .work-panel:has(.work-starter) {
+  gap: 3px;
+}
+.workshop .work-panel:has(.work-starter) .work-signals > div {
+  padding: 1px;
+}
+.work-solution {
+  margin: auto;
+  min-width: min(470px, 94vw);
+  max-width: 94vw;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: inherit;
+  padding: 15px;
+}
+.work-solution::backdrop {
+  background: #13243888;
+}
+.work-solution .sol-head {
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.workshop .ex-brief p {
+  margin-bottom: 8px;
+}
+.workshop .exercise:has(.ex-review:not(:empty)) .ex-brief {
+  max-height: 37dvh;
+}
+.workshop .exercise .ex-review {
+  max-height: calc(63dvh - 167px);
+}
+.workshop .exercise .minilab-prog {
+  max-height: calc(100dvh - 260px);
+}
+.workshop .minilab-grid:has(.work-starter) .ld-props-where {
+  font-size: 15px;
+  letter-spacing: 0;
+  margin: 0;
+  text-transform: none;
+}
+.workshop .work-starter .button-view {
+  padding: 0;
+}
+.workshop .minilab-grid:has(.work-starter) .ld-props {
+  padding-inline: 1px;
+}
+.workshop .minilab-grid:has(.work-starter) .ld-input {
+  padding-inline: 4px;
+}
+.workshop .la-rung .ld-rung-no,
+.workshop .anim-step-no,
+.workshop .anim-controls button:not(.adot) {
+  font-size: 15px;
+}
+.workshop .p3-tag {
+  font-size: 15px;
+}
+.workshop .p3-num {
+  display: none;
+}
+.workshop .p3-bar button {
+  padding-inline: 6px;
+}
+.workshop .p3-bar {
+  gap: 3px;
+  padding-right: 88px !important;
+}
+.workshop .pv-mode button {
+  padding-inline: 7px;
+}
+@container (width < 400px) {
+  .workshop .p3-tag:not(.p3-alert) {
+    font-size: 0;
+  }
+  .workshop .p3-tag b {
+    font-size: 15px;
+  }
+}

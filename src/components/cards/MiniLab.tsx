@@ -97,7 +97,7 @@ export function MiniLab({ palette, plantId, value, onChange, show, faults, actio
         <button className="btn ghost" onClick={sim.reset} title="Reset the plant and the PLC">
           Reset
         </button>
-        <span className="mono muted">t = {((rt?.time ?? 0) / 1000).toFixed(1)} s</span>
+        <span className="mono muted">t = {palette ? (rt?.time ?? 0) + ' ms' : ((rt?.time ?? 0) / 1000).toFixed(1) + ' s'}</span>
         <span className="spacer" />
         {actions}
       </div>

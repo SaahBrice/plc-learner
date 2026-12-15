@@ -86,8 +86,13 @@ export function LessonPlayer({ cards, title, onExit, onFinish, onItemResult, sta
 
   const wide = card.type==='field' || card.type==='station' || card.type === 'bench' || card.type === 'exercise' || card.type === 'animation' || card.type === 'program' || card.type === 'schematic' || (card.type === 'quiz' && (card.quiz.kind === 'predict' || card.quiz.kind === 'pick'));
 
+  const workshop = cards.some(c => {
+    const src = c.type === 'exercise' ? c.exercise.starter : c.type === 'program' ? c.src : null;
+    return src?.lang === 'ladder' && src.palette;
+  });
+  const foundations = workshop || cards.some(c => c.type === 'field') || location.pathname.includes('/lesson/s1.');
   return (
-    <div className={cards.some(c=>c.type==="exercise" && c.exercise.starter.lang==="ladder" && c.exercise.starter.palette || c.type==="program" && c.src.lang==="ladder" && c.src.palette) ? "player foundations workshop" : cards.some(c=>c.type==="field") || location.pathname.includes("/lesson/s1.") ? "player foundations" : "player"}>
+    <div className={`player${foundations ? ' foundations' : ''}${workshop ? ' workshop' : ''}`}>
       <div className="player-top">
         <button className="icon-btn" onClick={onExit} title="Leave lesson">✕</button>
         <div className="player-title">{title}</div>

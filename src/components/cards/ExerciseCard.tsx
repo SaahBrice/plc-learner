@@ -31,6 +31,7 @@ function loadDraft(key: string, starter: Src): ProgramSource {
 }
 
 export function ExerciseCard({ id, exercise, onResult }: { id: string; exercise: Exercise; onResult: (passed: boolean, usedSolution: boolean) => void }) {
+  const workshop = exercise.starter.lang === 'ladder' && exercise.starter.palette;
   const draftKey = `draft:${id}`;
   const [prog, setProg] = useState<ProgramSource>(() => loadDraft(draftKey, exercise.starter));
   const [labKey, setLabKey] = useState(0); // remounts the mini lab when the program is replaced wholesale
@@ -97,7 +98,7 @@ export function ExerciseCard({ id, exercise, onResult }: { id: string; exercise:
               onClick={() => {
                 if (solOpen) setSolOpen(false);
                 else if (passed || usedSolution) setSolOpen(true);
-                else setSolAsk(true);
+                else { if (workshop) setRes(null); setSolAsk(true); }
               }}
             >
               {solOpen ? 'Hide solution' : 'Solution'}
@@ -146,7 +147,17 @@ export function ExerciseCard({ id, exercise, onResult }: { id: string; exercise:
             </div>
           </motion.div>
         )}
-        {solOpen && (
+        {solOpen && workshop && exercise.solution.lang === 'ladder' && (
+          <dialog className="work-solution" ref={el => { if (el && !el.open) el.showModal(); }} onCancel={() => setSolOpen(false)}>
+            <div className="sol-head">
+              <strong>Reference solution</strong>
+              <button className="btn ghost" onClick={() => { replace(toProgram(exercise.solution)); setSolOpen(false); }}>Copy into editor</button>
+              <button className="btn ghost" onClick={() => setSolOpen(false)}>Close</button>
+            </div>
+            <LadderStatic text={exercise.solution.text} vars={exercise.solution.vars} />
+          </dialog>
+        )}
+        {solOpen && !workshop && (
           <motion.div className="sol-panel" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }}>
             <div className="sol-head">
               <span>Reference solution</span>
