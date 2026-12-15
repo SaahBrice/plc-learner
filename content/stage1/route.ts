@@ -269,6 +269,15 @@ read('Two jobs for the same starter',`On this sheet the motor contactor is K1. T
 First make the lamps tell the truth during jog. Then give the pump a holding path and try a broken Stop wire. In each version read the assignments from top to bottom before you press Run.`),
 ...old('1.1',9),...old('2.2',9)
 ]),
+lesson(24,'s1.1.2','The carton between two reads',[
+...old('1.2',0,2,4),
+read('Six milliseconds of cardboard',`A carton cuts the light beam at 2 ms and clears it at 8 ms. You sample at 0 and 10 ms. Both readings say clear. Moving a line of code won’t bring that carton back.
+
+For a short pulse, use hardware that counts changes between scans. Check the input filter too. A pulse has to reach the counter in the first place.
+
+A slow scan costs time. A stalled scan costs you control. A **watchdog** is a timer the controller expects to service regularly. A timeout can stop the task and raise a fault. Check the configured output behaviour for the particular controller.`),
+...old('1.2',6,7,10,12)
+]),
 ]
 export function route():Substage[]{
 const groups=[['field','Power and motion',0,3],['control','Inside the controller',3,9],['logic','From wires to logic',9,13],['code','Structured Text',13,17],['process','The lift station',17,22]] as const
