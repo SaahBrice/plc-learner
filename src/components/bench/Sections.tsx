@@ -68,7 +68,9 @@ export function Section({ device: d, s, lit }: { device: Device; s: Condition; l
           {!many && (
             <g>
               <path
-                style={{transformOrigin:"400px 168px", transform:active?"scaleY(.5)":"none"}} className="part-slide" d="M400 230 v-10 l-14 -7 28 -10 -28 -10 28 -10 -28 -10 14 -6 v-8"
+                style={{ transformOrigin: '400px 168px', transform: active ? 'scaleY(.5)' : 'none' }}
+                className="part-slide"
+                d="M400 230 v-10 l-14 -7 28 -10 -28 -10 28 -10 -28 -10 14 -6 v-8"
                 stroke="#cdd4db"
                 strokeWidth="4"
                 fill="none"
@@ -212,7 +214,7 @@ function Switch({
         strokeWidth="3"
       />
       {flow && <Flow d="M0 -31 V31" />}
-      <text x="19" y="5" fontSize="15">
+      <text x="19" y="5" fontSize="18">
         {label}
       </text>
     </g>
@@ -241,7 +243,7 @@ export function Drawing({
   const split = panel && c === 2;
   const top = panel ? s.stop : rail || main ? s.start : !s.stop;
   return (
-    <svg viewBox="0 0 530 348" fontSize={16} fontWeight="bold" fill={ink} aria-label="24 volt circuit">
+    <svg viewBox="0 0 530 348" fontSize={18} fontWeight="bold" fill={ink} aria-label="24 volt circuit">
       <path d="M36 40 H493 M36 312 H493" stroke={ink} fill="none" strokeWidth="3" />
       <text x="15" y="25">
         +24 V
@@ -250,7 +252,7 @@ export function Drawing({
         0 V
       </text>
       {s.power && coil && <Flow d="M36 40 H105 M105 312 H36" />}
-      <Path d="M105 40 V69" on={coil&&top} />
+      <Path d="M105 40 V69" on={coil && top} />
       <Switch
         x={105}
         y={100}
@@ -271,8 +273,9 @@ export function Drawing({
       <Path d="M105 131 V148" on={coil && top} />
       {(holding && !auto) || (panel && c === 1) ? (
         <>
-          <Path d="M105 148 V159 M105 221 V235" on={coil&&s.start} /><Path d="M105 235 V246" on={coil}/>
-          <Switch x={105} y={190} on={s.start&&(!stop||s.run)} flow={s.start && coil} label={stop?"S1 request":"S1"} />
+          <Path d="M105 148 V159 M105 221 V235" on={coil && s.start} />
+          <Path d="M105 235 V246" on={coil} />
+          <Switch x={105} y={190} on={s.start && (!stop || s.run)} flow={s.start && coil} label="S1" />
           {holding && (bypass || ignore) && (
             <>
               <Path d="M105 148 H226 V159 M226 221 V235 H105" on={coil} />
@@ -297,7 +300,7 @@ export function Drawing({
           <text x="64" y="266" textAnchor="end">
             {main ? 'K2' : 'K1'}
           </text>
-          <text x="137" y="254">
+          <text x="137" y="261">
             A1
           </text>
           <text x="137" y="288">
@@ -310,7 +313,7 @@ export function Drawing({
       {rail && c !== 2 ? (
         <>
           <path d="M105 286 V296 H235" stroke={ink} strokeWidth="3" fill="none" />
-          <text x="241" y="300">
+          <text x="241" y="289">
             {c === 0 ? '3 · spare' : '1 · feed'}
           </text>
           {c === 1 && <path d="M235 296 H355 V181 H105" fill="none" stroke={ink} strokeWidth="3" />}
@@ -346,14 +349,24 @@ export function Drawing({
                   ? 'M105 146 H396 V246'
                   : main && c === 2
                     ? 'M396 40 V246'
-                    : 'M396 40 V117 M396 179 V246'
+                    : 'M370 40 V117 M370 179 V225 H396 V246'
             }
             on={lit}
           />
-          {main && c === 1 && <Switch x={396} y={148} on={s.run} flow={lit} label={main ? 'K2 · 13–14' : 'K1 · NO'} />}
+          {main && c === 1 && <Switch x={370} y={148} on={s.run} flow={lit} label="K2 · 13–14" />}
           <Lamp x={396} y={266} on={lit} />
           <Path d="M396 286 V312" on={lit} />
-          {lit && <Flow d={holding || (main && c === 0) ? 'M396 312 H105' : 'M105 40 H396 M396 312 H105'} />}
+          {lit && (
+            <Flow
+              d={
+                holding || (main && c === 0)
+                  ? 'M396 312 H105'
+                  : c === 1
+                    ? 'M105 40 H370 M396 312 H105'
+                    : 'M105 40 H396 M396 312 H105'
+              }
+            />
+          )}
         </>
       )}
     </svg>

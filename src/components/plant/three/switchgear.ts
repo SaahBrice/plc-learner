@@ -57,7 +57,7 @@ export function powerTails(parent: THREE.Object3D, x: number, overload: boolean,
 }
 
 /** Shared moulded contactor. The moving contact flag and the coil lamp read independent signals. */
-export function contactorModule(tag: string, desc: string) {
+export function contactorModule(tag: string, desc: string, showNumbers = true) {
   const g = new THREE.Group();
   g.name = tag;
   const housing = mat('#c8ccca', 0.48);
@@ -65,8 +65,8 @@ export function contactorModule(tag: string, desc: string) {
   const screw = mat('#bcc0bf', 0.32, 0.76);
   g.add(box(9, 12, 7.6, dark, [0, 0, -1.2]));
   g.add(box(8.9, 11.9, 2.25, housing, [0, 0, 3.68]));
-  const topPins = ['1/L1', '3/L2', '5/L3', 'A1'];
-  const bottomPins = ['2/T1', '4/T2', '6/T3', 'A2'];
+  const topPins = showNumbers ? ['1/L1', '3/L2', '5/L3', 'A1'] : ['', '', '', 'A1'];
+  const bottomPins = showNumbers ? ['2/T1', '4/T2', '6/T3', 'A2'] : ['', '', '', 'A2'];
   const face = canvasTex(8.9, 7.9, 90, (ctx, w, h) => {
     ctx.fillStyle = '#e4e6e2';
     ctx.fillRect(0, 0, w, h);
@@ -97,7 +97,7 @@ export function contactorModule(tag: string, desc: string) {
   const id = canvasTex(2.6, 1.55, 90, (ctx, w, h) => {
     ctx.fillStyle = '#fffcef';
     ctx.fillRect(0, 0, w, h);
-    text(ctx, '-' + tag, w / 2, h / 2, 91, '#14191d', { mono: true, align: 'center' });
+    text(ctx, tag.trim() ? '-' + tag : '24 V', w / 2, h / 2, 91, '#14191d', { mono: true, align: 'center' });
   });
   g.add(box(2.8, 1.85, 0.28, dark, [-2.84, 1.22, 5.55]));
   g.add(plate(2.6, 1.55, 0.14, housing, id, [-2.84, 1.22, 5.74]));

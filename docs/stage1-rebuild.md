@@ -2,7 +2,7 @@
 
 [Audit of all 126 cards](stage1-audit.md) · 83 have at least one gap for a reader who knows C and electronics. The other 43 can use prior explanations. This is a teaching judgement, not a simulator test.
 
-Start at a bench with one industrial push button. The first three lessons use only that device and a continuity readout. Stop for review after lesson 3. The pilot ledger lives in `content/stage1/ledger.ts` with zero-based introduction and prerequisite lists. The existing lessons stay available with their saved IDs during review. Extend the ledger before authoring each subsequent group.
+Start at a bench with one industrial push button. The first lessons start at the operator door, then use a continuity meter and powered call lamp. The next review is after lesson 8. See the [relay and contactor screenshots](stage1-switching/README.md). The pilot ledger lives in `content/stage1/ledger.ts` with zero-based introduction and prerequisite lists. The existing lessons stay available with their saved IDs during review. Extend the ledger before authoring each subsequent group.
 
 ## Proposed running order
 

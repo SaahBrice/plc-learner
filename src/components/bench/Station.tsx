@@ -27,6 +27,7 @@ function TestBank({ closed }: { closed: boolean }) {
         0 V
       </text>
       <path d="M75 18 H429 M75 180 H429" stroke="#26394b" strokeWidth="3" fill="none" />
+      {closed && <Flow d="M75 18 H415 M415 180 H75" />}
       {[0, 1, 2].map((i) => (
         <g key={i} transform={`translate(${115 + i * 150} 0)`}>
           <path
@@ -59,7 +60,7 @@ export function Station({ card, onPass }: { card: StationCard; onPass: (solution
     relay = d === 'relay',
     stop = d === 'stop',
     main = d === 'contactor';
-  const [choice, choose] = useState(task ? (stop?2:0) : panel && !drawing ? 0 : answers[d]);
+  const [choice, choose] = useState(task ? (stop ? 2 : 0) : panel && !drawing ? 0 : answers[d]);
   const [s, set] = useState(initial),
     [shown, show] = useState(false),
     [passed, pass] = useState(false),
@@ -111,7 +112,14 @@ export function Station({ card, onPass }: { card: StationCard; onPass: (solution
       <div className="bench-layout">
         <div>
           <Suspense fallback={<p>Loading model…</p>}>
-            <Equipment route={rail?choice:undefined} device={d} marked={drawing} active={s.run} lit={lit} held={main ? s.start : s.stop} />
+            <Equipment
+              route={rail ? choice : undefined}
+              device={d}
+              marked={drawing}
+              active={s.run}
+              lit={lit}
+              held={main ? s.start : s.stop}
+            />
           </Suspense>
           <span className="state" aria-live="polite">
             {panel
@@ -132,7 +140,12 @@ export function Station({ card, onPass }: { card: StationCard; onPass: (solution
                       ? 'Pulled in'
                       : 'Released'}
             {drawing || panel ? ' · Lamp ' + (lit ? 'lit' : 'off') : ''}
-            {drawing&&<>{' · S1 '+(s.start?'pressed':'released')}{relay?' · S2 '+(s.stop?'pressed':'released'):''}</>}
+            {drawing && (
+              <>
+                {' · S1 ' + (s.start ? 'pressed' : 'released')}
+                {relay ? ' · S2 ' + (s.stop ? 'pressed' : 'released') : ''}
+              </>
+            )}
           </span>
           <div className="bench-row">
             {panel && <button onClick={() => act(s.stop ? 'restore' : 'stop')}>Turn to {s.stop ? '0' : '1'}</button>}
@@ -178,7 +191,7 @@ export function Station({ card, onPass }: { card: StationCard; onPass: (solution
                   disabled={passed}
                   onClick={() => {
                     choose(i);
-                    set(step(d, i, initial, 'on'));
+                    set((prev) => step(d, i, main || panel || rail ? prev : initial, 'on'));
                     tell('');
                   }}
                   aria-pressed={i === choice}

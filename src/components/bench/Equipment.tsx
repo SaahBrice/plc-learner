@@ -5,7 +5,7 @@ import { box, mat, plate, canvasTex, cyl, disposeScene, text, tube } from '../pl
 import { contactorModule } from '../plant/three/switchgear';
 import type { Device } from '../../../content/station';
 
-function assemble(canvas: HTMLCanvasElement, d: Device, marked: boolean, route:number) {
+function assemble(canvas: HTMLCanvasElement, d: Device, marked: boolean, route: number) {
   const r = new T.WebGLRenderer({ canvas, antialias: true });
   r.setPixelRatio(Math.min(2, devicePixelRatio));
   const scene = new T.Scene(),
@@ -119,12 +119,24 @@ function assemble(canvas: HTMLCanvasElement, d: Device, marked: boolean, route:n
       }
       badge(String(i + 1), x, 0, 3.8, 1.45, 0.75);
     }
-    for(const i of [0,1]){
-      const x=i?[6.5,2.4,4.25][route]:route===1?1.6:2;
-      const color=mat(i?'#175fba':'#c72f27');
-      add(tube([[x,3,2.85],[x,3,3.7],[x,4.6,4.1],[x,6.65,4.1],[x+.48,7.65,3.5]],.21,color).mesh);
-      add(cyl(.33,.9,grey,'y',[x,4,4]));
-      if(marked)badge(String(101+i),x,5+i*1.12,4.25,1.9,.94);
+    for (const i of [0, 1]) {
+      const x = i ? [6.5, 2.4, 4.25][route] : route === 1 ? 1.6 : 2;
+      const color = mat(i ? '#175fba' : '#c72f27');
+      add(
+        tube(
+          [
+            [x, 3, 2.85],
+            [x, 3, 3.7],
+            [x, 4.6, 4.1],
+            [x, 6.65, 4.1],
+            [x + 0.48, 7.65, 3.5],
+          ],
+          0.21,
+          color,
+        ).mesh,
+      );
+      add(cyl(0.33, 0.9, grey, 'y', [x, 4, 4]));
+      if (marked) badge(String(101 + i), x, 5 + i * 1.12, 4.25, 1.9, 0.94);
     }
   } else if (d === 'relay') {
     rail(17, -4.1);
@@ -137,22 +149,36 @@ function assemble(canvas: HTMLCanvasElement, d: Device, marked: boolean, route:n
         if (marked) badge((sign > 0 ? ['A1', '13', '21'] : ['A2', '14', '22'])[i], x, sign * 4.12, 4.65, 2, 0.75);
       }
     add(box(7.75, 7.22, 0.3, dark, [0, 0, 4.5]));
-    add(cyl(1.4,3.98,dark,'y',[-1.88,0,6]));
-    const enamel=mat('#d58039',.29,.21);
-    for(let i=0;i<24;i++){
-      const turn=new T.Mesh(new T.TorusGeometry(1.415,.082,8,48),enamel);
-      turn.rotation.x=Math.PI/2;turn.position.set(-1.88,-1.86+i*.162,6);add(turn);
+    add(cyl(1.4, 3.98, dark, 'y', [-1.88, 0, 6]));
+    const enamel = mat('#d58039', 0.29, 0.21);
+    for (let i = 0; i < 24; i++) {
+      const turn = new T.Mesh(new T.TorusGeometry(1.415, 0.082, 8, 48), enamel);
+      turn.rotation.x = Math.PI / 2;
+      turn.position.set(-1.88, -1.86 + i * 0.162, 6);
+      add(turn);
     }
     for (const y of [-2.06, 2.06]) add(cyl(1.68, 0.22, dark, 'y', [-1.88, y, 6]));
     add(cyl(0.87, 5, steel, 'y', [-1.88, 0, 6]));
     const arm = new T.Group();
     add(arm);
     arm.add(box(5.45, 0.34, 1.7, steel, [0, 2.65, 6]), box(0.45, 4.65, 0.52, white, [2.38, 0.29, 6.14]));
-    const spring=tube(Array.from({length:85},(_,i):[number,number,number]=>[.49+.27*Math.cos(i*.52),i*.027,.27*Math.sin(i*.52)]),.053,steel).mesh;
-    spring.position.set(0,.35,6.6);add(spring);
+    const spring = tube(
+      Array.from({ length: 85 }, (_, i): [number, number, number] => [
+        0.49 + 0.27 * Math.cos(i * 0.52),
+        i * 0.027,
+        0.27 * Math.sin(i * 0.52),
+      ]),
+      0.053,
+      steel,
+    ).mesh;
+    spring.position.set(0, 0.35, 6.6);
+    add(spring);
     for (const x of [1.3, 2.5]) {
-      const nc=x>2;
-      add(box(.38,nc?1.92:2.6,.57,gold,[x,nc?1.51:-2,6.5]),cyl(.32,.44,steel,'y',[x,nc?.66:-.58,6.5]));
+      const nc = x > 2;
+      add(
+        box(0.38, nc ? 1.92 : 2.6, 0.57, gold, [x, nc ? 1.51 : -2, 6.5]),
+        cyl(0.32, 0.44, steel, 'y', [x, nc ? 0.66 : -0.58, 6.5]),
+      );
       arm.add(box(0.66, 0.32, 1, gold, [x, -0.2, 6.5]));
     }
     const cover = mat('#aecadb', 0.14);
@@ -163,10 +189,11 @@ function assemble(canvas: HTMLCanvasElement, d: Device, marked: boolean, route:n
     for (const x of [-3.88, 3.88]) add(box(0.14, 7.35, 3.77, steel, [x, 0, 6.32]));
     badge(marked ? 'K1    24 V DC' : '24 V DC', 0, -2.98, 8.23, 6.86, 0.94);
     animate = (t) => {
-      arm.position.y = 0.48 * (1 - t);spring.scale.y=1+.22*(1-t);
+      arm.position.y = 0.48 * (1 - t);
+      spring.scale.y = 1 + 0.22 * (1 - t);
     };
   } else {
-    const main = contactorModule(marked ? 'K2' : '  ', '24 V DC');
+    const main = contactorModule(marked ? 'K2' : '  ', '24 V DC', marked);
     add(main.g);
     for (let i = 0; i < 7; i++)
       for (const s of [-1, 1]) add(box(0.2, 0.25, 5, grey, [4.49 * s, i * 0.83 - 2.6, -0.82]));
@@ -207,7 +234,7 @@ function assemble(canvas: HTMLCanvasElement, d: Device, marked: boolean, route:n
   const draw = () => r.render(scene, camera);
   orbit.addEventListener('change', draw);
   function reset() {
-    camera.position.set(15, 9, 38);
+    camera.position.set(15, d === 'relay' && marked ? 1 : 9, 38);
     orbit.update();
     draw();
   }
@@ -215,7 +242,7 @@ function assemble(canvas: HTMLCanvasElement, d: Device, marked: boolean, route:n
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
-    const half = Math.max(d==="relay"?8.26:8.8, (12 * h) / w);
+    const half = Math.max(d === 'relay' ? 8.26 : 8.8, (12 * h) / w);
     camera.top = half;
     camera.bottom = -half;
     camera.right = (half * w) / h;
@@ -260,9 +287,10 @@ export default function Equipment({
   marked,
   active,
   lit,
-  held, route=2,
+  held,
+  route = 2,
 }: {
-  route?:number;
+  route?: number;
   device: Device;
   marked: boolean;
   active: boolean;
@@ -274,14 +302,14 @@ export default function Equipment({
   const [error, setError] = useState(false);
   useEffect(() => {
     try {
-      model.current = assemble(ref.current!, device, marked,route);
+      model.current = assemble(ref.current!, device, marked, route);
     } catch (e) {
       console.warn(e);
       setError(true);
     }
     return () => model.current?.dispose();
-  }, [device, marked,route]);
-  useEffect(() => model.current?.set(active, lit, held), [active, lit, held, device, marked,route]);
+  }, [device, marked, route]);
+  useEffect(() => model.current?.set(active, lit, held), [active, lit, held, device, marked, route]);
   return error ? (
     <p>3D unavailable. Use the sectional view on the next card.</p>
   ) : (
