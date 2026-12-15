@@ -29,3 +29,11 @@
 .work-panel:has(.work-contact) .pv {max-width:356px}
 .workshop .card-program .minilab-plant {max-height:calc(100dvh - 322px)}
 .workshop .work-signals button {padding-block:3px}
+.workshop .ld:has(.ld-comment) .ld-rung {padding:2px 6px}
+.workshop .ld:has(.ld-comment) :is(.ld-toolbar,.ld-props) {min-height:0;padding:4px;gap:4px}
+.workshop .ld:has(.ld-comment) .ld-group {padding-right:4px}
+.workshop .ld:has(.ld-comment) .ld-mini {padding:5px 7px}
+.workshop .ld:has(.ld-comment) .ld-rung-head {margin:0}
+.workshop .ld-warn {font-size:15px;margin-top:1px;padding:3px}
+.workshop .ld:has(.ld-comment) .ld-svg {zoom:.8}
+.workshop .ld:has(.ld-comment) :is(.ld-val,.ld-tag) {font-size:19px}

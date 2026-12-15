@@ -241,7 +241,7 @@ export function LadderEditor({ palette, value, onChange, globals, live, readOnly
               className="ld-mini"
               onClick={() => {
                 const at = sel?.rung ?? value.rungs.length - 1;
-                commit(addRung(value, at));
+                commit(addRung(value, at, palette ? 2 : 6));
                 setSel({ rung: at + 1, r: 0, c: 0 });
               }}
             >

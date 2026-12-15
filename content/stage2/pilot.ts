@@ -147,6 +147,21 @@ quiz('With the PLC paused, you repair the wire and the LED lights. Copy is still
 quiz('Two desks share one service switch. A call gets through with service off. Which change could explain it?',['Both buttons were released','The switch was moved ahead of the fork','One path was joined after the switch, bypassing it'],2,'Cover the switch on the drawing. If you can still trace a route to the lamp, that route can call with service off.')
 ]),
 
+lesson(9,'One scan behind',[
+read('A second lamp for the driver',`H1 is above the table. The driver would like a white lamp, H4, round the corner. You can give it a rung of its own.
+
+Click a cell and use **+ Rung** to add a rung below it. **− Rung** removes the selected rung. The space beside each number is for a **comment**. Write where the lamp is. It’ll save the next person a walk.
+
+Use the **Move rung** arrows to swap their order. The curved arrows **Undo** and **Redo** let you take back a change to the grid and put it back again. Try the two orders and see whether the driver gets the same result.`),
+lab('rungs','[H1] (H4)\n\n[S1] (H1)','S1 H1 H4',`Turn S1 on and click Step just once. H1 lights. Why is H4 still dark?
+
+The top rung read the **previous value** of H1. By the time the lower rung wrote a 1, the PLC had already passed H4. Step once more. Then move the lower rung up and try the same test from Reset.`),
+quiz('The H4 rung is first again. Both lamps are on. You switch S1 off and take one step. Which lamp stays on for that scan?',['H1','H4','Neither'],1,'H4 still gets the old 1 from H1. The next rung writes zero to H1. One scan later H4 catches up.'),
+lab('rungs','[S1] (H1)','S1 H1 H4',`Build the driver’s repeater from scratch. Add a rung that reads H1 and writes H4. Leave a comment saying where H4 is mounted.
+
+Turn S1 on and take one step. Both lamps should light together. Check that they go out together too.`)
+]),
+
 // next lesson
 ]
 export const pilot:Substage[]=[

@@ -117,9 +117,9 @@ export function setCols(p: LadderSource, rungIdx: number, cols: number): { prog:
   return { prog: q };
 }
 
-export function addRung(p: LadderSource, after: number): LadderSource {
+export function addRung(p: LadderSource, after: number, minCols = 6): LadderSource {
   const q = clone(p);
-  const cols = Math.max(6, ...q.rungs.map((r) => r.cols));
+  const cols = Math.max(minCols, ...q.rungs.map((r) => r.cols));
   q.rungs.splice(after + 1, 0, emptyRung(1, cols));
   return q;
 }
