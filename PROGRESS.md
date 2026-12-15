@@ -165,3 +165,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [ ] Review stop. See [pilot screenshots](docs/stage2-pilot/README.md). Wait for the learner’s approval before starting 2A in docs/stage2-rebuild.md. Use content/stage2/pilot.ts and pilotLedger.ts as references. Expand scripts/pilotPrerequisites.ts for each new topic before writing cards. Untouched legacy lessons follow the pilot and must be rewritten as they move.
 - [x] Modules 2–10 approved without further stops. Rewrote all four Module 1 challenges with a situation and full-sentence requirements. Verified both sizes, TypeScript, content and Vitest. Next, 2A. Retire the existing map section once all anchors transfer.
 - [x] 2A1 · One contactor on two sheets (s2.1.1, 8 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 2A2.
+- [x] 2A2 · Three lamps before the first press (s2.1.2, 8 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 2A3.

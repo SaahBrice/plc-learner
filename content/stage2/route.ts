@@ -14,7 +14,7 @@ export const q=(question:string,correct:string,b:string,c:string,explain:string,
 export const pick=(diagram:DiagramDef,question:string,answer:string,explain:string,id='',extra:Partial<Extract<Extract<Card,{type:'quiz'}>['quiz'],{kind:'pick'}>>={}):Card=>({type:'quiz',id,quiz:{kind:'pick',diagram,question,answer:answer.split(' '),explain,...extra}})
 export const fill=(question:string,template:string,answers:string[],explain:string,id=''):Card=>({type:'quiz',id,quiz:{kind:'fill',question,template,answers,explain}})
 export const order=(question:string,lines:string[],explain:string,id=''):Card=>({type:'quiz',id,quiz:{kind:'order',question,lines,explain}})
-export const ld=(text:string,vars:import('../../engine/types').VarDecl[]=[]):Src=>({lang:'ladder',text,vars})
+export const ld=(text:string,vars:import('../../engine/types').VarDecl[]=[]):Extract<Src,{lang:'ladder'}>=>({lang:'ladder',text,vars})
 export const lab=(plant:string,src:string|Src,body:string,editable=false, fault=false):Card=>({type:'program',plant,src:typeof src==='string'?ld(src):src,body,editable,faults:fault})
 export function task(plant:string,start:string|Src,end:string|Src,intro:string,lines:string[],hint:string,scenarios:Scenario[],id=''):Card{
 return {type:'exercise',id,exercise:{plant,starter:typeof start==='string'?ld(start):start,solution:typeof end==='string'?ld(end):end,task:intro+'\n\n'+lines.map(t=>'- '+t).join('\n'),hint,scenarios}}
