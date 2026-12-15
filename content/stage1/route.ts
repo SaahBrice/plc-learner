@@ -151,6 +151,21 @@ Try the spike. The detector sees 24 V for 2 ms. A **filter** waits for 5 ms of s
 ask('16b','What else will that filter remove?',['A genuine 2 ms press','A steady signal lasting a second'],0,'The filter only sees duration. It has no way to ask where the pulse came from.'),
 lab('input',3,'Prove the filter earns its keep',`The input has a 5 ms filter. Inject a 2 ms spike, let the line settle back at zero, then try a 10 ms press. Get a one into memory only on the real press.`,'Rest|Spike|Clear|Long press',[1,2,3],'Select Spike, Clear, then Long press. Compare the LED with the number on the right.')
 ]),
+lesson(17,'s1.2.2','The stop button nobody pressed',[
+lab('stopWire',1,'A pump stops at lunch',`Nobody touched Stop. The operator points at the dark LED. “The PLC thinks I pressed it.”
+
+Select **NC healthy**. Current passes through the released button. The controller allows the pump to run while it sees a one.
+
+Compare **NC pressed** with **NC break**. Can you tell those two events apart by looking at the bit?`,'NC healthy|NC pressed|NC break'),
+ask('17a','The bit reads zero. What do you know for sure?',['Somebody pressed Stop.','The controller has lost permission to run.','A wire broke.'],1,'Both the button and a broken conductor can take the signal away.'),
+lab('stopWire',1,'Swap the contact and the rule',`Select **NO healthy**. Now the controller expects a one when somebody asks it to stop. Pressing the button works.
+
+Break the wire. The idle signal and the broken wire look identical. That’s why the ordinary Stop on our trainer carries current when healthy.
+
+This single input cannot detect every fault. The exercise simulates a process stop. Machine safety needs separate engineering.`,'NC healthy|NC pressed|NC break|NO healthy|NO pressed|NO break'),
+ask('17b','Which case can hide a request to stop?',['A broken NC circuit','A broken NO circuit with one meaning stop'],1,'With the NO wire open the request can never reach the input.'),
+lab('stopWire',1,'Test a replacement Stop',`Choose the circuit that withdraws permission if a wire breaks. Prove it works when healthy, press the button, and then simulate the broken wire. Finish with the circuit restored and the button released.`,'NC healthy|NC pressed|NC break|NO healthy|NO pressed|NO break',[0,1,2,0],'NC healthy → NC pressed → NC break → NC healthy. A one permits running. Starting is a separate request.')
+]),
 ]
 export function route():Substage[]{
 const groups=[['field','Power and motion',0,3],['control','Inside the controller',3,9],['logic','From wires to logic',9,13],['code','Structured Text',13,17],['process','The lift station',17,22]] as const
