@@ -41,4 +41,23 @@ fill('Describe the paper drawing to someone looking at the moving panel.','The p
 sheet(board,'Make H3 and H4 light together. Now turn off H5 and H6 without keeping a finger on the screen. Restore the board to its starting state.')
 ]),
 
+// 2A3
+lesson('2A3','1.3','A spare pair for the red lamp','symbolBoard OL',[
+q('You see 21 and 22 stamped beside two screws. With the coil off, what would you expect?','A closed path','An open path','The main motor supply','That’s the pair you met behind the Stop button. The last digits are useful on a contactor too.','1.3.q0'),
+read('There are two clues in 31',`Look at the first digit of 31–32. It tells you which contact you have on this device. The 3 means the third one. The last digits tell you its job. A pair ending in 1 and 2 is closed at rest. A pair ending in 3 and 4 is open.
+
+Look separately at the overload. On this model 95–96 opens on a trip and 97–98 closes. You can put a red lamp on that spare pair and still use 95–96 to drop the coil.`),
+fill('Read the next spare pair.','The pair 31–32 is contact number ___. At rest the path is ___.',['3|three|third','closed|nc'],'Keep the first digit for the position and the last two digits for the function.','1.3.q1'),
+pick(pump,'The running lamp is on a different pair from the holding contact. Find 43–44.','K1run','The fourth pair is above H1. The first pair, 13–14, goes round Start.','1.3.q2'),
+sheet(pump,'Find H2. Trace its wire back to F2 and trip the overload. Watch both pairs on F2 change together. On the PLC version we have just the healthy input OL. Can the program give us the same warning?'),
+task('wiredStarter',{...ld('[OL] (LAMP_FAULT)'),palette:'rungs'},{...ld('[/OL] (LAMP_FAULT)'),palette:'rungs'}, 'The old pump panel lit a red lamp through 97–98. The new panel only brings 95–96 into the PLC as OL. The fitter needs the same indication.',[
+'Keep LAMP_FAULT dark while OL is healthy.',
+'Click OL to trip it and check that the lamp lights.',
+'Restore OL and check that the lamp goes out.'],'Which bit do you get when 95–96 opens?',[
+{name:'Trip and restore',steps:[{at:50,expect:{LAMP_FAULT:false}},{at:100,fault:{trip:true}},{at:200,expect:{LAMP_FAULT:true}},{at:300,fault:{trip:false}},{at:400,expect:{LAMP_FAULT:false}}]}]),
+q('Which spare pair on the overload would light a wired lamp only during a trip?','97–98','95–96','A1–A2','On a trip, 97–98 closes as 95–96 opens.','1.3.q3'),
+q('You’re looking for -B3 on this set of drawings. Where would you start?','At a sensor on the machine','At a push button on the door','At the motor terminals','B1 was the roller switch. This drawing uses B for sensing devices.','1.3.q4'),
+q('K1 has 13–14, 21–22, 31–32 and 43–44. Both open pairs are busy. Which pair could you use for a closed path at rest?','Either 21–22 or 31–32','Only 43–44','Only 13–14','The second and third pairs both end in 1 and 2. Neither is in use.','1.3.q5')
+],1),
+
 ]
