@@ -114,12 +114,23 @@ return <g key={name} transform={'translate(0 '+(37+80*i)+')'}>
 </g>})}
 {mode>1&&<><text x="20" y="125">In 0</text><text x="20" y="284">Out 0</text><text x="20" y="365">A1</text><text x="450" y="365">A2</text></>}
 </>}
+function Cycle({v}:{v:number}){
+ return <>{['Field · Start','Input copy','Output copy','Field · coil'].map((name,i)=>{
+ const up=v>=i+1&&v<i+5
+ return <g key={i} transform={'translate(0 '+(43+i*86)+')'}>
+ <rect x="34" y="-28" width="460" height="64" fill={up?'#cef6e1':'white'} stroke={v%4===(i+1)%4&&v?green:'#9faebb'} strokeWidth="3" rx="8"/>
+ <text x="54" y="12">{name}</text><text x="375" y="12">{up?'ON':'OFF'}</text>
+ <circle cx="453" cy="5" r="13" fill={up?green:'#c6d0d5'}/>
+ </g>})}
+ <text x="32" y="394">{['At rest','Press between reads','Read inputs','Run the rule','Write outputs','Finger comes off','Read again','Run again','Write again'][v]}</text></>
+}
 function picture(card:FieldCard,v:number,change:(i:number)=>void){
 const {scene,mode}=card
 if(scene==='drive'||scene==='valve')return <Drive v={v} mode={mode} valve={scene==='valve'}/>
 if(scene==='starter'||scene==='print')return <Starter v={v} print={scene==='print'}/>
 if(scene==='rack')return <Rack v={v} mode={mode}/>
 if(scene==='cabinet')return <Cabinet v={v} change={change}/>
+if(scene==='cycle')return <Cycle v={v}/>
 return <Protection v={v} mode={mode}/>
 }
 export function Field({card,onPass}:{card:FieldCard;onPass:(sol:boolean)=>void}){

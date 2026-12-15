@@ -88,6 +88,21 @@ lab('cabinet',1,'Open the cabinet',`Click the door. Pick each unit inside. The i
 Find the rail with the processor. Now look one rail down. A change to the instructions leaves all that motor wiring in place.`,'Door|Supply|CPU|DI|DO|Q1|K2|F2|Strip'),
 lab('rack',2,'Prove the output follows',`The starter has been changed to jog. First give the input a signal with the output inhibited. Then let the controller pass Start through to K2. Release the button and check both lights go out.`,'Release|Start|Input only',[2,1,0],'Choose Input only, Start, then Release. Follow the green path one card at a time.')
 ]),
+lesson(13,'s1.control.13','One trip round the loop',[
+lab('cycle',1,'Catch the light before the CPU does',`Press Start and freeze there. Only the top line changes. Press **Read**. Now the processor has a copy.
+
+One pass round the controller’s loop is a **scan**. In our PLC it reads the inputs, runs your instructions and writes the outputs. The two rows in the middle are its working copies, called the **process image**.
+
+Choose **Run rule**, then **Write**. The rule here simply copies Start. When does the real output change?`,'Rest|Press|Read|Run rule|Write'),
+ask('13a','The processor has finished the rule. Which row can still be waiting?',['Input copy','Field coil'],1,'The output copy has changed. The write still has to happen.'),
+lab('cycle',1,'Lift your finger',`Select **Write**. Both copies are on. Now select **Release**.
+
+If you read a switch twice inside a C loop, it might change between reads. Here both instructions look at the same saved input. Follow the next three steps. Count how many rows still say ON after the new read.`,'Rest|Press|Read|Run rule|Write|Release|Read again|Run again|Write again'),
+ask('13b','A release comes just after the read. When will the input copy first show it?',['At the next read','At the current write'],0,'Only a read refreshes the input copy in this model.'),
+lab('cycle',1,'Take the pump through a full jog',`The coil follows Start. Press, then carry the signal through one scan. When the coil comes on, release Start and carry that change through a second scan.
+
+The controls are snapshots. Choose them in the order the controller needs.`,'Rest|Press|Read|Run rule|Write|Release|Read again|Run again|Write again',[1,2,3,4,5,6,7,8],'Press → Read → Run rule → Write. Release → Read again → Run again → Write again.')
+]),
 ]
 export function route():Substage[]{
 const groups=[['field','Power and motion',0,3],['control','Inside the controller',3,9],['logic','From wires to logic',9,13],['code','Structured Text',13,17],['process','The lift station',17,22]] as const
