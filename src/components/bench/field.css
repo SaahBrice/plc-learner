@@ -1,0 +1,4 @@
+.field svg{font:600 19px var(--mono);fill:#21384a}
+.field .bench-layout>div:first-child>svg:first-child{max-height:450px}
+.field .md{font-size:18px;line-height:1.45}
+.field .md p{margin-bottom:13px}

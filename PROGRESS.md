@@ -114,3 +114,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] s1.bench.8 The clack beside the relay. Verified all six cards at 1280 and 1500 wide. Kept S1 pressed and the carrier blocked while switching indication from command (lit) to the auxiliary contact (dark). Playwright also checked muting the meter and release with Start held. TypeScript, content checks, 122 tests and build passed. Vite still warns about large chunks.
 - [ ] Stop here for feedback on the [relay and contactor screenshots](docs/stage1-switching/README.md). No later rebuild lessons started.
 - [x] Named jog beside seal-in, removed the contactor lamp, tightened short-screen layouts. TypeScript, content checks and 122 tests passed.
+- [x] Lesson 9 · Trace a breaker trip and thermal overload through separate circuits. Checked content, TypeScript, Vitest and browser layouts at 1280 × 840 and 1500 × 1000.

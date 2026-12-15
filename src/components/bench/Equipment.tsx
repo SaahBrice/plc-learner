@@ -1,3 +1,6 @@
+import type { Model } from '../../../content/stage1/field';
+import {miniPlc} from '../plant/three/parts3d';
+import {coolingFins} from '../plant/three/hardware';
 import { useEffect, useRef, useState } from 'react';
 import * as T from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -5,7 +8,7 @@ import { box, mat, plate, canvasTex, cyl, disposeScene, text, tube } from '../pl
 import { contactorModule } from '../plant/three/switchgear';
 import type { Device } from '../../../content/station';
 
-function assemble(canvas: HTMLCanvasElement, d: Device, marked: boolean, route: number) {
+function assemble(canvas: HTMLCanvasElement, d: Device | Model, marked: boolean, route: number) {
   const r = new T.WebGLRenderer({ canvas, antialias: true });
   r.setPixelRatio(Math.min(2, devicePixelRatio));
   const scene = new T.Scene(),
@@ -48,6 +51,30 @@ function assemble(canvas: HTMLCanvasElement, d: Device, marked: boolean, route: 
     void l;
     void held;
   };
+  // Field equipment shares the same camera, lighting and orbit controls.
+  if(d==='protection'){
+    rail(22,-3)
+    const blue=mat('#1269a0')
+    for(const x of [-5,5]){
+      const breaker=x<0
+      add(box(8.7,11,5,breaker?white:grey,[x,0,0]),box(8.45,6.6,2,breaker?white:dark,[x,0,3.35]))
+      for(const dx of [-2.7,0,2.7])for(const s of [-1,1]){
+        screw(x+dx,4.36*s,2.55,.65)
+        add(box(1.7,.32,2,dark,[x+dx,5.45*s,.6]))
+      }
+      badge(breaker?'3P  •  C16':'4 – 6 A',x,2.46,4.42,7,.94)
+      if(breaker){
+        for(const dx of [-2.7,0,2.7])add(box(1.7,3.4,.4,grey,[x+dx,-.25,4.4]))
+        const bar=box(7.7,1.15,1.7,blue,[x,.4,5.12]);add(bar)
+        badge('I    /    O',x,-2.61,4.42,5,.85)
+        animate=t=>{bar.position.y=.54-t*1.72}
+      }else{
+        add(cyl(1.45,.46,white,'z',[3,0,4.55]),box(1.6,.18,.1,dark,[3,0,4.81]),cyl(.68,.65,blue,'z',[7.6,.58,4.56]),box(1.54,.8,.67,mat('#cb392a'),[7.6,-1.2,4.55]))
+        for(const dx of [-1,1])screw(5+dx,-2.46,4.47,.38)
+        if(marked)badge('95   96',5,-3.39,4.54,3.42,.74)
+      }
+    }
+  } else
   if (d === 'panel' || d === 'stop') {
     const stop = d === 'stop',
       x = stop ? 0 : -4;
@@ -291,7 +318,7 @@ export default function Equipment({
   route = 2,
 }: {
   route?: number;
-  device: Device;
+  device: Device | Model;
   marked: boolean;
   active: boolean;
   lit: boolean;

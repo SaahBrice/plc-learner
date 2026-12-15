@@ -9,6 +9,7 @@ import type { SchStep } from './schematicSim';
 export type Src = { lang: 'st'; code: string } | { lang: 'ladder'; text: string; vars?: VarDecl[] };
 
 export type Card =
+  | import('./stage1/field').FieldCard
   | import('./station').StationCard
   | import('./bench').BenchCard
   | { type: 'text'; title?: string; body: string }

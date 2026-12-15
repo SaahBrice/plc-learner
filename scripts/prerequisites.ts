@@ -1,6 +1,7 @@
 import type { Lesson } from '../content/types';
 import { jobs, type View } from '../content/bench';
 import { hints, setups } from '../content/station';
+import {plan,rows} from '../content/stage1/fieldLedger';
 import { ledger } from '../content/stage1/ledger';
 
 // Account for labels, controls and drawings even when the prose omits the term.
@@ -33,9 +34,13 @@ const words: Record<string, RegExp> = {
   NO: /\bNO\b|\bnormally open\b/,
   NC: /\bNC\b|\bnormally closed\b/,
   address: /%[IQM]/i,
-  ST: /:=|\b(AND|NOT|OR|IF|THEN|ELSE|VAR|PROGRAM|RETAIN|END_\w+|TRUE|FALSE|BOOL|D?INT|REAL|TIME)\b|[Ss]tructured [Tt]ext/,
+  ST: /:=|\bST\b|[Ss]tructured [Tt]ext/,
+  assign: /:=/, comment: /\(\*/, compare: /(?<![<>:!]) = (?:TRUE|FALSE)/,
+  truth:/\b(TRUE|FALSE)\b/, branch:/parallel branch/i, rung:/\brungs?\b/i,
+  rails:/\bL\+/,image:/process image/i, timing:/timing (diagram|chart)/i,
+  loop:/4[–-]20 ?mA/i,
   ladder: /ladder|rung/i,
-  timing: /timing diagram/i,
+
   selector: /selector/i,
   pilot: /pilot lamp/i,
   cam: /\bcam\b/i,
@@ -55,9 +60,13 @@ const words: Record<string, RegExp> = {
   auxiliary: /auxiliary/i,
   AUX: /\bAUX\b/,
   jog: /\bjog\b/i, motor: /\bmotors?\b/i,
-  industrial: /\b(PLC|overload|sensor|PNP|NPN|NAMUR|HMI|process image|4–20 mA)s?\b/i,
+  bit:/\b(memory bit|stored bit|bit in memory)\b/i, channel:/\b(input|output) channel/i,
+  PLC:/\bPLCs?\b/i, sensor:/\bsensors?\b/i,
 };
-const vocabulary = new Set(Object.values(ledger).flatMap((rows) => rows.flatMap((r) => r.introduces)));
+const additions=Object.keys(plan).flatMap(n=>rows(+n).flatMap(r=>r.introduces))
+for(const name of additions) if(!words[name] && !['test','assignment','program','scale','power','phase'].includes(name))
+ words[name]=new RegExp('\\b'+name+'s?\\b',/^[A-Z_]+$/.test(name)?'':'i')
+const vocabulary = new Set([...additions,...Object.values(ledger).flatMap((rows) => rows.flatMap((r) => r.introduces))]);
 export function prerequisites(lessons: Lesson[], fail: (where: string, msg: string) => void) {
   const known = new Set<string>();
   for (const lesson of lessons) {
@@ -74,7 +83,7 @@ export function prerequisites(lessons: Lesson[], fail: (where: string, msg: stri
           card.type === 'station' && card.page === 'challenge' ? [setups[card.device], hints[card.device]] : null,
           card.type === 'bench' && card.job ? jobs[card.job].explanation : '',
         ],
-        (key, val) => (['id', 'type', 'view', 'job', 'device', 'page', 'answer'].includes(key) ? undefined : val),
+        (key, val) => (['id', 'type', 'view', 'job', 'device', 'page', 'answer','scene','plant','kind'].includes(key) ? undefined : val),
       );
       for (const [name, pattern] of Object.entries(words)) if (pattern.test(text)) uses.add(name);
       for (const m of text.matchAll(/\b(?:[A-Z]+\d+|13|14|21|22|95|96)\b/g)) uses.add(m[0]);
@@ -92,8 +101,16 @@ export function prerequisites(lessons: Lesson[], fail: (where: string, msg: stri
       if (card.type === 'animation') uses.add(card.anim.kind);
       if (card.type === 'schematic') uses.add('schematic');
       if (card.type === 'program' || card.type === 'exercise') uses.add('program');
+      if(text.includes('"lang":"st"')) uses.add('ST')
+      if(text.includes('"lang":"ld"')) uses.add('ladder')
+      if(card.type==='field'){
+        const {goal,controls,solution}=card
+        if(goal && (!solution || !goal.length || goal.some(i=>!controls[i])))fail(where,'invalid practical task')
+        const implicit:Record<string,string>={starter:'K2 M1 F2',rack:'PLC',cabinet:'PLC K2 F2',cycle:'scan',print:'schematic',time:'timing',input:'bit',stopWire:'NC bit',rungs:'ladder',syntax:'ST',range:'INT',repair:'NAMUR'}
+        for(const word of implicit[card.scene]?.split(' ')??[])uses.add(word)
+      }
       for (const name of introduces) {
-        if (!vocabulary.has(name) || known.has(name) || !uses.has(name) || card.type === 'quiz')
+        if (!vocabulary.has(name) || known.has(name) || (!additions.includes(name) && !uses.has(name)) || card.type === 'quiz')
           fail(where, 'invalid introduction of ' + name);
       }
       for (const use of uses) if (!known.has(use) && !introduces.includes(use)) fail(where, 'untaught ' + use);

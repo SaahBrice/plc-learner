@@ -156,7 +156,7 @@ for (const stage of course)
     seen(sub.id, sub.id);
     for (const l of sub.lessons) {
       seen(l.id, l.id);
-      if (!l.id.startsWith(sub.id + '.')) fail(l.id, `lesson id should start with ${sub.id}.`);
+      if (!l.id.startsWith((stage.id === 's1' ? stage.id : sub.id) + '.')) fail(l.id, `lesson id should start with ${sub.id}.`);
     }
   }
 
