@@ -82,6 +82,14 @@ if(d==='switches'){
  const ring=cyl(2.8,3.45,orange,'y',[6,-3,0]);add(ring)
  animate=t=>{lever.rotation.z=-t*.8;ring.position.y=-3+t*5}
 }else
+if(d==='eyes'){
+ add(cyl(1.6,10,steel,'y',[-5,0,0]),cyl(1.65,1.3,mat('#1f77b5'),'y',[-5,5,0]),cyl(.55,2,dark,'y',[-5,-6,0]))
+ for(let i=0;i<31;i++)add(cyl(1.68,.125,grey,'y',[-5,i*.28-4.1,0]))
+ for(const y of [2,-2])add(cyl(2.4,.84,steel,'y',[-5,y,0],6))
+ add(box(5.3,8,4.2,mat('#166291'),[4,0,0]),box(4.5,6.6,.38,dark,[4,0,2.24]),cyl(.77,3,dark,'y',[4,-5,0]))
+ for(const y of [-1.4,1.4])add(cyl(1.25,.36,grey,'z',[4,y,2.65]),cyl(1.09,.42,mat('#9f1f29',.15),'z',[4,y,2.75]))
+ for(const x of [2,6])screw(x,3.54,2.2,.26)
+}else
 if(d==='protection'){
     rail(22,-3)
     const blue=mat('#1269a0')

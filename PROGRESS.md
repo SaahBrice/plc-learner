@@ -126,3 +126,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] Lesson 18 · Build ladder contacts and branches and fit the live editor beside its task. Checked content, TypeScript, Vitest and browser layouts at 1280 × 840 and 1500 × 1000.
 - [x] Lesson 19 · Build a seal-in and test Stop priority and feedback. Checked content, TypeScript, Vitest and browser layouts at 1280 × 840 and 1500 × 1000.
 - [x] Lesson 20 · Operate a limit switch and control a sump with two floats. Checked content, TypeScript, Vitest and browser layouts at 1280 × 840 and 1500 × 1000.
+- [x] Lesson 21 · Compare metal and optical detection and match transistor outputs. Checked content, TypeScript, Vitest and browser layouts at 1280 × 840 and 1500 × 1000.

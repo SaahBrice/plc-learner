@@ -199,6 +199,33 @@ return <>
  <text x="21" y="338">24 V</text><text x="130" y="316">13</text><text x="210" y="314">14</text><text x="353" y="362">DI</text><text x="462" y="339">0 V</text>
  </>}
  </>}
+function Eyes({v,mode}:{v:number;mode:number}){
+const metal=v===1,seen=v!==0
+if(mode>1){
+ const pnp=v<2,sink=v%2===0,ok=pnp===sink
+ return <>
+ <text x="21" y="58">{pnp?'PNP':'NPN'} · target present</text>
+ <text x="317" y="58">{sink?'Sinking':'Sourcing'}</text>
+ <rect x="22" y="91" width="157" height="210" rx="8" fill={ink}/><rect x="335" y="91" width="164" height="210" rx="8" fill={ink}/>
+ <Wire d="M179 196H335" on={ok}/>
+ <path d={'M179 196H112L70 '+(pnp?148:242)} stroke="white" fill="none" strokeWidth="4"/>
+ <text x="40" y="130" fill="white">1 · 24 V</text><text x="40" y="276" fill="white">3 · 0 V</text>
+ <text x="187" y="174">4 · black</text><text x="351" y="180" fill="white">I0</text>
+ <circle cx="425" cy="196" r="20" fill={ok?'#73efab':'#546378'}/>
+ <text x="349" y="267" fill="white">COM · {sink?'0':'24'} V</text>
+ <text x="34" y="363">{ok?'Current flows · input on':'No difference · input off'}</text>
+ </>
+}
+return <>
+ <text x="30" y="42">Inductive</text><text x="312" y="42">Through beam</text>
+ <rect x="42" y="219" width="137" height="117" fill={ink} rx="10"/>
+ {[1,2,3,4].map(i=><path key={i} d={'M65 '+(218+i*18)+'h90'} stroke="#df994a" strokeWidth="10"/>)}
+ {[1,2,3].map(i=><ellipse key={i} cx="110" cy="207" rx={i*27} ry={metal?i*11:i*34} fill="none" stroke={green} strokeWidth="3" strokeDasharray="7 6"/>)}
+ <path d={seen?'M280 187H354':'M280 187H467'} stroke={hot} strokeWidth="6"/>
+ {[238,458].map(x=><rect key={x} x={x} y="135" width="50" height="102" fill={ink} rx="6"/>)}
+ <g className="part-slide" style={{transform:seen?'':'translateY(-235px)'}}><rect x="41" y="105" width="135" height="88" fill={metal?'#83949f':'#c89652'}/><rect x="353" y="111" width="60" height="121" fill={metal?'#83949f':'#c89652'}/></g>
+ <text x="24" y="381">{metal?'Damped · on':'Oscillating'}</text><text x="282" y="381">{seen?'Blocked · on':'Light received'}</text>
+</>}
 function picture(card:FieldCard,v:number,change:(i:number)=>void){
 const {scene,mode}=card
 if(scene==='drive'||scene==='valve')return <Drive v={v} mode={mode} valve={scene==='valve'}/>
@@ -210,6 +237,7 @@ if(scene==='time')return <TimeChart v={v} mode={mode}/>
 if(scene==='input'||scene==='stopWire')return <Input v={v} mode={mode} stop={scene==='stopWire'}/>
 if(scene==='rungs')return <Rung v={v} mode={mode}/>
 if(scene==='switches')return <Switches v={v} mode={mode}/>
+if(scene==='eyes')return <Eyes v={v} mode={mode}/>
 return <Protection v={v} mode={mode}/>
 }
 export function Field({card,onPass}:{card:FieldCard;onPass:(sol:boolean)=>void}){

@@ -215,6 +215,25 @@ Use the upper float like Start. Put the lower float in series with the entire ho
 AUTO is the selector position that hands the job to the PLC. ALARM drives a red warning lamp called a beacon.`),
 ...old('3.3',5,6,7)
 ]),
+lesson(21,'s1.2.3','A target without a touch',[
+lab('eyes',0,'Find the face that looks at the work',`The threaded barrel on the left has two nuts. They let you set the gap between its blue end and a passing steel tooth. It’s an **inductive** sensor.
+
+Now turn the blue housing towards you. Those red windows belong to a **photoelectric** sensor. This head sends and receives light. Other versions split those jobs across the conveyor.`,'Inspect'),
+lab('eyes',1,'Try a cardboard box',`The barrel has a coil driven by an oscillator. Steel near the face takes energy out of the field. The electronics detect the drop in oscillation and turn a transistor on.
+
+On the right we’ve separated the light source and receiver. This pair switches on when something blocks the beam. Try steel, then cardboard. Which sensor would count parcels?`,'Clear|Steel|Cardboard'),
+ask('21a','Which would you use to pick up just the steel tooth beside a cardboard carton?',['Inductive','Beam interruption'],0,'Both objects can block light. Only the metal tooth loads the coil appreciably.'),
+lab('eyes',2,'Follow the black wire',`On this three-wire unit, brown on pin 1 brings 24 V. Blue on 3 returns to zero. Black on 4 goes to **I0**, input zero.
+
+A **PNP** output switches black up to 24 V. It supplies current. Pair it with a **sinking** card whose common (COM) returns to zero.
+
+An **NPN** output pulls black down to zero. It needs a **sourcing** input that supplies current from a positive common. Try the four combinations. The target stays put.`,'PNP + sink|PNP + source|NPN + sink|NPN + source'),
+...old('2.3',2,7),
+{...old('2.3',4)[0] as Extract<Card,{type:'animation'}>,body:'Keep the sinking card. Fit an NPN sensor. Follow the path from the common to the black wire.'},
+{...old('2.3',5)[0] as Extract<Card,{type:'animation'}>,body:'Now pair the NPN sensor with a sourcing input designed for a positive common.'},
+...old('2.3',6,8),
+lab('eyes',2,'Test the spare from stores',`The existing input has a zero-volt common. A technician brings an NPN spare. Reproduce the mismatch with a target present. Then keep the card and choose a sensor that lights the channel LED.`,'PNP + sink|PNP + source|NPN + sink|NPN + source',[2,0],'NPN + sink leaves both ends low. PNP + sink gives the input a complete path.')
+]),
 ]
 export function route():Substage[]{
 const groups=[['field','Power and motion',0,3],['control','Inside the controller',3,9],['logic','From wires to logic',9,13],['code','Structured Text',13,17],['process','The lift station',17,22]] as const
