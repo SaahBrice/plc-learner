@@ -255,6 +255,20 @@ Here we want the lamp on when the switch is off. Start with S1 off, then play th
 fill('22d','Compare first and store the answer in lit.','lit ___ S1 ___ FALSE;',[':=','='],'The single equals sign compares. The colon and equals sign store.'),
 {type:'exercise',id:'s1.code.22.ex1',exercise:{plant:'panel',task:'Wire the desk call in ST. H1 must follow switch S1. Light H2 only when S1 is off. Run both positions before you submit.',starter:{lang:'st',code:'H1 := S1;'},solution:{lang:'st',code:'H1 := S1;\nH2 := S1 = FALSE;'},hint:'Compare S1 with FALSE and send the answer to H2.',scenarios:[{name:'Off, on and off again',steps:[{at:0,set:{S1:false}},{at:40,expect:{H1:false,H2:true}},{at:100,set:{S1:true}},{at:150,expect:{H1:true,H2:false}},{at:200,set:{S1:false}},{at:250,expect:{H1:false,H2:true}}]}]}}
 ]),
+lesson(23,'s1.code.23','Choosing a path',[
+lab('syntax',1,'Read the copper in words',`Two contacts in series become **AND**. A parallel route becomes **OR**. A slashed contact becomes **NOT**.
+
+Use parentheses around a branch before you put it in series with Stop. For a holding circuit the branch is (START OR MOTOR). The MOTOR on the right still has yesterday’s news, the value from the previous scan.`,'Series|Parallel|Slash',undefined,undefined,[['H1 := S1 AND S2;','H1 = S1 && S2;','AND','S1 1   S2 0   H1 0','Both must pass'],['H1 := S1 OR S2;','H1 = S1 || S2;','OR','S1 1   S2 0   H1 1','Either can pass'],['H1 := NOT S2;','H1 = !S2;','NOT','S1 1   S2 0   H1 1','Invert S2']]),
+fill('23a','Either button can call. S3 must be off.','H1 := (S1 ___ S2) ___ ___ S3;',['OR|or','AND|and','NOT|not'],'Join the buttons in parallel, then put the inverted test in series.'),
+lab('syntax',1,'What if you need a whole line?',`**IF** asks a question. **THEN** starts the instructions for a yes. **ELSE** starts the alternative. Close the choice with **END_IF** and a semicolon.
+
+Step through two scans. The controller reads down the page and skips the unused arm. Without an ELSE, a skipped assignment leaves the old value in place.`,'Test|Yes|Close|Retest|Else|No|End',undefined,undefined,[['IF S1 THEN','if (S1) {','IF','S1 1   H1 0','Test the switch'],['H1 := TRUE;','H1 = true;','TRUE','S1 1   H1 1','Take the first arm'],['END_IF;','}','END_IF','S1 1   H1 1','Skip the alternative'],['IF S1 THEN','if (S1) {','THEN','S1 0   H1 1','Next scan reads zero'],['ELSE','} else {','ELSE','S1 0   H1 1','Take the second arm'],['H1 := FALSE;','H1 = false;','FALSE','S1 0   H1 0','Clear the lamp'],['END_IF;','}',';','S1 0   H1 0','Finish this statement']]),
+fill('23b','Repair the missing words and punctuation.','IF S1 ___ H1 := TRUE; ___ H1 := FALSE; ___;',['THEN|then','ELSE|else','END_IF|end_if'],'THEN begins the yes arm. ELSE begins the other one. END_IF closes both.'),
+read('Two jobs for the same starter',`On this sheet the motor contactor is K1. The starter’s STOP and OL permissions both read TRUE when healthy. The output MOTOR drives the coil. AUX reports the carrier position.
+
+First make the lamps tell the truth during jog. Then give the pump a holding path and try a broken Stop wire. In each version read the assignments from top to bottom before you press Run.`),
+...old('1.1',9),...old('2.2',9)
+]),
 ]
 export function route():Substage[]{
 const groups=[['field','Power and motion',0,3],['control','Inside the controller',3,9],['logic','From wires to logic',9,13],['code','Structured Text',13,17],['process','The lift station',17,22]] as const
