@@ -103,6 +103,21 @@ lab('cycle',1,'Take the pump through a full jog',`The coil follows Start. Press,
 
 The controls are snapshots. Choose them in the order the controller needs.`,'Rest|Press|Read|Run rule|Write|Release|Read again|Run again|Write again',[1,2,3,4,5,6,7,8],'Press → Read → Run rule → Write. Release → Read again → Run again → Write again.')
 ]),
+lesson(14,'s1.control.14','Reading a cabinet drawing',[
+lab('print',1,'Find the two long lines',`The wire on the door bends round a hinge. Here it runs straight down the page. A **schematic** keeps the connections and leaves out the geography.
+
+Start on the left. The top rail **L+** is our positive 24 V feed. The lower rail **M** is its 0 V return. The M inside the circle belongs to the motor symbol.
+
+Press S1. Trace the route from one rail to the other. The drawing keeps the contacts in their rest positions. Green shows where current flows now.`,'Release|Press S1'),
+lab('print',1,'Two places called -K2',`Find the rectangle on the left. Its tag is **-K2**. The same tag beside three contacts on the right tells you which coil moves them.
+
+The smaller marks work like pin numbers on an IC. Start at S1 terminal 14. Your next stop is F2 terminal 95. Continue from 96 to A1.
+
+Try a thermal trip. Which of those numbers sit on opposite sides of the break?`,'Release|Press S1|Trip F2'),
+ask('14a','The drawing says -K2 beside three poles. Where is the matching coil?',['At 95–96','At A1–A2 of K2','At 13–14 of S1'],1,'The tag ties the two parts together. The terminal labels tell you which part you found.'),
+fill('14b','Trace down through the healthy overload. Which terminal comes next?','95 → 96 → ___ on K2',['A1|a1'],'A1 takes the feed. A2 connects to M.'),
+lab('print',1,'Find the missing return path',`S1 is held and the main feed is healthy. Recreate an open contact between 95 and 96. Then replay a healthy press, followed by a release. Look for current all the way to M during the press.`,'Release|Press S1|Trip F2|Open Q1',[2,1,0],'Trip F2, select Press S1 for a fresh trial, then Release.')
+]),
 ]
 export function route():Substage[]{
 const groups=[['field','Power and motion',0,3],['control','Inside the controller',3,9],['logic','From wires to logic',9,13],['code','Structured Text',13,17],['process','The lift station',17,22]] as const
