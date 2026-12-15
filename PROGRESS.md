@@ -121,3 +121,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] Lesson 13 · Step through input and output copies before programming. Checked content, TypeScript, Vitest and browser layouts at 1280 × 840 and 1500 × 1000.
 - [x] Lesson 14 · Teach schematic rails and terminal tracing. Checked content, TypeScript, Vitest and browser layouts at 1280 × 840 and 1500 × 1000.
 - [x] Lesson 15 · Read a single trace then measure a delayed lamp. Checked content, TypeScript, Vitest and browser layouts at 1280 × 840 and 1500 × 1000.
+- [x] Lesson 16 · Follow the physical channel to its address and test filtering. Checked content, TypeScript, Vitest and browser layouts at 1280 × 840 and 1500 × 1000.

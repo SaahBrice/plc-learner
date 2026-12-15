@@ -86,7 +86,7 @@ export function prerequisites(lessons: Lesson[], fail: (where: string, msg: stri
         (key, val) => (['id', 'type', 'view', 'job', 'device', 'page', 'answer','scene','plant','kind'].includes(key) ? undefined : val),
       );
       for (const [name, pattern] of Object.entries(words)) if (pattern.test(text)) uses.add(name);
-      for (const m of text.matchAll(/\b(?:[A-Z]+\d+|13|14|21|22|95|96)\b/g)) uses.add(m[0]);
+      for (const m of text.replace(/\b[IQ]X\d+\.\d+\b/gi, "").matchAll(/\b(?:[A-Z]+\d+|13|14|21|22|95|96)\b/g)) uses.add(m[0]);
       if (card.type === 'bench') views[card.view].split(' ').forEach((x) => uses.add(x));
       if (card.type === 'station' && ['drawing', 'challenge'].includes(card.page)) {
         const labels = {

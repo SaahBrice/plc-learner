@@ -135,6 +135,25 @@ return <>
 </g>)}
 {mode<4?<path className="part-slide" style={{transform:'translateX('+v*62+'px)'}} d="M114 56V383" stroke={hot} strokeWidth="3"/>:<text x="118" y="401">Lamp delay · {delay*10} ms</text>}
 </>}
+function Input({v,mode,stop}:{v:number;mode:number;stop:boolean}){
+ const nc=v<3,broken=v===2||v===5
+ const high=stop?(v===0||v===4):mode===3?(v===1||v===3):v===1
+ const bit=high&&(mode!==3||v===3)
+ return <>
+ <text x="20" y="46">{stop?(nc?'NC Stop':'NO Stop'):mode===3?['At rest','2 ms spike','Spike gone','10 ms press'][v]:'Start · input 0'}</text>
+ <text x="23" y="154">24 V</text>
+ <Wire d={broken?'M26 179H123 M169 179H237':'M26 179H237'} on={high}/>
+ {broken&&<text x="95" y="224" fill={hot}>Break</text>}
+ <rect x="232" y="69" width="103" height="216" rx="8" fill={ink}/>
+ <circle cx="284" cy="177" r="29" fill="#b9c9ce"/><path d="M266 195L302 159" stroke={ink} strokeWidth="8"/>
+ <circle cx="284" cy="110" r="14" fill={high?'#6bfd97':'#7a8995'}/>
+ <text x="249" y="246" fill="white">DI 0</text>
+ <Wire d="M335 176H389" on={bit}/>
+ <rect x="390" y="139" width="107" height="77" rx="4" fill={bit?'#bff1d4':'#d7e0e5'}/>
+ <text x="438" y="183">{Number(bit)}</text><text x="395" y="114">Memory</text>
+ <text x="19" y="334">{mode===2?'%IX0.0 · ':''}LED {high?'on':'off'} · bit {Number(bit)}</text>
+ {stop&&<text x="19" y="377">{(nc?bit:!bit)?'Run permitted':'Stop requested'}</text>}
+ </>}
 function picture(card:FieldCard,v:number,change:(i:number)=>void){
 const {scene,mode}=card
 if(scene==='drive'||scene==='valve')return <Drive v={v} mode={mode} valve={scene==='valve'}/>
@@ -143,6 +162,7 @@ if(scene==='rack')return <Rack v={v} mode={mode}/>
 if(scene==='cabinet')return <Cabinet v={v} change={change}/>
 if(scene==='cycle')return <Cycle v={v}/>
 if(scene==='time')return <TimeChart v={v} mode={mode}/>
+if(scene==='input'||scene==='stopWire')return <Input v={v} mode={mode} stop={scene==='stopWire'}/>
 return <Protection v={v} mode={mode}/>
 }
 export function Field({card,onPass}:{card:FieldCard;onPass:(sol:boolean)=>void}){

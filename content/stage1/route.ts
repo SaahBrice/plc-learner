@@ -134,6 +134,23 @@ lab('time',4,'Match the recorded lamp',`S1 goes high at 10 ms. The customer want
 
 First run a direct connection as a reference. Then set the delay that matches the request. Check the falling edges line up.`,'Direct|10 ms|20 ms|30 ms',[0,2],'Choose Direct, then 20 ms. A rise at 10 plus 20 lands at 30.')
 ]),
+lesson(16,'s1.2.1','From screw to bit',[
+lab('input',1,'Three places to look',`Press Start. Follow the wire to the screw, then look just above it. The LED tells you this input sees voltage.
+
+After the read you can see the same signal as a **memory bit**. A one means the input is on. Release the button and follow the zero back to the screw. Here we show settled readings.`,'Release|Press'),
+lab('input',2,'Give that bit an address',`Look under the drawing. **%IX0.0** is the address of the bit you just watched.
+
+% introduces a direct address. I means input. X picks a single bit. The first zero is byte zero. The last zero picks bit zero in that byte.
+
+For an output, change I to Q. Our first coil command lives at **%QX0.0**. In the program we give those locations names so you can read Start instead of counting dots.`,'Release|Press'),
+fill('16a','Point to bit 3 of input byte 1.','%___',['IX1.3|ix1.3'],'I for input, X for a bit, then byte 1 and bit 3.'),
+lab('input',3,'The LED can flicker',`Imagine the cable passes a noisy motor drive. Our example input guarantees low at 0 to 5 V and high at 15 to 30 V. Between those bands, check the card data.
+
+Try the spike. The detector sees 24 V for 2 ms. A **filter** waits for 5 ms of steady voltage before accepting a change. Try a longer press. We’re showing a detector LED ahead of that filter.`,'Rest|Spike|Clear|Long press'),
+...old('2.1',2),
+ask('16b','What else will that filter remove?',['A genuine 2 ms press','A steady signal lasting a second'],0,'The filter only sees duration. It has no way to ask where the pulse came from.'),
+lab('input',3,'Prove the filter earns its keep',`The input has a 5 ms filter. Inject a 2 ms spike, let the line settle back at zero, then try a 10 ms press. Get a one into memory only on the real press.`,'Rest|Spike|Clear|Long press',[1,2,3],'Select Spike, Clear, then Long press. Compare the LED with the number on the right.')
+]),
 ]
 export function route():Substage[]{
 const groups=[['field','Power and motion',0,3],['control','Inside the controller',3,9],['logic','From wires to logic',9,13],['code','Structured Text',13,17],['process','The lift station',17,22]] as const
