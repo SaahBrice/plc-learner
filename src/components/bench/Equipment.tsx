@@ -71,6 +71,17 @@ if(d==='rack'){
  for(const s of [-1,1])for(const x of [-11,-10,-9])screw(x,s*3.77,2.55,.29)
  animate=t=>{rack.di.set(0,t>.3);rack.dq.set(0,t>.7)}
 }else
+if(d==='switches'){
+ const paint=mat('#296789'),orange=mat('#e78720')
+ add(box(4.5,6.6,4,paint,[-6,-1.7,0]),box(4,5.9,.45,grey,[-6,-1.7,2.1]),cyl(1,1.55,dark,'y',[-6,-5.7,0]),box(3.9,2,3.8,steel,[-6,2.55,0]),cyl(.92,1.2,steel,'z',[-6,2.53,2]))
+ screw(-6,2.53,2.73);screw(-7.3,.44,2.42,.33);screw(-4.7,-3.85,2.42,.33)
+ badge('13   14',-6,-1.7,2.4,3.6,.85)
+ const lever=new T.Group();lever.position.set(-6,2.53,2.66);add(lever)
+ lever.add(box(.7,4.2,.33,steel,[0,2.1,0]),cyl(1,.8,dark,'z',[0,4,.1]),cyl(.39,1,steel,'z',[0,4,.3]))
+ add(cyl(1,10,steel,'y',[6,0,0]),cyl(2.2,1.4,steel,'y',[6,5,0],6),cyl(1.38,.42,dark,'y',[6,-5,0]),cyl(.41,2,dark,'y',[6,6,0]))
+ const ring=cyl(2.8,3.45,orange,'y',[6,-3,0]);add(ring)
+ animate=t=>{lever.rotation.z=-t*.8;ring.position.y=-3+t*5}
+}else
 if(d==='protection'){
     rail(22,-3)
     const blue=mat('#1269a0')

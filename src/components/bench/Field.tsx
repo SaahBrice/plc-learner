@@ -174,6 +174,31 @@ return <>
 <circle cx="395" cy="161" r="15" fill={live?'#efae2b':'#c6d0d5'}/><Wire d="M423 161H482" on={live}/></>:<Wire d="M360 161H482" on={live}/>}
 <text x="34" y="387">{mode===1?'Wire · left to right':(live?'Path passes':'Path blocked')}</text>
 </>}
+function Switches({v,mode}:{v:number;mode:number}){
+const on=v===1
+return <>
+ <text x="23" y="34">Roller</text><text x="303" y="34">Float</text>
+ <g className="part-slide" style={{transformOrigin:'116px 204px',transform:on?'rotate(42deg)':''}}>
+ <path d="M116 204V94" stroke="#859499" strokeWidth="14"/>
+ <circle cx="116" cy="94" r="26" fill={ink}/><circle cx="116" cy="94" r="10" fill="white"/>
+ </g>
+ <path d="M27 89H83L64 125H27Z" fill="#a66432" className="part-slide" style={{transform:on?'translateX(84px)':''}}/>
+ <circle cx="116" cy="205" r="29" fill="#8797ac"/>
+ <path d="M396 64V269" stroke="#8a999d" strokeWidth="24"/>
+ <g className="part-slide" style={{transform:on?'translateY(-125px)':''}}>
+ <rect x="299" y="242" width="195" height={on?173:41} fill="#b4deef"/>
+ <rect x="336" y="204" width="120" height="65" rx="14" fill="#eb962b"/>
+ </g>
+ <path d="M396 82V126M396 162V127" stroke={ink} strokeWidth="4"/>
+ <path d="M396 159L396 112" stroke={green} strokeWidth="6" className="part-slide" style={{transformOrigin:'396px 159px',transform:on?'':'rotate(-28deg)'}}/>
+ <text x="25" y="275">{on?'Cam pushed':'At rest'}</text>
+ {mode>1&&<>
+ <Wire d="M18 355H146 M217 355H324M413 355H508" on={on}/>
+ <path d="M146 355L217 322" stroke={ink} strokeWidth="4"/>{on&&<Wire d="M146 355H217" on/>}
+ <rect x="324" y="332" width="89" height="46" stroke={ink} fill={on?'#beeac9':'white'} strokeWidth="3"/>
+ <text x="21" y="338">24 V</text><text x="130" y="316">13</text><text x="210" y="314">14</text><text x="353" y="362">DI</text><text x="462" y="339">0 V</text>
+ </>}
+ </>}
 function picture(card:FieldCard,v:number,change:(i:number)=>void){
 const {scene,mode}=card
 if(scene==='drive'||scene==='valve')return <Drive v={v} mode={mode} valve={scene==='valve'}/>
@@ -184,6 +209,7 @@ if(scene==='cycle')return <Cycle v={v}/>
 if(scene==='time')return <TimeChart v={v} mode={mode}/>
 if(scene==='input'||scene==='stopWire')return <Input v={v} mode={mode} stop={scene==='stopWire'}/>
 if(scene==='rungs')return <Rung v={v} mode={mode}/>
+if(scene==='switches')return <Switches v={v} mode={mode}/>
 return <Protection v={v} mode={mode}/>
 }
 export function Field({card,onPass}:{card:FieldCard;onPass:(sol:boolean)=>void}){

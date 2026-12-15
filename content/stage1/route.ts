@@ -197,6 +197,24 @@ On this starter **OL** is the overload permission. OL and STOP both read one whe
 First run the jog version. Which instruction loses its path when your finger comes off?`),
 ...old('3.2',0,2,3,5,10)
 ]),
+lesson(20,'s1.3.3','A roller and a float',[
+lab('switches',0,'Take your finger away',`Look at the roller on the left. A moving machine part can push it as easily as you pressed Start. It tells us when the part reaches a particular position. That’s a **limit switch**.
+
+The orange ring on the right rides up a stem as the water rises. That’s a **float switch**. Both are **sensors**. They let the controller know something happened outside the cabinet.`,'Rest|Move both'),
+lab('switches',1,'Two ways to close a gap',`Watch the cam roll past the lever. Inside the head, the pivot pushes a spring contact over.
+
+Our float has a magnet inside the ring. As it reaches the two thin metal reeds sealed in the stem, the reeds pull together. The water never reaches the contact.`,'Rest|Move both'),
+ask('20a','Which part moves with the water?',['The stem','The sealed wires','The ring carrying the magnet'],2,'The stem stays put. The ring carries its magnet past the reeds.'),
+lab('switches',2,'One drawing for either switch',`On this trainer both devices give you an NO pair brought out to terminals 13 and 14. Feed 13 with 24 V. Follow 14 to an input. Where does its current return?
+
+We’ve fitted two floats in a drainage pit. The drawing calls the upper input **LS_HIGH** and the lower one **LS_LOW**. Each reads one when covered.`,'Rest|Move both'),
+read('The pump starts six times in a minute',`One float at the top would start the pump. A centimetre later it would stop it. A small wave would start it again.
+
+Use the upper float like Start. Put the lower float in series with the entire holding path. The motor can now run right down to the lower float. Different switching levels on the way up and down give you **hysteresis**.
+
+AUTO is the selector position that hands the job to the PLC. ALARM drives a red warning lamp called a beacon.`),
+...old('3.3',5,6,7)
+]),
 ]
 export function route():Substage[]{
 const groups=[['field','Power and motion',0,3],['control','Inside the controller',3,9],['logic','From wires to logic',9,13],['code','Structured Text',13,17],['process','The lift station',17,22]] as const
