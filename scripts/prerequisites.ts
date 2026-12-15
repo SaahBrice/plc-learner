@@ -54,7 +54,8 @@ const words: Record<string, RegExp> = {
   poles: /\bpoles?\b/i,
   auxiliary: /auxiliary/i,
   AUX: /\bAUX\b/,
-  industrial: /\b(PLC|jog|overload|sensor|motor|PNP|NPN|NAMUR|HMI|process image|4–20 mA)s?\b/i,
+  jog: /\bjog\b/i, motor: /\bmotors?\b/i,
+  industrial: /\b(PLC|overload|sensor|PNP|NPN|NAMUR|HMI|process image|4–20 mA)s?\b/i,
 };
 const vocabulary = new Set(Object.values(ledger).flatMap((rows) => rows.flatMap((r) => r.introduces)));
 export function prerequisites(lessons: Lesson[], fail: (where: string, msg: string) => void) {

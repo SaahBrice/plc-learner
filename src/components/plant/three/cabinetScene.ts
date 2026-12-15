@@ -2,7 +2,7 @@ import { cableGland, contactorModule, ioTails, overloadTrim, powerTails, wiredSt
 import { cabinetTrim, coolingFins, fasteners } from './hardware';
 // The 3D view of a wired plant, built from its drawing: the control cabinet with the PLC (DI and DO
 // cards labelled from the I/O list, live channel LEDs), breakers, contactors with their contact flag
-// and coil LED, overload relays under their contactor, a terminal strip; a control station with the
+// and mechanical flag, overload relays under their contactor, a terminal strip; a control station with the
 // buttons, selectors and lamps; and the motors and heaters in the room. Every device carries the
 // tag of the drawing (-K1, -F2…), so the drawing and the hardware can be matched one to one.
 // Units are centimetres.

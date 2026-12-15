@@ -49,7 +49,7 @@ export const ledger = {
     card('relay', 'button lamp'),
     card('coil armature', 'relay bridge spring'),
     card('', 'coil armature'),
-    card('A1 A2 K1 holding', 'NO NC series parallel relay coil'),
+    card('A1 A2 K1 holding jog motor', 'NO NC series parallel relay coil'),
     card('', 'holding K1'),
     card('', 'holding K1 S1 S2'),
   ],

@@ -17,7 +17,7 @@ Open `/lesson/s1.bench.8?card=1`. The cutaway shows the three main bridges and t
 ![Contactor and moving carrier](contactor-section.png)
 ![Normal pickup with all lamps lit](contactor-lit.png)
 
-Press S1 and choose **Block carrier**. Keep the same fault and change only the connection for the fourth lamp. Compare the coil indicator with the orange tab on the side.
+Press S1 and choose **Block carrier**. Keep the same fault and change only the connection for the fourth lamp. Compare the fourth lamp with the mechanical I/O flag.
 
 ![The command lamp lights even with the carrier blocked](contactor-command.png)
 ![With the same blockage the feedback lamp stays dark](contactor-feedback.png)

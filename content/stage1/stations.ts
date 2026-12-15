@@ -154,7 +154,9 @@ We still haven’t kept the call on. So far we’ve just traded a finger for a m
         'Give the coil a second way home',
         `The rectangle is the coil. Its ends are A1 and A2. Look for K1 beside it and again beside the NO pair 13–14. Both belong to this relay.
 
-Select **No holding path**. Press Start (S1) and release it. Now put 13–14 **across Start** and repeat. When your finger lifts, the relay’s own contact feeds the coil. Electricians call that a **holding circuit**, or seal-in.
+Select **No holding path**. Hold Start (S1). Imagine the lamp is a motor. It runs only while your finger is down. That’s **jog**.
+
+Put 13–14 **across Start** and repeat. When your finger lifts, the relay’s own contact feeds the coil. Electricians call that a **holding circuit**, or seal-in.
 
 Press Stop (S2). Both routes lose their feed. Watch what happens to 13–14 before you let go.`,
       ],

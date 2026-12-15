@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { box, canvasTex, cyl, mat, plate, text, tube } from './kit';
-import { indicator, terminalStrip, type V3 } from './parts3d';
+import { terminalStrip, type V3 } from './parts3d';
 
 /** Wires terminate inside the covered duct. Only the visible tails and their sleeves are modelled. */
 function tail(parent: THREE.Object3D, [x, y, z]: V3, ductY: number, label: string, jacket: THREE.Material) {
@@ -56,7 +56,7 @@ export function powerTails(parent: THREE.Object3D, x: number, overload: boolean,
   }
 }
 
-/** Shared moulded contactor. The moving contact flag and the coil lamp read independent signals. */
+/** Shared moulded contactor. The mechanical flag follows the carrier. */
 export function contactorModule(tag: string, desc: string, showNumbers = true) {
   const g = new THREE.Group();
   g.name = tag;
@@ -78,7 +78,6 @@ export function contactorModule(tag: string, desc: string, showNumbers = true) {
         text(ctx, label, px, h * y, 52, '#192329', { mono: true, align: 'center' });
       }
     }
-    text(ctx, 'COIL', w * 0.86, h * 0.41, 37, '#28343b', { align: 'center', mono: true });
     text(ctx, desc, w / 2, h * 0.81, Math.min(50, w * 1.38 / desc.length), '#152127', { align: 'center', mono: true });
   });
   g.add(plate(8.9, 7.9, 0.7, housing, face, [0, 0, 5.1]));
@@ -101,8 +100,6 @@ export function contactorModule(tag: string, desc: string, showNumbers = true) {
   });
   g.add(box(2.8, 1.85, 0.28, dark, [-2.84, 1.22, 5.55]));
   g.add(plate(2.6, 1.55, 0.14, housing, id, [-2.84, 1.22, 5.74]));
-  const coil = indicator(g, [3.2, 1.42, 5.6], 1.05);
-  coil.lens.name = 'coil';
   const flagTex = canvasTex(1.8, 2.8, 80, (c, w, h) => {
     c.fillStyle = '#ffffff';
     c.fillRect(0, 0, w, h / 2);
@@ -119,10 +116,9 @@ export function contactorModule(tag: string, desc: string, showNumbers = true) {
   let travel = 0;
   return {
     g,
-    set(closed: boolean, coilOn: boolean, dt: number) {
+    set(closed: boolean, _coilOn: boolean, dt: number) {
       travel += (Number(closed) - travel) * (1 - Math.exp(-dt * 38));
       flag.position.set(0, 0.36 - 0.7 + travel * 1.4, 6.21);
-      coil.set(coilOn);
     },
   };
 }
