@@ -56,9 +56,34 @@ function Drive({v,mode,valve}:{v:number;mode:number;valve:boolean}){
  {mode>1&&<><text x="22" y="372">K2 · T1 T2 T3</text><Wire d="M180 349H298 M180 365H298 M180 381H298" on={on}/><circle cx="337" cy="365" r="39" stroke={ink} fill="none" strokeWidth="3"/><text x="315" y="372">M 3~</text><text x="399" y="372">M1</text></>}
  </>
 }
+function Starter({v,print}:{v:number;print:boolean}){
+ const coil=v===1||v===3,run=v===1
+ return <>
+ <text x="20" y="35">{print?'L+ · ':''}24 V DC</text><text x="298" y="35">400 V AC</text>
+ <Wire d="M25 51H222 M25 350H222"/>
+ <Wire d="M115 51V90 M115 144V173 M115 230V262 M115 311V350" on={coil}/>
+ <path d="M115 144L87 90M115 230L88 165M115 173H84" stroke={ink} strokeWidth="4" fill="none"/>
+ {coil&&<Wire d="M115 90V144 M115 173V230" on/>}
+ <rect x="85" y="262" width="60" height="49" stroke={ink} fill={coil?'#a1edcb':'white'} strokeWidth="3"/>
+ <text x="20" y="122">-S1</text><text x="20" y="210">-F2</text><text x="20" y="293">-K2</text>
+ {['13','14','95','96','A1','A2'].map((s,i)=><text key={i} x="152" y={[98,149,180,236,272,321][i]}>{s}</text>)}
+ <text x="25" y="382">{print?'M · ':''}0 V</text>
+ {[0,1,2].map(i=><g key={i} transform={'translate('+(313+72*i)+' 0)'}><text x="-13" y="68">L{i+1}</text>
+ <path d="M0 75V152M0 210V310M0 210L-24 152" stroke={ink} fill="none" strokeWidth="4"/>
+ <rect x="-12" y="237" width="24" height="34" stroke={ink} fill={v===2?'#ffb898':'white'} strokeWidth="3"/>
+ {run&&<Wire d="M0 75V310" on/>}</g>)}
+ <text x="227" y="119">-Q1</text><text x="227" y="189">-K2</text><text x="227" y="261">-F2</text>
+ <rect x="284" y="92" width="201" height="41" rx="4" fill="white" stroke={ink} strokeWidth="2"/>
+ <text x="301" y="120">{v===3?'Breaker open':'Breaker closed'}</text>
+ <path d="M313 310L356 332M385 310V328M457 310L414 332" stroke={run?green:ink} fill="none" strokeWidth="4"/>
+ <circle cx="385" cy="358" r="44" stroke={ink} strokeWidth="3" fill={run?'#a1edcb':'white'}/>
+ <text x="361" y="365">M 3~</text><text x="446" y="366">-M1</text><text x="113" y="384">{run?'Running':coil?'Coil only':'Stopped'}</text>
+ </>
+}
 function picture(card:FieldCard,v:number,change:(i:number)=>void){
 const {scene,mode}=card
 if(scene==='drive'||scene==='valve')return <Drive v={v} mode={mode} valve={scene==='valve'}/>
+if(scene==='starter'||scene==='print')return <Starter v={v} print={scene==='print'}/>
 return <Protection v={v} mode={mode}/>
 }
 export function Field({card,onPass}:{card:FieldCard;onPass:(sol:boolean)=>void}){

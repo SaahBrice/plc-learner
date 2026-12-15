@@ -53,6 +53,23 @@ Find **Y1**, the tag beside the symbol. Switch off and watch which part seats th
 ask('10b','Y1 has power but both sides of the valve are at the same pressure. What can you promise?',['A healthy plunger lifts.','The tank fills at full flow.'],0,'Opening the valve provides a path. Flow also needs a pressure difference.'),
 lab('valve',2,'Give the tank two short fills',`Water is waiting at the inlet. Y1 is closed with its coil off. Admit water twice, with a definite stop between fills. Leave the inlet shut.`,'Off|On',[1,0,1,0],'Select On, Off, On, Off. Each time current disappears the spring seats the seal.')
 ]),
+lesson(11,'s1.field.11','Two circuits in one cabinet',[
+lab('starter',1,'Where do the thin wires end?',`Press S1. Follow the left path with your finger. You end up back at 0 V. You never reach the motor.
+
+That’s the **control circuit**. Its job ends at the coil. The little dash in front of each name marks a device on this drawing.
+
+Look right. Three poles marked K2 feed M1 from a separate 400 V source through the overload. That’s the **power circuit**. The moving carrier links the two sides mechanically.`,'Release|Press S1'),
+ask('11a','What crosses from the 24 V side to the three poles?',['The return wire','Motion of the carrier','Motor current'],1,'The coil pulls the carrier across an air gap.'),
+lab('starter',1,'Hear the clack. Then what?',`Close the starter with S1. Now open Q1 while keeping the request on. K2 can still pull in. Its AUX contact can still close.
+
+The motor has lost all three phases. A lamp fed from AUX would tell you the carrier moved. Would it tell you the shaft turned?
+
+Green marks a path carrying current. On the AC side the moving marks just help you follow the route. The real current reverses.`,'Release|Press S1|Trip F2|Open Q1'),
+ask('11b','K2 is pulled in and M1 has lost all three phases. Which simulated fault fits?',['Q1 opened','F2 opened 95–96'],0,'With 95–96 open the coil would drop out too.'),
+lab('starter',1,'Prove where the sound comes from',`Start M1. Simulate a fault that stops it but leaves the coil on. Then try the trip that silences the coil as well. Release S1 to end the simulation.
+
+Each fault button starts a separate trial with S1 held.`,'Release|Press S1|Trip F2|Open Q1',[1,3,2,0],'Press S1, open Q1, trip F2, then release. Compare the rectangle on the left with the circle on the right.')
+]),
 ]
 export function route():Substage[]{
 const groups=[['field','Power and motion',0,3],['control','Inside the controller',3,9],['logic','From wires to logic',9,13],['code','Structured Text',13,17],['process','The lift station',17,22]] as const

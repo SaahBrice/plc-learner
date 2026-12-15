@@ -116,3 +116,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] Named jog beside seal-in, removed the contactor lamp, tightened short-screen layouts. TypeScript, content checks and 122 tests passed.
 - [x] Lesson 9 · Trace a breaker trip and thermal overload through separate circuits. Checked content, TypeScript, Vitest and browser layouts at 1280 × 840 and 1500 × 1000.
 - [x] Lesson 10 · Run a coupled pump and pulse a solenoid inlet. Checked content, TypeScript, Vitest and browser layouts at 1280 × 840 and 1500 × 1000.
+- [x] Lesson 11 · Separate the 24 V command from the three phase motor feed. Checked content, TypeScript, Vitest and browser layouts at 1280 × 840 and 1500 × 1000.
