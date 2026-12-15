@@ -30,7 +30,7 @@ export function Section({ device: d, s, lit }: { device: Device; s: Condition; l
           <text x="344" y="30">
             {many ? 'Three poles' : 'Moving bridge'}
           </text>
-          <path d="M56 185 v-86 h68 v86" stroke="#90a5b1" strokeWidth="25" fill="none" />
+          <path d="M56 197 v-98 h68 v98" stroke="#90a5b1" strokeWidth="25" fill="none" />
           {Array.from({ length: 11 }, (_, i) => (
             <rect
               key={i}
@@ -68,7 +68,7 @@ export function Section({ device: d, s, lit }: { device: Device; s: Condition; l
           {!many && (
             <g>
               <path
-                d="M400 239 v-10 l-14 -7 28 -10 -28 -10 28 -10 -28 -10 14 -6 v-8"
+                style={{transformOrigin:"400px 168px", transform:active?"scaleY(.5)":"none"}} className="part-slide" d="M400 230 v-10 l-14 -7 28 -10 -28 -10 28 -10 -28 -10 14 -6 v-8"
                 stroke="#cdd4db"
                 strokeWidth="4"
                 fill="none"
@@ -250,7 +250,7 @@ export function Drawing({
         0 V
       </text>
       {s.power && coil && <Flow d="M36 40 H105 M105 312 H36" />}
-      <Path d="M105 40 V69" on={coil} />
+      <Path d="M105 40 V69" on={coil&&top} />
       <Switch
         x={105}
         y={100}
@@ -271,7 +271,7 @@ export function Drawing({
       <Path d="M105 131 V148" on={coil && top} />
       {(holding && !auto) || (panel && c === 1) ? (
         <>
-          <Path d="M105 148 V159 M105 221 V246" on={coil} />
+          <Path d="M105 148 V159 M105 221 V235" on={coil&&s.start} /><Path d="M105 235 V246" on={coil}/>
           <Switch x={105} y={190} on={s.start} flow={s.start && coil} label="S1" />
           {holding && (bypass || ignore) && (
             <>

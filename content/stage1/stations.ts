@@ -49,4 +49,26 @@ Try the feed instead. Both sides of the lamp are at the same potential. How much
 ],`The new door carries a 24 V call lamp. Wire 101 brings the switched feed through block 1. Wire 102 came loose. Block 2 goes to 0 V and block 3 is spare.
 
 Choose where 102 lands. Make the lamp follow push button S1.`),
+lesson(6,'One tap, a lasting call','relay',[
+['Listen for two clicks',`Dispatch has a new request. The packer wants to tap the button once and walk away. The call lamp should stay on until somebody at the desk answers.
+
+Look through the clear cover. That little switch plugs into a base on the rail. Hold the button and watch the metal strip above the copper winding. Let go. Did you catch it moving back?
+
+You’ve probably used a **relay** on a breadboard. This one comes out of its socket without disturbing the wires.`],
+['What moves the switch?',`Current in the copper winding makes a magnet. That winding is the **coil**. The piece of iron it attracts is the **armature**.
+
+Follow the armature as it moves up. It takes the bridge with it and closes the gap. Cut the current and a spring pulls it back.
+
+We still haven’t kept the call on. So far we’ve just traded a finger for a magnet.`],
+['Give the coil a second way home',`The rectangle is the coil. Its ends are A1 and A2. Look for K1 beside it and again beside the NO pair 13–14. Both belong to this relay.
+
+Select **No holding path**. Press Start (S1) and release it. Now put 13–14 **across Start** and repeat. When your finger lifts, the relay’s own contact feeds the coil. Electricians call that a **holding circuit**, or seal-in.
+
+Press Stop (S2). Both routes lose their feed. Watch what happens to 13–14 before you let go.`]
+],[
+['The coil loses current. What takes the bridge back?',['The metal strip stays where it was.','The return spring','The lamp sends current backwards.'],1,'The magnetic pull falls away. The spring can move the armature back.'],
+['K1 is holding. You press Stop and release it with Start untouched. Why does the lamp stay dark?',['Stop stays open forever.','The coil has burned out.','The relay opened its own 13–14 path when it dropped out.'],2,'Stop closes again. Both Start and the holding contact are now open.']
+],`A packer taps Start (S1) to call for trays. At dispatch, Stop (S2) clears the call lamp. Wire the NO pair on K1 so the lamp stays on after Start is released.
+
+Stop must interrupt a call even if Start is still pressed. Test that case too.`),
 ];

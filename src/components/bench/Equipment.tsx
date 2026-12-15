@@ -137,25 +137,33 @@ function assemble(canvas: HTMLCanvasElement, d: Device, marked: boolean, route:n
         if (marked) badge((sign > 0 ? ['A1', '13', '21'] : ['A2', '14', '22'])[i], x, sign * 4.12, 4.65, 2, 0.75);
       }
     add(box(7.75, 7.22, 0.3, dark, [0, 0, 4.5]));
-    for (let i = 0; i < 24; i++) add(cyl(1.46, 0.163, gold, 'y', [-1.88, -1.9 + i * 0.16, 6]));
+    add(cyl(1.4,3.98,dark,'y',[-1.88,0,6]));
+    const enamel=mat('#d58039',.29,.21);
+    for(let i=0;i<24;i++){
+      const turn=new T.Mesh(new T.TorusGeometry(1.415,.082,8,48),enamel);
+      turn.rotation.x=Math.PI/2;turn.position.set(-1.88,-1.86+i*.162,6);add(turn);
+    }
     for (const y of [-2.06, 2.06]) add(cyl(1.68, 0.22, dark, 'y', [-1.88, y, 6]));
     add(cyl(0.87, 5, steel, 'y', [-1.88, 0, 6]));
     const arm = new T.Group();
     add(arm);
     arm.add(box(5.45, 0.34, 1.7, steel, [0, 2.65, 6]), box(0.45, 4.65, 0.52, white, [2.38, 0.29, 6.14]));
+    const spring=tube(Array.from({length:85},(_,i):[number,number,number]=>[.49+.27*Math.cos(i*.52),i*.027,.27*Math.sin(i*.52)]),.053,steel).mesh;
+    spring.position.set(0,.35,6.6);add(spring);
     for (const x of [1.3, 2.5]) {
-      add(box(0.38, 2.6, 0.57, gold, [x, -2, 6.5]), cyl(0.32, 0.44, steel, 'y', [x, -0.59, 6.5]));
+      const nc=x>2;
+      add(box(.38,nc?1.92:2.6,.57,gold,[x,nc?1.51:-2,6.5]),cyl(.32,.44,steel,'y',[x,nc?.66:-.58,6.5]));
       arm.add(box(0.66, 0.32, 1, gold, [x, -0.2, 6.5]));
     }
     const cover = mat('#aecadb', 0.14);
     cover.transparent = true;
-    cover.opacity = 0.22;
+    cover.opacity = 0.12;
     cover.depthWrite = false;
     add(box(8, 7.34, 3.61, cover, [0, 0, 6.36]));
     for (const x of [-3.88, 3.88]) add(box(0.14, 7.35, 3.77, steel, [x, 0, 6.32]));
     badge(marked ? 'K1    24 V DC' : '24 V DC', 0, -2.98, 8.23, 6.86, 0.94);
     animate = (t) => {
-      arm.position.y = 0.48 * (1 - t);
+      arm.position.y = 0.48 * (1 - t);spring.scale.y=1+.22*(1-t);
     };
   } else {
     const main = contactorModule(marked ? 'K2' : '  ', '24 V DC');
@@ -207,7 +215,7 @@ function assemble(canvas: HTMLCanvasElement, d: Device, marked: boolean, route:n
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
-    const half = Math.max(8.8, (12 * h) / w);
+    const half = Math.max(d==="relay"?8.26:8.8, (12 * h) / w);
     camera.top = half;
     camera.bottom = -half;
     camera.right = (half * w) / h;
