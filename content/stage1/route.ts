@@ -234,6 +234,27 @@ An **NPN** output pulls black down to zero. It needs a **sourcing** input that s
 ...old('2.3',6,8),
 lab('eyes',2,'Test the spare from stores',`The existing input has a zero-volt common. A technician brings an NPN spare. Reproduce the mismatch with a target present. Then keep the card and choose a sensor that lights the channel LED.`,'PNP + sink|PNP + source|NPN + sink|NPN + source',[2,0],'NPN + sink leaves both ends low. PNP + sink gives the input a complete path.')
 ]),
+lesson(22,'s1.code.22','Your first lines of Structured Text',[
+lab('syntax',1,'Where is main?',`A colleague hands you a starter program that looks almost like C. This language is **Structured Text**, usually shortened to **ST**.
+
+Play the two lines. PROGRAM gives the block a name. END_PROGRAM closes it. Imagine the PLC calling this function once per scan.
+
+Our editor supplies that outer pair for you. Type only what goes inside.`,'Open|Close',undefined,undefined,[['PROGRAM Call','void Call(void) {','PROGRAM','No locals yet','Name the block'],['END_PROGRAM','}','END_PROGRAM','No locals yet','Return to the controller']]),
+fill('22a','Close the block in a printed listing.','PROGRAM Call\n___',['END_PROGRAM|end_program'],'The course editor supplies both lines.'),
+lab('syntax',1,'Reserve one place',`VAR starts the declarations. Write the name first, follow it with a colon, then the type. End that declaration with a semicolon. END_VAR closes the list.
+
+**BOOL** holds TRUE or FALSE. Our local variable starts FALSE and keeps its value between scans. Think of a static local in C. The panel names S1 and H1 are already declared.`,'Begin|Name|Type|End line|Close',undefined,undefined,[['VAR','/* locals */','VAR','—','Begin declarations'],['lit : BOOL;','static bool lit;','lit','—','Choose a name'],['lit : BOOL;','static bool lit;','BOOL','lit · FALSE','Choose a Boolean'],['lit : BOOL;','static bool lit;',';','lit · FALSE','Finish this declaration'],['END_VAR','/* body */','END_VAR','lit · FALSE','Begin instructions']]),
+fill('22b','Repair the declaration. Supply the punctuation.','lit ___ BOOL___',[':',';'],'The colon separates name and type. The semicolon finishes the line.'),
+lab('syntax',1,'Follow a one into the lamp',`Read the right side first. The pair **:=** writes that value into the name on the left. In C you’d use a single equals sign.
+
+Watch the values change at each semicolon. Text between (* and *) is a comment. The controller skips it.`,'Comment|Read|Assign|Write|Output',undefined,undefined,[['(* call *)','/* call */','(* call *)','S1 1   lit 0   H1 0','Comment only'],['lit := S1;','lit = S1;','S1','S1 1   lit 0   H1 0','Read the switch'],['lit := S1;','lit = S1;',':=','S1 1   lit 0   H1 0','Write towards the left'],['lit := S1;','lit = S1;',';','S1 1   lit 1   H1 0','Store the result'],['H1 := lit;','H1 = lit;','H1','S1 1   lit 1   H1 1','Next line sees the new value']]),
+fill('22c','Write the switch value into the lamp command.','H1 ___ S1;',[':='],'Use the assignment pair.'),
+lab('syntax',1,'One equals sign asks a question',`In ST a single **=** compares two values. In C you’d write **==**. The comparison produces a Boolean that you can store.
+
+Here we want the lamp on when the switch is off. Start with S1 off, then play the next scan.`,'Compare|Write|Read again|Write again',undefined,undefined,[['lit := S1 = FALSE;','lit = S1 == false;','= FALSE','S1 0   lit 0','Does zero equal FALSE?'],['lit := S1 = FALSE;','lit = S1 == false;',':=','S1 0   lit 1','Store TRUE'],['lit := S1 = FALSE;','lit = S1 == false;','S1','S1 1   lit 1','Next scan reads one'],['lit := S1 = FALSE;','lit = S1 == false;',':=','S1 1   lit 0','Store FALSE']]),
+fill('22d','Compare first and store the answer in lit.','lit ___ S1 ___ FALSE;',[':=','='],'The single equals sign compares. The colon and equals sign store.'),
+{type:'exercise',id:'s1.code.22.ex1',exercise:{plant:'panel',task:'Wire the desk call in ST. H1 must follow switch S1. Light H2 only when S1 is off. Run both positions before you submit.',starter:{lang:'st',code:'H1 := S1;'},solution:{lang:'st',code:'H1 := S1;\nH2 := S1 = FALSE;'},hint:'Compare S1 with FALSE and send the answer to H2.',scenarios:[{name:'Off, on and off again',steps:[{at:0,set:{S1:false}},{at:40,expect:{H1:false,H2:true}},{at:100,set:{S1:true}},{at:150,expect:{H1:true,H2:false}},{at:200,set:{S1:false}},{at:250,expect:{H1:false,H2:true}}]}]}}
+]),
 ]
 export function route():Substage[]{
 const groups=[['field','Power and motion',0,3],['control','Inside the controller',3,9],['logic','From wires to logic',9,13],['code','Structured Text',13,17],['process','The lift station',17,22]] as const

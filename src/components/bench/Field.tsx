@@ -226,6 +226,20 @@ return <>
  <g className="part-slide" style={{transform:seen?'':'translateY(-235px)'}}><rect x="41" y="105" width="135" height="88" fill={metal?'#83949f':'#c89652'}/><rect x="353" y="111" width="60" height="121" fill={metal?'#83949f':'#c89652'}/></g>
  <text x="24" y="381">{metal?'Damped · on':'Oscillating'}</text><text x="282" y="381">{seen?'Blocked · on':'Light received'}</text>
 </>}
+function Syntax({lines,v}:{lines:string[][];v:number}){
+const [st,c,token,values,note]=lines[v]
+const x=st.indexOf(token)
+return <>
+<text x="20" y="40">Structured Text</text><text x="291" y="40">C</text>
+<path d="M265 22V225" stroke="#adbfca" strokeWidth="2"/>
+<rect x={19+x*10.25} y="98" width={token.length*10.25+3} height="33" fill="#9be6c7" rx="3"/>
+<text x="20" y="121" fontSize="17">{st}</text>
+<text x="281" y="121" fontSize="17">{c}</text>
+<text x="20" y="203" fill={green}>{note}</text>
+<rect x="16" y="251" width="498" height="130" rx="8" fill={ink}/>
+<text x="36" y="290" fill="#a2c6de">Memory · step {v+1}/{lines.length}</text>
+<text x="36" y="347" fill="white">{values}</text>
+</>}
 function picture(card:FieldCard,v:number,change:(i:number)=>void){
 const {scene,mode}=card
 if(scene==='drive'||scene==='valve')return <Drive v={v} mode={mode} valve={scene==='valve'}/>
@@ -238,6 +252,7 @@ if(scene==='input'||scene==='stopWire')return <Input v={v} mode={mode} stop={sce
 if(scene==='rungs')return <Rung v={v} mode={mode}/>
 if(scene==='switches')return <Switches v={v} mode={mode}/>
 if(scene==='eyes')return <Eyes v={v} mode={mode}/>
+if(scene==='syntax')return <Syntax v={v} lines={card.lines!}/>
 return <Protection v={v} mode={mode}/>
 }
 export function Field({card,onPass}:{card:FieldCard;onPass:(sol:boolean)=>void}){
