@@ -5,8 +5,8 @@ import { ledger } from '../content/stage1/ledger';
 // Account for labels, controls and drawings even when the prose omits the term.
 const views: Record<View, string> = {
   outside: 'button block',
-  inside: 'button block bridge spring',
-  test: 'block continuity',
+  inside: 'button block bridge spring plunger contacts',
+  test: 'block continuity meter',
   symbol: 'terminal symbol 13 14 21 22',
   wire: 'wiring terminal 13 14 21 22',
   named: 'wiring symbol NO NC S1',
@@ -14,6 +14,11 @@ const views: Record<View, string> = {
   parallel: 'S1 S2 parallel series NO NC symbol 13 14 21 22',
 };
 const words: Record<string, RegExp> = {
+  plunger: /\bplunger\b/i,
+  contacts: /fixed contacts/i,
+  meter: /multimeter/i,
+  supply: /24 ?V|supply/i,
+  lamp: /\blamps?\b/i,
   button: /\bpush[ -]?buttons?\b/i,
   block: /\bblocks?\b/i,
   bridge: /\bbridges?\b/i,

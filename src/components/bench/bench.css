@@ -103,3 +103,62 @@
 .block-key span:last-child {
   border-color: #bf3733;
 }
+.bench-flow {
+  animation: bench-flow 0.72s linear infinite;
+}
+@keyframes bench-flow {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+.bench .state {
+  display: inline-flex;
+  background: #e4f3ef;
+  color: #075d48;
+  font-weight: 700;
+  font-size: 16px;
+  border-radius: 20px;
+  padding: 6px 14px;
+  margin: 8px 0;
+}
+.bench button.hold {
+  touch-action: none;
+  user-select: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bench-flow {
+    animation: none;
+  }
+}
+.detail-spring {
+  transform-origin: 475px 0;
+}
+.detail-travel,
+.detail-spring {
+  transition: transform 0.42s ease-in-out;
+}
+.bench .contact-detail {
+  margin: 12px 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .detail-travel,
+  .detail-spring {
+    transition: none;
+  }
+}
+.player-stage:has(.bench) {
+  padding-top: 14px;
+}
+.player-stage:has(.bench) + .player-foot {
+  position: static;
+}
+.bench:has(.contact-detail) .md {
+  font-size: 18px;
+  line-height: 1.39;
+}
+.bench:has(.contact-detail) .md p {
+  margin-bottom: 9px;
+}
+.bench:has(.contact-detail) .contact-detail {
+  margin-top: 5px;
+}

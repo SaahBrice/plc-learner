@@ -12,15 +12,15 @@ const underCap: Lesson = {
       title: 'What’s behind the green cap?',
       body: `Stand in front of the machine and all you see is the green cap and the black rim around it. That’s the bit of the **push button** that sticks through the door.
 
-Open the door and you’ll find four screws on the back of that one button. Drag the model round for a closer look. Two screws belong to the upper block and two to the lower one. Each block contains a switch.
+Choose **Open door**. See the two blocks clipped onto the back of that one button? Each contains a switch, with two screws of its own.
 
-Now press the cap. One finger operates both switches. Would you expect them to do the same thing?`,
+Choose **Close-up** and drag the model round. Now press the cap. One finger operates both switches. Would you expect them to do the same thing?`,
     },
     {
       type: 'bench',
       view: 'inside',
       title: 'Follow the copper',
-      body: `Watch the short strip of copper in the upper block. It moves to the right and touches two silver tips. Current can now cross from one tip to the other. That strip is the **bridge**.
+      body: `The white rod behind the cap is the **plunger**. Watch it push the copper strip in the upper block. It moves to the right and touches two silver tips, the **fixed contacts**. Green shows where current could pass. That strip is the **bridge**.
 
 Look just below it. The lower bridge moves the same way, but the tips are on its left. Pressing pulls it away from them.
 
@@ -45,11 +45,11 @@ Pause the motion. Press and release once yourself. The little springs push the b
       type: 'bench',
       view: 'test',
       title: 'A quick check on the bench',
-      body: `You can find out which switch you’ve got without taking it apart. On this loose button, the test puts one probe on each screw of the selected block.
+      body: `The button is loose on the bench, with no wires attached. Set your multimeter to **continuity** and touch a probe to each screw of one block.
 
-A complete path between the probes is called **continuity**. A gap gives you an open circuit.
+Press the cap. Hear the beep? The meter sends a tiny test current through the bridge. Here the leads and contacts together read about 0.2 Ω. An open gap gives you OL and silence.
 
-Press the cap and leave it down. Switch the test from the upper block to the lower one. Which reading changes when you let go?`,
+Leave it down. Switch the test from the upper block to the lower one. Which reading changes when you let go?`,
     },
     {
       type: 'quiz',
@@ -89,9 +89,9 @@ const screws: Lesson = {
       title: 'Four screws, two paths',
       body: `Look beside the screws. Each place you can connect a wire is a **terminal**. On this button the upper pair is stamped 13 and 14. The lower pair is 21 and 22.
 
-The little drawing below each pair of numbers is its switch **symbol**. The sloping line leaves a gap. A line touching both circles means the path is closed.
+Look at the sloping blade in each **symbol**. At 13–14 it misses the other end. At 21–22 it rests against a short bar. The same symbols appear vertically below.
 
-Press once. The drawings move to show what’s happening inside. On paper you’d usually see them with your hand off.`,
+On paper these symbols always show the button at rest, hand off. Press it here. Green follows the closed pair while the symbols stay put.`,
     },
     {
       type: 'quiz',
@@ -108,9 +108,11 @@ Press once. The drawings move to show what’s happening inside. On paper you’
       type: 'bench',
       view: 'wire',
       title: 'Move one lead',
-      body: `Follow the wiring round the drawing. The red lead (A) goes to 13. The black one (B) comes back from 14. Press and you’ll get a complete path.
+      body: `Our bench supply holds 24 volts DC between + and −. The circle with a cross is the call lamp.
 
-Keep the cap down. Move B to 22. You’ve taken the return lead to a different block. Can you get continuity now, even if you release the cap?
+Follow the wiring from + through the red lead A to 13. The black lead B goes from 14 to the lamp. The other side of the lamp goes back to −. Press to light it.
+
+Keep the cap down. Move B to 22. You’ve taken the return lead to a different block. Will the lamp light if you let go?
 
 Try moving A to 21 as well.`,
     },
@@ -141,7 +143,7 @@ We’ll call the whole button **S1**. That’s its name on this drawing. If some
       job: 'call',
       body: `Someone replaced S1 during the night. The two leads now go to different blocks, so a press never completes the path.
 
-Repair the connection. The path must close when you press and open when you let go.`,
+Repair the connection. The 24 V call lamp should light only while S1 is pressed.`,
     },
   ],
 };
@@ -214,7 +216,9 @@ Can S2 ever silence a call through S1 if the packer keeps S1 down? Trace the pat
       type: 'bench',
       view: 'parallel',
       job: 'inhibit',
-      body: `The second table has moved. S1 now calls for trays. At the dispatch desk, someone needs to silence the call by holding S2 down.
+      body: `A packer presses S1 to request empty trays. A call lamp lights at the dispatch desk.
+
+Give the dispatcher a second button, S2, to turn the lamp off while they hold it.
 
 Make the call work only while S1 is pressed and S2 is released. If S1 is still down when dispatch lets go, the call must come back.
 

@@ -7,16 +7,16 @@ const card = (intro = '', prior = '') => ({
 export const ledger = {
   's1.bench.1': [
     card('button block', ''),
-    card('bridge spring', 'button block'),
+    card('bridge spring plunger contacts', 'button block'),
     card('', 'bridge spring'),
-    card('continuity', 'bridge block'),
+    card('continuity meter', 'bridge block'),
     card('', 'continuity spring'),
     card('', 'button block continuity'),
   ],
   's1.bench.2': [
     card('terminal 13 14 21 22 symbol', 'block continuity bridge'),
     card('', 'terminal 13 14 21 22 symbol'),
-    card('wiring', 'terminal 13 14 21 22 continuity'),
+    card('wiring supply lamp', 'terminal 13 14 21 22 continuity'),
     card('NO NC S1', 'symbol wiring 13 14 21 22'),
     card('', 'NO NC S1'),
     card('', 'wiring NO NC S1'),

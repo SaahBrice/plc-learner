@@ -4,7 +4,7 @@ import { box, cyl, mat, canvasTex, plate, grain, disposeScene, tube } from '../p
 import type { Wiring } from '../../../content/bench';
 
 type Point = [number, number, number];
-export function buttonModel(canvas: HTMLCanvasElement, cut: boolean, numbered: boolean) {
+export function buttonModel(canvas: HTMLCanvasElement, cut: boolean, numbered: boolean, door?: 'front' | 'back') {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
   const scene = new T.Scene();
@@ -191,10 +191,66 @@ export function buttonModel(canvas: HTMLCanvasElement, cut: boolean, numbered: b
     });
     render();
   }
+  if (door) {
+    const paint = mat(0xc9d1d1, 0.47, 0.12);
+    const rim = mat(0x929e9f, 0.46, 0.18);
+    // Plane of the door is between the bezel gasket and the locking ring.
+    const sheet = new T.Shape();
+    sheet.moveTo(-54, -61);
+    sheet.lineTo(54, -61);
+    sheet.lineTo(54, 61);
+    sheet.lineTo(-54, 61);
+    sheet.closePath();
+    const hole = new T.Path();
+    hole.absarc(0, 0, 11, 0, Math.PI * 2, true);
+    sheet.holes.push(hole);
+    const doorMesh = new T.Mesh(new T.ExtrudeGeometry(sheet, { depth: 1.35, bevelEnabled: false }), paint);
+    doorMesh.rotation.y = Math.PI / 2;
+    doorMesh.position.x = -20;
+    scene.add(doorMesh);
+    for (const i of [-1, 1]) {
+      scene.add(
+        box(5, 122, 1.8, rim, [-17, 0, i * 53]),
+        box(5, 1.8, 106, rim, [-17, i * 60, 0]),
+        box(2, 109, 3, dark, [-17, 0, i * 47]),
+        box(2, 3, 95, dark, [-17, i * 53, 0]),
+      );
+      scene.add(
+        cyl(3, 24, resin, 'y', [-18, i * 36, -55]),
+        cyl(2, 26, steel, 'y', [-18, i * 36, -55]),
+        box(4, 17, 8, rim, [-20, i * 36, -50]),
+      );
+    }
+    scene.add(
+      cyl(5, 5, resin, 'x', [-21, 0, 41]),
+      cyl(4, 1, steel, 'x', [-24, 0, 41]),
+      box(0.5, 4, 1, black, [-24.6, 0, 41]),
+      box(6, 7, 17, steel, [-13, 0, 45]),
+    );
+    const legend = canvasTex(37, 10, 12, (ctx, w, h) => {
+      ctx.fillStyle = '#252c33';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'white';
+      ctx.font = 'bold 70px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText('CALL', w / 2, 85);
+    });
+    const plaque = plate(37, 10, 1, black, legend, [-21, 23, 0]);
+    plaque.rotation.y = -Math.PI / 2;
+    scene.add(plaque);
+    scene.traverse((m) => {
+      if (m instanceof T.Mesh) m.castShadow = m.receiveShadow = true;
+    });
+    for (const k of ['left', 'bottom'] as const) key.shadow.camera[k] = -95;
+    for (const k of ['right', 'top'] as const) key.shadow.camera[k] = 95;
+    key.shadow.camera.updateProjectionMatrix();
+    controls.target.set(-18, 0, 0);
+  }
   const render = () => renderer.render(scene, camera);
   controls.addEventListener('change', render);
   function reset() {
     camera.position.set(cut ? 0 : -71, cut ? 0 : 36, cut ? 120 : 103);
+    if (door) camera.position.set(door === 'front' ? -145 : 107, door === 'front' ? 6 : 28, door === 'front' ? 12 : 95);
     controls.update();
     render();
   }
@@ -202,7 +258,7 @@ export function buttonModel(canvas: HTMLCanvasElement, cut: boolean, numbered: b
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
-    const span = Math.max(cut ? 41 : 48, (69 * h) / w);
+    const span = door ? (door === 'front' ? 137 : 105) : Math.max(cut ? 41 : 48, (69 * h) / w);
     camera.top = span / 2;
     camera.bottom = -span / 2;
     camera.right = (span * w) / h / 2;

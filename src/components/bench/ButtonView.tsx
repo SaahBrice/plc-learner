@@ -7,8 +7,10 @@ export default function ButtonView({
   numbered,
   down,
   wiring,
+  door,
 }: {
   wiring?: Wiring;
+  door?: 'front' | 'back';
   cut: boolean;
   numbered: boolean;
   down: boolean;
@@ -18,15 +20,15 @@ export default function ButtonView({
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     try {
-      model.current = buttonModel(canvas.current!, cut, numbered);
+      model.current = buttonModel(canvas.current!, cut, numbered, door);
     } catch (error) {
       console.warn(error);
       setFailed(true);
     }
     return () => model.current?.dispose();
-  }, [cut, numbered]);
-  useEffect(() => model.current?.press(down), [cut, numbered, down]);
-  useEffect(() => model.current?.wire(wiring), [cut, numbered, wiring]);
+  }, [door, cut, numbered]);
+  useEffect(() => model.current?.press(down), [door, cut, numbered, down]);
+  useEffect(() => model.current?.wire(wiring), [door, cut, numbered, wiring]);
   if (failed)
     return (
       <svg viewBox="0 0 420 200" aria-label="Side section of push button">
@@ -50,10 +52,14 @@ export default function ButtonView({
     );
   return (
     <div className="button-view">
-      <div className="block-key">
-        <span>Upper block{numbered ? ' · 13–14' : ''}</span>
-        <span>Lower block{numbered ? ' · 21–22' : ''}</span>
-      </div>
+      {door ? (
+        <div className="block-key">{door === 'front' ? 'Door · operator side' : 'Door · inside'}</div>
+      ) : (
+        <div className="block-key">
+          <span>Upper block{numbered ? ' · 13–14' : ''}</span>
+          <span>Lower block{numbered ? ' · 21–22' : ''}</span>
+        </div>
+      )}
       <canvas ref={canvas} aria-label="Rotatable push button with two rear blocks" />
       <div>
         <span>Drag to rotate</span>

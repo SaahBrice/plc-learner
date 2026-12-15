@@ -207,3 +207,14 @@ export function machineVoice(kind: 'motor' | 'water' | 'belt') {
     },
   };
 }
+
+// A continuity tester sounds for exactly as long as the probes see a path.
+export function continuityTone(){
+  if(!context||!output)return;
+  const tone=context.createOscillator(), gain=context.createGain();
+  tone.frequency.value=2350;
+  gain.gain.value=.055;
+  tone.connect(gain).connect(output);
+  tone.start();
+  return ()=>{tone.stop();tone.disconnect();gain.disconnect()};
+}

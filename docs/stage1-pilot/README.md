@@ -6,6 +6,8 @@ These are Playwright screenshots of the working cards. The bench uses a generic 
 
 Open `/lesson/s1.bench.1`. Drag to rotate. Press and release using the controls. Try the cutaway at rest and pressed, then test each block.
 
+![Operator side of the door](front.png)
+![Back of the door](rear.png)
 ![The button and the introductory card](outside.png)
 ![Released, with the upper gap open](released.png)
 ![Pressed, with the lower gap open](pressed.png)
