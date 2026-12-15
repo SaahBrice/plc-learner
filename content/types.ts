@@ -9,6 +9,7 @@ import type { SchStep } from './schematicSim';
 export type Src = { lang: 'st'; code: string } | { lang: 'ladder'; text: string; vars?: VarDecl[] };
 
 export type Card =
+  | import('./station').StationCard
   | import('./bench').BenchCard
   | { type: 'text'; title?: string; body: string }
   | { type: 'tip'; body: string; from?: string } // "Remember…" reminder of an earlier concept

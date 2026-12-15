@@ -1,0 +1,279 @@
+import { useEffect, useRef, useState } from 'react';
+import * as T from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { box, mat, plate, canvasTex, cyl, disposeScene, text } from '../plant/three/kit';
+import { contactorModule } from '../plant/three/switchgear';
+import type { Device } from '../../../content/station';
+
+function assemble(canvas: HTMLCanvasElement, d: Device, marked: boolean) {
+  const r = new T.WebGLRenderer({ canvas, antialias: true });
+  r.setPixelRatio(Math.min(2, devicePixelRatio));
+  const scene = new T.Scene(),
+    camera = new T.OrthographicCamera(-12, 12, 8, -8, 1, 160);
+  const orbit = new OrbitControls(camera, canvas);
+  orbit.enablePan = false;
+  orbit.enableZoom = false;
+  const body = new T.Group();
+  scene.add(body);
+  const dark = mat('#202831', 0.4),
+    grey = mat('#545e68'),
+    white = mat('#e2e4df', 0.42),
+    steel = mat('#bbc5cc', 0.27, 0.45),
+    gold = mat('#cc8844', 0.33, 0.33);
+  const add = (...objects: T.Object3D[]) => body.add(...objects);
+  function badge(s: string, x: number, y: number, z: number, w: number, h: number, bg = '#f6f5ea', ink = '#192026') {
+    const face = canvasTex(w, h, 100, (g, a, b) => {
+      g.fillStyle = bg;
+      g.fillRect(0, 0, a, b);
+      text(g, s, a / 2, b / 2, Math.min(b * 0.73, (a * 1.48) / s.length), ink, { align: 'center', mono: true });
+    });
+    add(plate(w, h, 0.09, grey, face, [x, y, z]));
+  }
+  function screw(x: number, y: number, z: number, k = 0.52) {
+    add(cyl(k * 1.3, 0.14, dark, 'z', [x, y, z]), cyl(k, 0.17, steel, 'z', [x, y, z + 0.08]));
+    for (const a of [0.3, 1.87]) {
+      const head = box(k * 1.55, k * 0.24, 0.04, dark, [x, y, z + 0.18]);
+      head.rotation.z = a + x;
+      add(head);
+    }
+  }
+  function rail(width: number, z: number) {
+    add(box(width, 3.8, 0.22, steel, [0, 0, z]));
+    for (const sign of [-1, 1])
+      add(box(width, 0.26, 1, steel, [0, sign * 1.9, z + 0.5]), box(width, 0.54, 0.2, steel, [0, sign * 2.08, z + 1]));
+    for (let i = -9; i < 10; i += 2) add(box(1.16, 0.52, 0.06, grey, [i, 0, z + 0.13]));
+  }
+  let animate = (t: number, l: boolean, held: boolean) => {
+    void t;
+    void l;
+    void held;
+  };
+  if (d === 'panel' || d === 'stop') {
+    const stop = d === 'stop',
+      x = stop ? 0 : -4;
+    add(box(stop ? 11 : 17, 11, 0.48, white, [0, 0, -0.8]));
+    for (const i of [-1, 1]) for (const j of [-1, 1]) screw(i * (stop ? 4.6 : 7.6), j * 4.65, -0.51, 0.3);
+    if (stop) add(cyl(4.32, 0.38, mat('#ffd21e'), 'z', [0, 0, -0.37], 80));
+    add(
+      cyl(2.65, 0.96, dark, 'z', [x, 0, 0.2], 72),
+      cyl(2.4, 0.4, grey, 'z', [x, 0, 0.74], 72),
+      cyl(2.23, 0.35, dark, 'z', [x, 0, 1.05], 72),
+    );
+    const handle = new T.Group();
+    handle.position.set(x, 0, 1.22);
+    add(handle);
+    if (stop) {
+      const red = mat('#da2017', 0.3);
+      handle.add(
+        cyl(1.66, 1.94, red, 'z', [0, 0, 0.45]),
+        cyl(3.12, 1.32, red, 'z', [0, 0, 1.92], 80, 2.88),
+        cyl(2.72, 0.27, red, 'z', [0, 0, 2.67], 80),
+      );
+      for (const side of [0, Math.PI]) {
+        const arc = new T.Mesh(new T.TorusGeometry(2, 0.095, 8, 56, 1.85), white);
+        arc.position.z = 2.84;
+        arc.rotation.z = side;
+        handle.add(arc);
+        const tip = new T.Mesh(new T.ConeGeometry(0.26, 0.64, 12), white);
+        tip.position.set(side ? -2 : 2, 0, 2.84);
+        tip.rotation.z = side + Math.PI;
+        handle.add(tip);
+      }
+      animate = (_, __, held) => {
+        handle.position.z = held ? 0.32 : 1.22;
+      };
+    } else {
+      handle.add(box(1.08, 4.2, 1.4, dark, [0, 0, 0.53]), box(0.26, 1.83, 0.08, white, [0, 1, 1.25]));
+      badge(marked ? 'S3   0   1' : '0       1', x, 3.55, -0.49, 5.5, 1.02);
+      const lens = mat('#846013', 0.29);
+      add(cyl(2.62, 1.18, dark, 'z', [4, 0, 0.12], 64), cyl(2.29, 0.94, lens, 'z', [4, 0, 1.17], 64));
+      for (let i = 0; i < 8; i++) {
+        const rim = new T.Mesh(new T.TorusGeometry(0.35 + i * 0.25, 0.042, 6, 56), lens);
+        rim.position.set(4, 0, 1.65);
+        add(rim);
+      }
+      badge(marked ? 'H1   CALL' : 'CALL', 4, 3.55, -0.49, 5.3, 1.02);
+      animate = (_, lit, held) => {
+        handle.rotation.z = held ? -0.67 : 0.67;
+        lens.emissive.set(lit ? '#ffb700' : '#120600');
+      };
+    }
+    for (const i of stop ? [0] : [-4, 4]) {
+      add(cyl(2, 2, dark, 'z', [i, 0, -2]), box(3.8, 4.3, 3.2, grey, [i, 0, -4]));
+      for (const y of [-1, 1]) add(cyl(0.55, 0.35, steel, 'z', [i, y, -5.62]));
+    }
+  } else if (d === 'rail') {
+    rail(21, -3.3);
+    add(box(7.5, 12, 6, white, [-4.7, 0, 0.4]), box(7.62, 7, 1, white, [-4.7, 0, 3.65]));
+    for (let i = 0; i < 14; i++) add(box(5, 0.16, 0.9, dark, [-4.8, 2.1 - i * 0.33, 3.79]));
+    for (const y of [-5, 5]) for (let i = 0; i < 4; i++) screw(-7.3 + 1.72 * i, y, 3.44);
+    badge('DC   24 V', -4.7, 3, 4.21, 6.6, 1, '#15605b', '#ffffff');
+    badge('−    −    +    +', -4.7, -3.05, 4.21, 6.7, 0.74);
+    for (const i of [0, 1, 2]) {
+      const m = mat(i === 1 ? '#338bd3' : '#a9b0b4'),
+        x = 2 + i * 2.25;
+      add(box(2.18, 8, 5, m, [x, 0, 0.3]), box(2.16, 4, 1, m, [x, 0, 3.2]));
+      for (const y of [-1, 1]) {
+        screw(x, 1.18 * y, 3.72, 0.42);
+        add(box(1.28, 1.1, 0.2, dark, [x, 2.98 * y, 2.83]));
+      }
+      badge(String(i + 1), x, 0, 3.8, 1.45, 0.75);
+    }
+  } else if (d === 'relay') {
+    rail(17, -4.1);
+    add(box(8.7, 12.5, 4, dark, [0, 0, -1.35]), box(8.45, 8.35, 6.2, grey, [0, 0, 1.4]));
+    for (const sign of [-1, 1])
+      for (let i = 0; i < 3; i++) {
+        const x = (i - 1) * 2.8;
+        add(box(2.65, 2.35, 2.1, dark, [x, sign * 5.15, 1.45]));
+        screw(x, sign * 5.23, 2.52);
+        if (marked) badge((sign > 0 ? ['A1', '13', '21'] : ['A2', '14', '22'])[i], x, sign * 4.12, 4.65, 2, 0.75);
+      }
+    add(box(7.75, 7.22, 0.3, dark, [0, 0, 4.5]));
+    for (let i = 0; i < 24; i++) add(cyl(1.46, 0.163, gold, 'y', [-1.88, -1.9 + i * 0.16, 6]));
+    for (const y of [-2.06, 2.06]) add(cyl(1.68, 0.22, dark, 'y', [-1.88, y, 6]));
+    add(cyl(0.87, 5, steel, 'y', [-1.88, 0, 6]));
+    const arm = new T.Group();
+    add(arm);
+    arm.add(box(5.45, 0.34, 1.7, steel, [0, 2.65, 6]), box(0.45, 4.65, 0.52, white, [2.38, 0.29, 6.14]));
+    for (const x of [1.3, 2.5]) {
+      add(box(0.38, 2.6, 0.57, gold, [x, -2, 6.5]), cyl(0.32, 0.44, steel, 'y', [x, -0.59, 6.5]));
+      arm.add(box(0.66, 0.32, 1, gold, [x, -0.2, 6.5]));
+    }
+    const cover = mat('#aecadb', 0.14);
+    cover.transparent = true;
+    cover.opacity = 0.22;
+    cover.depthWrite = false;
+    add(box(8, 7.34, 3.61, cover, [0, 0, 6.36]));
+    for (const x of [-3.88, 3.88]) add(box(0.14, 7.35, 3.77, steel, [x, 0, 6.32]));
+    badge(marked ? 'K1    24 V DC' : '24 V DC', 0, -2.98, 8.23, 6.86, 0.94);
+    animate = (t) => {
+      arm.position.y = 0.48 * (1 - t);
+    };
+  } else {
+    const main = contactorModule(marked ? 'K2' : '  ', '24 V DC');
+    add(main.g);
+    for (let i = 0; i < 7; i++)
+      for (const s of [-1, 1]) add(box(0.2, 0.25, 5, grey, [4.49 * s, i * 0.83 - 2.6, -0.82]));
+    const block = mat('#e8e8dd');
+    add(box(3, 10, 7, block, [6.1, 0, 1.28]));
+    for (const sign of [-1, 1]) {
+      screw(6.1, sign * 3.92, 4.84);
+      badge(sign > 0 ? '13' : '14', 6.1, sign * 2.52, 4.88, 2.2, 1);
+    }
+    add(box(1.13, 3.1, 0.3, dark, [6.1, 0, 4.9]));
+    const slider = box(0.85, 1.22, 0.28, mat('#e98c28'), [6.1, 0, 5.08]);
+    add(slider);
+    badge('NO', 6.1, -1.96, 4.92, 1.95, 0.49);
+    animate = (t, _, held) => {
+      main.set(t > 0.5, held, 0.2);
+      slider.position.y = 0.85 - t * 1.7;
+    };
+  }
+  scene.add(new T.HemisphereLight(0xfffcf4, 0xc0cfdd, 1.28));
+  const key = new T.DirectionalLight(0xfff6e8, 2.05);
+  key.position.set(-14, 28, 21);
+  key.castShadow = true;
+  Object.assign(key.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 80 });
+  key.shadow.camera.updateProjectionMatrix();
+  key.shadow.mapSize.setScalar(1024);
+  key.shadow.normalBias = 0.018;
+  scene.add(key);
+  const fill = new T.DirectionalLight(0xdfebff, 0.75);
+  fill.position.set(12, 2, -7);
+  scene.add(fill);
+  body.traverse((m) => {
+    if (m instanceof T.Mesh && !m.material.transparent) m.castShadow = m.receiveShadow = true;
+  });
+  r.shadowMap.enabled = true;
+  r.shadowMap.type = T.PCFSoftShadowMap;
+  r.toneMapping = T.NeutralToneMapping;
+  scene.background = new T.Color('#e9eef1');
+  const draw = () => r.render(scene, camera);
+  orbit.addEventListener('change', draw);
+  function reset() {
+    camera.position.set(15, 9, 38);
+    orbit.update();
+    draw();
+  }
+  function size() {
+    const w = canvas.clientWidth,
+      h = canvas.clientHeight;
+    if (!w || !h) return;
+    const half = Math.max(8.8, (12 * h) / w);
+    camera.top = half;
+    camera.bottom = -half;
+    camera.right = (half * w) / h;
+    camera.left = -camera.right;
+    camera.updateProjectionMatrix();
+    r.setSize(w, h, false);
+    draw();
+  }
+  const resize = new ResizeObserver(size);
+  resize.observe(canvas);
+  size();
+  reset();
+  let frame = 0,
+    t = 0;
+  return {
+    reset,
+    set(run: boolean, lit: boolean, held: boolean) {
+      cancelAnimationFrame(frame);
+      const from = t,
+        start = performance.now();
+      function move(now: number) {
+        const k = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : Math.min(1, (now - start) / 260);
+        t = from + (+run - from) * k;
+        animate(t, lit, held);
+        draw();
+        if (k < 1 && from !== +run) frame = requestAnimationFrame(move);
+      }
+      move(start);
+    },
+    dispose() {
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      orbit.dispose();
+      key.shadow.dispose();
+      disposeScene(scene);
+      r.dispose();
+    },
+  };
+}
+export default function Equipment({
+  device,
+  marked,
+  active,
+  lit,
+  held,
+}: {
+  device: Device;
+  marked: boolean;
+  active: boolean;
+  lit: boolean;
+  held: boolean;
+}) {
+  const ref = useRef<HTMLCanvasElement>(null),
+    model = useRef<ReturnType<typeof assemble>>();
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    try {
+      model.current = assemble(ref.current!, device, marked);
+    } catch (e) {
+      console.warn(e);
+      setError(true);
+    }
+    return () => model.current?.dispose();
+  }, [device, marked]);
+  useEffect(() => model.current?.set(active, lit, held), [active, lit, held, device, marked]);
+  return error ? (
+    <p>3D unavailable. Use the sectional view on the next card.</p>
+  ) : (
+    <div className="button-view">
+      <canvas ref={ref} aria-label={device + ' model'} />
+      <div>
+        Drag to rotate<button onClick={() => model.current?.reset()}>Reset view</button>
+      </div>
+    </div>
+  );
+}

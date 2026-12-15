@@ -1,3 +1,4 @@
+import {answers,checkStation,setups} from '../content/station';
 import { firstFailure, jobs } from '../content/bench';
 import { prerequisites } from './prerequisites';
 // Validates all lessons: structure, unique ids and quiz sanity; every program, predict quiz and
@@ -61,6 +62,10 @@ function fences(md: string | undefined, where: string) {
 }
 
 function checkCard(card: Card, where: string) {
+  if(card.type==='station'&&card.page==='challenge'){
+    const d=card.device;
+    setups[d].forEach((_,i)=>{if((i===answers[d])!==!checkStation(d,i))fail(where,'station option '+i+' graded incorrectly')});
+  }
   if (card.type === 'bench' && card.job) {
     const job = jobs[card.job];
     if (card.view !== job.view) fail(where, 'missing bench controls');

@@ -1,3 +1,4 @@
+import { Station } from '../bench/Station';
 import { Bench } from '../bench/Bench';
 // Plays a list of cards one at a time. Wrong quiz answers are re-queued at the end.
 import { SoundButton } from '../SoundButton';
@@ -31,7 +32,7 @@ export function LessonPlayer({ cards, title, onExit, onFinish, onItemResult, sta
   const cardIdx = queue[pos];
   const card = cards[cardIdx];
   const isRetry = queue.indexOf(cardIdx) < pos;
-  const interactive = (card.type === 'bench' && !!card.job) || card.type === 'quiz' || card.type === 'exercise';
+  const interactive = (card.type === 'station' && card.page==='challenge') || (card.type === 'bench' && !!card.job) || card.type === 'quiz' || card.type === 'exercise';
   const canContinue = !interactive || done[pos];
   const progress = (pos + (canContinue ? 1 : 0)) / queue.length;
 
@@ -68,6 +69,7 @@ export function LessonPlayer({ cards, title, onExit, onFinish, onItemResult, sta
 
   const body = useMemo(() => {
     switch (card.type) {
+      case 'station': return <Station card={card} onPass={sol => { if(sol) setUsedSolution(true); setDone(d => ({...d, [pos]: true})); }} />;
       case 'bench': return <Bench card={card} onPass={sol => { if(sol) setUsedSolution(true); setDone(d => ({...d, [pos]: true})); }} />;
       case 'text': return <TextCard {...card} />;
       case 'tip': return <TipCard {...card} />;
@@ -80,7 +82,7 @@ export function LessonPlayer({ cards, title, onExit, onFinish, onItemResult, sta
     }
   }, [pos, cardIdx]);
 
-  const wide = card.type === 'bench' || card.type === 'exercise' || card.type === 'animation' || card.type === 'program' || card.type === 'schematic' || (card.type === 'quiz' && (card.quiz.kind === 'predict' || card.quiz.kind === 'pick'));
+  const wide = card.type==='station' || card.type === 'bench' || card.type === 'exercise' || card.type === 'animation' || card.type === 'program' || card.type === 'schematic' || (card.type === 'quiz' && (card.quiz.kind === 'predict' || card.quiz.kind === 'pick'));
 
   return (
     <div className="player">
@@ -110,7 +112,7 @@ export function LessonPlayer({ cards, title, onExit, onFinish, onItemResult, sta
 
       <div className="player-foot">
         <button className="btn ghost" onClick={back} disabled={pos === 0}>← Back</button>
-        <span className="foot-hint">{interactive && !canContinue ? (card.type === 'bench' ? 'Check your circuit to continue' : card.type === 'exercise' ? 'Pass every scenario to continue' : 'Answer to continue') : 'Press Enter ↵'}</span>
+        <span className="foot-hint">{interactive && !canContinue ? ((card.type === 'bench'||card.type==='station') ? 'Check your circuit to continue' : card.type === 'exercise' ? 'Pass every scenario to continue' : 'Answer to continue') : 'Press Enter ↵'}</span>
         <motion.button className="btn primary big" onClick={next} disabled={!canContinue} animate={canContinue && interactive ? { scale: [1, 1.06, 1] } : {}}>
           {pos + 1 === queue.length && canContinue ? 'Finish' : 'Continue'}
         </motion.button>

@@ -1,3 +1,4 @@
+import {stations} from './stations';
 import type { Lesson, Substage } from '../types';
 import { ledger } from './ledger';
 
@@ -231,5 +232,5 @@ export const bench: Substage = {
   id: 's1.bench',
   title: 'At the workbench',
   desc: 'Take a push button apart, follow the copper and build a circuit.',
-  lessons: [underCap, screws, twoButtons],
+  lessons: [underCap, screws, twoButtons, ...stations],
 };

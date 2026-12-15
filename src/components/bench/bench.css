@@ -162,3 +162,6 @@
 .bench:has(.contact-detail) .contact-detail {
   margin-top: 5px;
 }
+.part-slide {transition:transform .35s ease-in-out}
+@media (prefers-reduced-motion:reduce){.part-slide{transition:none}}
+.bench .md + svg { margin-top:12px }
