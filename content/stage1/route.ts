@@ -189,6 +189,14 @@ For a second path, add a row with **+ Row**. **E** joins its right edge to the r
 {...old('3.1',5)[0] as Extract<Card,{type:'program'}>,body:'Run this series circuit. Try both switches. Then move S2 onto a branch below S1 and check whether either switch can light H1 alone.'},
 ...old('3.1',7)
 ]),
+lesson(19,'s1.3.2','Holding after release',[
+read('Put the relay back on the bench',`Remember the click when K1 picked up? Its own contact carried the current after you let go. We can make a branch in the PLC do the same job.
+
+On this starter **OL** is the overload permission. OL and STOP both read one when healthy. MOTOR is our command to the contactor. AUX comes back from the moving carrier.
+
+First run the jog version. Which instruction loses its path when your finger comes off?`),
+...old('3.2',0,2,3,5,10)
+]),
 ]
 export function route():Substage[]{
 const groups=[['field','Power and motion',0,3],['control','Inside the controller',3,9],['logic','From wires to logic',9,13],['code','Structured Text',13,17],['process','The lift station',17,22]] as const

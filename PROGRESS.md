@@ -124,3 +124,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] Lesson 16 · Follow the physical channel to its address and test filtering. Checked content, TypeScript, Vitest and browser layouts at 1280 × 840 and 1500 × 1000.
 - [x] Lesson 17 · Compare healthy and severed Stop inputs. Checked content, TypeScript, Vitest and browser layouts at 1280 × 840 and 1500 × 1000.
 - [x] Lesson 18 · Build ladder contacts and branches and fit the live editor beside its task. Checked content, TypeScript, Vitest and browser layouts at 1280 × 840 and 1500 × 1000.
+- [x] Lesson 19 · Build a seal-in and test Stop priority and feedback. Checked content, TypeScript, Vitest and browser layouts at 1280 × 840 and 1500 × 1000.

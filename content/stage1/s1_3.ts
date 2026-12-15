@@ -271,7 +271,7 @@ Relay engineers solved this a century ago with one extra contact, and the trick 
             src: { text: '[START]  [STOP]  [OL]  (MOTOR)\n[MOTOR] +.' },
             steps: [
               { set: { STOP: true, OL: true, START: false }, note: 'STOP and OL read TRUE because both are wired normally closed, so they get ordinary normally open contacts. The motor is off.' },
-              { set: { START: true }, note: 'Scan 1 after Start is pressed. Power flows through START, STOP and OL, and the coil writes MOTOR = TRUE. But the MOTOR contact on the lower branch was solved before the coil, left to right, and at that moment it still read FALSE: the branch is dark even though the label already shows TRUE.' },
+              { set: { START: true }, note: 'Scan 1 after Start is pressed. Power flows through START, STOP and OL, and the coil writes TRUE into MOTOR. But the MOTOR contact on the lower branch was solved before the coil, left to right, and at that moment it still read FALSE: the branch is dark even though the label already shows TRUE.' },
               { scans: 1, note: 'Scan 2. Now the MOTOR contact reads TRUE and the lower branch carries power too. The circuit has latched.' },
               { set: { START: false }, note: 'Release Start. The rung stays powered through its own MOTOR contact. Sealed in.' },
               { set: { STOP: false }, note: 'Press Stop. STOP reads FALSE, the rung loses power, MOTOR is written FALSE, and from the next scan on the seal-in contact is open too.' },
