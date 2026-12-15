@@ -151,3 +151,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [ ] Send pilot screenshots and wait for approval. After approval finish modules 2–10 without further review stops. Check Stage 3 and drills against the final order.
 - [x] 1A.1 Teach contact and coil placement on a working panel. TypeScript, full content check and Vitest passed. Reviewed every card at both sizes. Next, add an alternate call button.
 - [x] 1A.2 Build a parallel call path with the editor. TypeScript, full content check and Vitest passed. Reviewed every card at both sizes. Next, restore the shared service switch.
+- [x] 1A.3 Grade the two-station panel and revisit wired paths. TypeScript, full content check and Vitest passed. Reviewed every card at both sizes. Next, compare field and sampled input values.

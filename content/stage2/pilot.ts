@@ -1,3 +1,4 @@
+import type {Scenario} from '../../engine/scenario';
 import type { Card, Lesson, Substage, Src } from '../types';
 import { pilotRows, type Palette } from './pilotLedger';
 
@@ -48,6 +49,20 @@ lab('paths','[S3] --- (H1)','S3 PB1 PB2 H1',`Turn S3 on. The driver sees a call 
 Replace the wire with PB1. Build the lower path for PB2 and try each button alone. With S3 on and both fingers off, H1 should be dark.`)
 ]),
 
+lesson(3,'A call from either end of the aisle',[
+read('The driver has gone home',`At six the supervisor turns off S3, the **service switch**. That tells both tables the driver has finished for the day. If someone leans on a button after six, the lamp should stay dark.
+
+Try it the other way round, too. Hold a call and turn S3 off. You’ll sometimes catch a mistake that never shows up when you test the buttons one by one.`),
+task('paths','[S3] [PB1] (H1)','[S3] [PB1] (H1)\n. +[PB2] +.','S3 PB1 PB2 H1',`Two packers share call lamp H1. With service switch S3 on, either PB1 or PB2 should light it while held. With S3 off, neither should get through.
+
+**Submit** runs a few short trials. Each **scenario** tries one sequence of actions. Read the first failed check and try again.
+
+**Start over** restores the original rung. **Hint** appears after two misses. Opening **Solution** before you pass limits this attempt to one star.`,'Look at the part both packers need. Where should the paths separate so that both go through S3?',calls('S3','PB1','PB2')),
+quiz('Both packers are calling. S3 is on. One packer lets go. What does the driver see?',['H1 goes out','H1 stays on','H1 goes out for one scan'],1,'The other button still has a route to H1. Nothing has interrupted that route, even for one scan.'),
+quiz('The panel is running. PB1 is down, but the green line stops at S3. Where would you look first?',['At the bulb','At PB2','At the position of S3'],2,'Follow the line from the left. With S3 off, the call never gets as far as the fork.'),
+quiz('On a wired panel, the driver has to wait for both packers to press together. How might the two NO blocks have been connected?',['In series','In parallel','One block left out'],0,'In series the current has to cross both gaps. One finger closes only one of them.')
+]),
+
 // next lesson
 ]
 export const pilot:Substage[]=[
@@ -56,3 +71,20 @@ export const pilot:Substage[]=[
  ['1C','What a contact asks','Find out what the panel can tell you about a broken lead.',5,8],
  ['1D','Who writes last','Trace a scan through several rungs and repair a pump starter.',8,12],
 ].map(([label,title,desc,start,end])=>({id:'s2.edit'+label,module:'Module 1 · Ladder editor and first rungs',label:String(label),title:String(title),desc:String(desc),lessons:lessons.slice(Number(start),Number(end))})).filter(s=>s.lessons.length)
+function task(palette:Palette,start:string,end:string,signals:string,task:string,hint:string,scenarios:Scenario[]):Card{
+return {type:'exercise',id:'',exercise:{plant:'panel',starter:ld(start,palette),solution:ld(end,palette),show:signals.split(' '),task,hint,scenarios}}
+}
+function calls(enable:string,a:string,b:string):Scenario[]{
+ return [[a],[b],[a,b]].map(buttons=>({
+ name:buttons.join(' and '),
+ steps:[
+ {at:0,set:Object.fromEntries(buttons.map(name=>[name,true]))},
+ {at:100,expect:{H1:false},note:'The desk is closed.'},
+ {at:200,set:{[enable]:true}},
+ {at:300,expect:{H1:true},note:'The driver should see the call.'},
+ {at:400,set:{[enable]:false}},
+ {at:500,expect:{H1:false},note:'Close the desk during the call.'},
+ {at:600,set:{[enable]:true,[a]:false,[b]:false}},
+ {at:700,expect:{H1:false},note:'Nobody is calling.'}
+ ]}))
+}
