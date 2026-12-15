@@ -37,3 +37,13 @@
  .foundations .quiz-q{font-size:20px;margin-block:8px}
  .foundations .quiz .feedback{font-size:16px;margin-top:10px;padding:12px}
 }
+@media(min-width:1240px){
+ .foundations .player-stage:has(.ta){max-width:1450px}
+ .foundations .anim:has(.ta){display:grid;grid-template-columns:860px minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:12px;padding:12px;margin:0}
+ .foundations .anim:has(.ta) .anim-stage{grid-column:1;grid-row:1/3;align-self:start}
+ .foundations .anim:has(.ta) :is(.anim-calc,.anim-note-wrap){grid-column:2;margin:0;align-self:start}
+ .foundations .anim:has(.ta) .anim-calc{font-size:16px;line-height:1.35;overflow-wrap:anywhere;padding:10px}
+ .foundations .anim:has(.ta) .anim-note{display:block;line-height:1.4}
+ .foundations .anim:has(.ta) .anim-step-no{display:block}
+ .foundations .anim:has(.ta) .anim-controls{grid-row:3;grid-column:1/3}
+}

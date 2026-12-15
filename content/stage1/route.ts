@@ -322,6 +322,20 @@ Put the zero back where it belongs. Subtract 5530 from each reading. Full scale 
 For percent, use **INT_TO_REAL(LEVEL_RAW - 5530) * 100.0 / 22118.0**. That gives you a fraction even when the tank is barely wet.`),
 ...old('4.2',2,4,6,7),...old('5.1',8),...old('4.2',9)
 ]),
+lesson(28,'s1.5.2','What survives the power cut?',[
+lab('syntax',1,'Ask the night shift',`The red lamp was on at midnight. By six the pump is running and nobody remembers a trip. What would you like the controller to remember for you?
+
+A normal local keeps its value between scans. In this simulator it goes back to its initial value after a power cycle. Put **RETAIN** after VAR to keep a value through that restart. Think of saving a flag in nonvolatile memory on your board. C has no portable keyword for this.
+
+Try a trip followed by a restart. Watch the command drop away.`,'Declare|Trip|Restart',undefined,undefined,[['VAR RETAIN','/* nonvolatile */','RETAIN','seen 0   run 1','Declare seen as retained'],['seen := TRUE;','seen = true;','TRUE','seen 1   run 0','Record the trip'],['VAR RETAIN','/* restored */','RETAIN','seen 1   run 0','Keep the record across a restart']]),
+...old('5.2',1,2),
+read('Keep the evidence',`A start count is useful after a power dip. So is an alarm that nobody has acknowledged. Keep those.
+
+Leave the run command in ordinary memory on our starter. When power returns, it waits for Start. A maintained request or a stuck Start can still be present, so clearing memory alone cannot guarantee a safe restart.
+
+In the next task STOP reads zero during a press. OL reads zero during a trip. Acknowledging a trip should only clear the memory after OL has come back.`),
+...old('5.2',4,6)
+]),
 ]
 export function route():Substage[]{
 const groups=[['field','Power and motion',0,3],['control','Inside the controller',3,9],['logic','From wires to logic',9,13],['code','Structured Text',13,17],['process','The lift station',17,22]] as const
