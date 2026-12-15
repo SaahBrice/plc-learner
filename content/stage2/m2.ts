@@ -60,4 +60,19 @@ q('You’re looking for -B3 on this set of drawings. Where would you start?','At
 q('K1 has 13–14, 21–22, 31–32 and 43–44. Both open pairs are busy. Which pair could you use for a closed path at rest?','Either 21–22 or 31–32','Only 43–44','Only 13–14','The second and third pairs both end in 1 and 2. Neither is in use.','1.3.q5')
 ],1),
 
+// 2B1
+lesson('2B1','1.4','Where does 43–44 go?','paths mirror',[
+read('The last number is an address',`The oven fitter has written “43–44 3” under K1. Try finding a terminal marked 3 on that auxiliary block. You could be there a while.
+
+43 and 44 are the screws. The 3 sends you to current path 3. That last number is a **cross-reference**. On this drawing a letter before it points to another sheet. P1 takes you to the first path on the power sheet.
+
+In the contact mirror, read the open pairs on the left of the line and the closed ones on the right. Always read them with the coil at rest.`),
+pick(oven,'Start below the fan coil K1. Where does its entry for 43–44 send you?','K1perm','Look up from the heater coil K2 in path 3. K1 has a say in whether K2 can pull in.','1.4.q1'),
+q('A pair appears to the right of the dividing line in this contact mirror. How would you expect to find it with the coil off?','Closed','Open','Carrying motor current','The two sides sort the pairs by their resting position. You still need the path number to find the load.','1.4.q3'),
+fill('Try the smaller list under K2.','The entry “13–14 4” sends you to terminals ___ in path ___.',['13-14|13–14|13 14','4|four'],'Find the white lamp at the foot of that column.','1.4.q4'),
+pick(oven,'The operator has turned S2 on. Which open contact is keeping the heater off?','K1perm','The selector is only half the story. The fan contactor must pull in before 43–44 closes.','1.4.q2',{state:{ops:{S2:true}}}),
+q('The fan and heater are on. Someone presses S0. What happens to K2?','K2 drops when K1 opens 43–44','K2 holds through its lamp','K2 stays on until S2 turns off','S0 opens the fan path. The heater loses its feed through K1 even though S2 is still on.','1.4.q5'),
+sheet(oven,'Turn S2 on before starting the fan. Hold S1 until the lamp comes on. Let go, then press Stop. Find the first place the green line disappears in path 3.')
+]),
+
 ]

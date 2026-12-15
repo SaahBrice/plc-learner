@@ -167,3 +167,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 2A1 · One contactor on two sheets (s2.1.1, 8 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 2A2.
 - [x] 2A2 · Three lamps before the first press (s2.1.2, 8 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 2A3.
 - [x] 2A3 · A spare pair for the red lamp (s2.1.3, 9 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 2B1.
+- [x] 2B1 · Where does 43–44 go? (s2.1.4, 7 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 2B2.
