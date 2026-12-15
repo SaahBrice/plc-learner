@@ -265,7 +265,7 @@ Relay engineers solved this a century ago with one extra contact, and the trick 
         },
         {
           type: 'animation',
-          body: 'The PLC version is the same drawing, with one subtlety you can only see in slow motion. Watch the branch under START over two scans.',
+          body: 'Follow the branch under START for two scans. A path around Stop gives Start priority, called start-dominant. Here both paths still pass through Stop.',
           anim: {
             kind: 'ladder',
             src: { text: '[START]  [STOP]  [OL]  (MOTOR)\n[MOTOR] +.' },
@@ -303,7 +303,7 @@ Here Start sits on its own path straight to the coil, and Stop only interrupts t
             `,
             options: ['It stops, because Stop is pressed', 'It keeps running, because Start has its own path to the coil', 'It stops, then restarts on the next scan', 'The PLC faults because of the conflict'],
             answer: 1,
-            explain: 'Start has a path to the coil that never passes through Stop, so while Start is held the motor runs whatever Stop does. A stop-dominant rung puts Stop in series with everything.',
+            explain: 'The upper route bypasses Stop. That makes this a start-dominant rung. Put Stop in series with both routes to give it priority.',
           },
         },
         {
@@ -525,7 +525,7 @@ You have met the cure in electronics: a comparator with positive feedback, the S
           id: 's1.3.3.q2',
           quiz: {
             kind: 'predict',
-            question: 'Here is the schematic translated to ladder and running on the sump tank. The pump lowers the level by 6 % per second. Starting with the pit at 95 %, predict.',
+            question: 'The lower float sits at 10% and the upper one at 90%. The inlet is shut. The pump lowers the level by 6 % per second. Starting with the pit at 95 %, predict.',
             plant: 'tank',
             src: sumpPump,
             steps: [{ at: 0, set: { level: 95 }, note: 'The pit is at 95 %, above the high float' }],

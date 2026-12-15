@@ -114,7 +114,7 @@ export function LessonPlayer({ cards, title, onExit, onFinish, onItemResult, sta
 
       <div className="player-foot">
         <button className="btn ghost" onClick={back} disabled={pos === 0}>← Back</button>
-        <span className="foot-hint">{interactive && !canContinue ? ((card.type === 'bench'||card.type==='station'||card.type==='field') ? 'Check your circuit to continue' : card.type === 'exercise' ? 'Pass every scenario to continue' : 'Answer to continue') : 'Press Enter ↵'}</span>
+        <span className="foot-hint">{interactive && !canContinue ? ((card.type === 'bench'||card.type==='station'||card.type==='field') ? card.type==='field'?'Complete the test to continue':'Check your circuit to continue' : card.type === 'exercise' ? 'Pass every scenario to continue' : 'Answer to continue') : 'Press Enter ↵'}</span>
         <motion.button className="btn primary big" onClick={next} disabled={!canContinue} animate={canContinue && interactive ? { scale: [1, 1.06, 1] } : {}}>
           {pos + 1 === queue.length && canContinue ? 'Finish' : 'Continue'}
         </motion.button>

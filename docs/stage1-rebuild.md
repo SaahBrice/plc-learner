@@ -1,10 +1,16 @@
-# Stage 1 approved pilot and revised outline
+# Stage 1 · Foundations
 
 [Audit of all 126 cards](stage1-audit.md) · 83 have at least one gap for a reader who knows C and electronics. The other 43 can use prior explanations. This is a teaching judgement, not a simulator test.
 
-Start at a bench with one industrial push button. The first lessons start at the operator door, then use a continuity meter and powered call lamp. The next review is after lesson 8. See the [relay and contactor screenshots](stage1-switching/README.md). The pilot ledger lives in `content/stage1/ledger.ts` with zero-based introduction and prerequisite lists. The existing lessons stay available with their saved IDs during review. Extend the ledger before authoring each subsequent group.
+The rebuilt stage contains 30 lessons and 200 cards. The first eight lessons use the bench and station viewers. The remaining lessons use the field viewer and the simulator. The [relay and contactor screenshots](stage1-switching/README.md) show the transition from a holding circuit to a three-pole starter.
 
-## Proposed running order
+## Course map and progress
+
+The route lives in `content/stage1/index.ts` and `content/stage1/route.ts`. The latter selects existing simulator cards from the original lesson files. The saved IDs of all 14 original lessons remain valid. The litres exercise follows the level transmitter. The jog and broken Stop wire exercises now follow the Structured Text teaching cards.
+
+The first ledger is in `content/stage1/ledger.ts`. The next one is in `content/stage1/fieldLedger.ts`. Each row represents one card. Terms before `>` must have been explained by a previous card. Terms after it are introduced on that card. Run `npm run check-content` after editing the route. The checker reads the cards in teaching order, including explanations, solutions and labels supplied by the viewers. It checks declared vocabulary. A human review is still needed for new terms and for how well the text explains them.
+
+## Running order
 
 Each line ends in a working task. Numbers give the order, independent of stored IDs.
 
@@ -31,13 +37,13 @@ Each line ends in a working task. Numbers give the order, independent of stored 
 21. Contactless sensing (s1.2.3) — Compare inductive and photoelectric detection and match transistor outputs to inputs.
 22. Structured Text beside C — Declare a Boolean and run a first assignment.
 23. Choosing a path — Use comparisons, logic and IF to run the same starter.
-24. Missed boxes (s1.1.2) — Correct line order and capture a short signal.
+24. Missed boxes (s1.1.2) — Find a missed pulse and run the ready lamps.
 25. Number types (s1.5.1) — Choose widths and conversions to prevent a count wrapping.
 26. Measuring the tank (s1.4.1) — Distinguish an empty tank from a lost signal.
 27. Scaling (s1.4.2) — Convert raw counts to litres and fall back to floats.
 28. Power cuts (s1.5.2) — Preserve alarm history through a restart.
 29. Lift station (s1.6.1) — Commission the station and test a storm.
-30. Three calls (s1.6.2) — Restore operation after hidden faults.
+30. Three calls (s1.6.2) — Restore a measurement, pump delivery and two failed signals.
 
 ## Realistic views and moving parts
 
@@ -60,10 +66,12 @@ Every device follows the same reveal. Rotate a labelled product view, cut it ope
 | Level transmitter and analog card | Pressure response, loop current, conversion and displayed count |
 | Complete cabinet | Hinged door, clickable devices, wire route and corresponding drawing highlighted together |
 
-## Implementation and review after approval
+## Stage 2 handoff
 
-- Freeze a concept ledger before writing cards. Give every device, marking, diagram convention, language token and simulator control a first teaching card and dependencies. Validate declarations and actual uses in order, including notes, code, diagrams, options, solutions and implicit UI. Test failures by moving a use earlier.
-- Build the device viewer and prerequisite checker first. Reuse the simulator state and remembered audio preference. Offer silent visual cues, pause, replay and a single-step view. Avoid early code and trace panels in physical exercises.
-- Give every ST construct a C comparison, highlighted token, live values and a gap or repair quiz. Teach any additional syntax before keeping examples that use it. Explain the editor’s implicit wrapper. Vary openings and give every lesson a practical task with a solution.
-- Verify timing labels at 15 px or larger, event tags outside taller lanes, isolated guide labels, registers in 16-bit rows, formatted step notes and larger drawing text. Inspect each animation at 1500 × 1000 and 1280 wide.
-- After each lesson run TypeScript, content checks and Vitest, inspect Playwright screenshots of every card, read aloud, update PROGRESS.md, commit and push on this branch. Finish with a Stage 2 dependency review and fixes.
+The first drawing lesson in Stage 2 revisits control and power paths. Lessons 9–14 introduce those paths, their component tags and their terminals. The Stage 2 starter uses local references on its own sheet. K1 is the starter contactor on that sheet. The earlier training bench used K1 for a relay and K2 for a contactor.
+
+Stage 2 uses healthy Stop and overload inputs, including the wire-break case, and calls a bypass around Stop start-dominant. Lessons 17–19 cover those cases before the learner reaches Stage 2. The jog selector exercise builds on the comparison in lesson 6. The controller loop, number types and retained memory are in lessons 13, 24, 25 and 28.
+
+## Simulation limits
+
+The labelled products are generic training models. The sectional drawings exaggerate motion. The cabinet tour is a clickable illustration with a separate rotatable rack. The simulated tank injects failures at the low end of the current range. The transmitter demonstration also shows a high fault. The project examples use the tank model’s lower threshold and are unsuitable as general-purpose fault detection for real process instruments.

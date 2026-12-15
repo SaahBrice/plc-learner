@@ -136,3 +136,9 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] Lesson 28 · Retain trip history and test the starter after a power cycle. Checked content, TypeScript, Vitest and browser layouts at 1280 × 840 and 1500 × 1000.
 - [x] Lesson 29 · Commission the lift station through storm and signal loss. Checked content, TypeScript, Vitest and browser layouts at 1280 × 840 and 1500 × 1000.
 - [x] Lesson 30 · Diagnose and restore three faults on the live lift station. Checked content, TypeScript, Vitest and browser layouts at 1280 × 840 and 1500 × 1000.
+
+## Stage 1 completion
+
+- [x] 30 lessons, 200 cards and all 14 original lesson IDs. Lessons 9–30 each have their own commit. The course map and Stage 2 dependency review are in docs/stage1-rebuild.md.
+- [x] Tested expanded quiz feedback and stepped through the animations at 1280 × 840. Rechecked the seven paired product and wiring views at 1280 × 840 and 1500 × 1000. Longer code, traces and results scroll inside their panes.
+- [x] The full content check, TypeScript, all 125 tests and production build passed. Vite reported large chunks. The lesson-by-lesson checks used the Stage 1 content filter for lessons 10–30 and the final check covered the entire course.

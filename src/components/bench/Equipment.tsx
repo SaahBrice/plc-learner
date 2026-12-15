@@ -1,6 +1,6 @@
 import type { Model } from '../../../content/stage1/field';
-import {miniPlc} from '../plant/three/parts3d';
-import {coolingFins} from '../plant/three/hardware';
+import { miniPlc } from '../plant/three/parts3d';
+import { coolingFins } from '../plant/three/hardware';
 import { useEffect, useRef, useState } from 'react';
 import * as T from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -52,77 +52,148 @@ function assemble(canvas: HTMLCanvasElement, d: Device | Model, marked: boolean,
     void held;
   };
   // Field equipment shares the same camera, lighting and orbit controls.
-  if(d==='drive'){
- const paint=mat('#256795',.45,.27)
- add(box(21,.62,8,grey,[0,-4.36,0]),cyl(3.47,8,paint,'x',[-5,0,0]),cyl(3.9,1.42,dark,'x',[-9.5,0,0]),box(4,2,4,paint,[-5,4,0]),cyl(.71,7,steel,'x',[1,0,0]),cyl(1.55,2,gold,'x',[1.4,0,0]),cyl(3.8,4,paint,'x',[6.5,0,0]),cyl(1.53,4,steel,'x',[10,0,0]),cyl(1.42,5,paint,'y',[6.5,3.8,0]),cyl(2.31,.67,steel,'y',[6.5,6.1,0]))
- coolingFins(body,[-5,0,0],7.6,3.4,paint)
- for(const x of [-7,-3,6])add(box(1.2,1.3,6,paint,[x,-3.6,0]))
- badge('3~  400 V',-5,0,4,6,1.45)
-}else if(d==='valve'){
- add(box(7,3.3,4,gold,[0,-2.5,0]),cyl(2.8,1.65,gold,'y',[0,-.58,0]),cyl(.95,7,steel,'y',[0,3,0]),box(5.1,4.6,4.6,dark,[0,3.1,0]),box(3.3,3.6,3.3,grey,[4,3.1,0]),cyl(1,2.4,grey,'x',[6.3,3,0]),cyl(.46,4,dark,'x',[9,3,0]))
- for(const sign of [-1,1]){add(cyl(2.12,3,gold,'x',[4*sign,-2.5,0],6),cyl(1.49,.12,dark,'x',[5.53*sign,-2.5,0]));screw(sign*2.35,-2.56,2,.34)}
- badge('24 V DC',0,3.1,2.4,4.7,1.1);badge('→',0,-2.5,2.1,2.5,1.3)
-}else
-if(d==='rack'){
- const rack=miniPlc(body,[1,0,0],['Start','Stop','AUX'],['K2','Lamp'])
- rack.g.scale.setScalar(.51)
- add(box(4,9,5,white,[-10,0,0]))
- badge('24 V',-10,.6,2.6,3,.94)
- for(const s of [-1,1])for(const x of [-11,-10,-9])screw(x,s*3.77,2.55,.29)
- animate=t=>{rack.di.set(0,t>.3);rack.dq.set(0,t>.7)}
-}else
-if(d==='switches'){
- const paint=mat('#296789'),orange=mat('#e78720')
- add(box(4.5,6.6,4,paint,[-6,-1.7,0]),box(4,5.9,.45,grey,[-6,-1.7,2.1]),cyl(1,1.55,dark,'y',[-6,-5.7,0]),box(3.9,2,3.8,steel,[-6,2.55,0]),cyl(.92,1.2,steel,'z',[-6,2.53,2]))
- screw(-6,2.53,2.73);screw(-7.3,.44,2.42,.33);screw(-4.7,-3.85,2.42,.33)
- badge('13   14',-6,-1.7,2.4,3.6,.85)
- const lever=new T.Group();lever.position.set(-6,2.53,2.66);add(lever)
- lever.add(box(.7,4.2,.33,steel,[0,2.1,0]),cyl(1,.8,dark,'z',[0,4,.1]),cyl(.39,1,steel,'z',[0,4,.3]))
- add(cyl(1,10,steel,'y',[6,0,0]),cyl(2.2,1.4,steel,'y',[6,5,0],6),cyl(1.38,.42,dark,'y',[6,-5,0]),cyl(.41,2,dark,'y',[6,6,0]))
- const ring=cyl(2.8,3.45,orange,'y',[6,-3,0]);add(ring)
- animate=t=>{lever.rotation.z=-t*.8;ring.position.y=-3+t*5}
-}else
-if(d==='eyes'){
- add(cyl(1.6,10,steel,'y',[-5,0,0]),cyl(1.65,1.3,mat('#1f77b5'),'y',[-5,5,0]),cyl(.55,2,dark,'y',[-5,-6,0]))
- for(let i=0;i<31;i++)add(cyl(1.68,.125,grey,'y',[-5,i*.28-4.1,0]))
- for(const y of [2,-2])add(cyl(2.4,.84,steel,'y',[-5,y,0],6))
- add(box(5.3,8,4.2,mat('#166291'),[4,0,0]),box(4.5,6.6,.38,dark,[4,0,2.24]),cyl(.77,3,dark,'y',[4,-5,0]))
- for(const y of [-1.4,1.4])add(cyl(1.25,.36,grey,'z',[4,y,2.65]),cyl(1.09,.42,mat('#9f1f29',.15),'z',[4,y,2.75]))
- for(const x of [2,6])screw(x,3.54,2.2,.26)
-}else
-if(d==='level'){
- const blue=mat('#196ab0')
- add(cyl(3.43,4,blue,'z',[-4,2,0]),cyl(3.1,.7,steel,'z',[-4,2,2.2]),cyl(2.74,.65,dark,'z',[-4,2,2.6]),cyl(1.31,5,steel,'y',[-4,-3.6,0]),cyl(2,1.3,steel,'y',[-4,-3,0],6),cyl(.96,3,steel,'x',[0,2,0]),cyl(.51,4,dark,'x',[2,2,0]),box(5.2,10,5,grey,[6,0,0]))
- badge('50.0 %',-4,2,3,4.6,1.73,'#c7d6a5')
- badge('mA',6,2.6,2.6,3,.94)
- for(const x of [4.5,6,7.5])for(const y of [-4,4])screw(x,y,2.55,.45)
- for(let i=0;i<8;i++)add(box(3,.18,.2,dark,[6,1.65-i*.47,2.6]))
- for(let i=0;i<7;i++)add(cyl(1.43,.15,grey,'y',[-4,-4.58-i*.25,0]))
-}else
-if(d==='protection'){
-    rail(22,-3)
-    const blue=mat('#1269a0')
-    for(const x of [-5,5]){
-      const breaker=x<0
-      add(box(8.7,11,5,breaker?white:grey,[x,0,0]),box(8.45,6.6,2,breaker?white:dark,[x,0,3.35]))
-      for(const dx of [-2.7,0,2.7])for(const s of [-1,1]){
-        screw(x+dx,4.36*s,2.55,.65)
-        add(box(1.7,.32,2,dark,[x+dx,5.45*s,.6]))
-      }
-      badge(breaker?'3P  •  C16':'4 – 6 A',x,2.46,4.42,7,.94)
-      if(breaker){
-        for(const dx of [-2.7,0,2.7])add(box(1.7,3.4,.4,grey,[x+dx,-.25,4.4]))
-        const bar=box(7.7,1.15,1.7,blue,[x,.4,5.12]);add(bar)
-        badge('I    /    O',x,-2.61,4.42,5,.85)
-        animate=t=>{bar.position.y=.54-t*1.72}
-      }else{
-        add(cyl(1.45,.46,white,'z',[3,0,4.55]),box(1.6,.18,.1,dark,[3,0,4.81]),cyl(.68,.65,blue,'z',[7.6,.58,4.56]),box(1.54,.8,.67,mat('#cb392a'),[7.6,-1.2,4.55]))
-        for(const dx of [-1,1])screw(5+dx,-2.46,4.47,.38)
-        if(marked)badge('95   96',5,-3.39,4.54,3.42,.74)
+  if (d === 'drive') {
+    const paint = mat('#256795', 0.45, 0.27);
+    add(
+      box(21, 0.62, 8, grey, [0, -4.36, 0]),
+      cyl(3.47, 8, paint, 'x', [-5, 0, 0]),
+      cyl(3.9, 1.42, dark, 'x', [-9.5, 0, 0]),
+      box(4, 2, 4, paint, [-5, 4, 0]),
+      cyl(0.71, 7, steel, 'x', [1, 0, 0]),
+      cyl(1.55, 2, gold, 'x', [1.4, 0, 0]),
+      cyl(3.8, 4, paint, 'x', [6.5, 0, 0]),
+      cyl(1.53, 4, steel, 'x', [10, 0, 0]),
+      cyl(1.42, 5, paint, 'y', [6.5, 3.8, 0]),
+      cyl(2.31, 0.67, steel, 'y', [6.5, 6.1, 0]),
+    );
+    coolingFins(body, [-5, 0, 0], 7.6, 3.4, paint);
+    for (const x of [-7, -3, 6]) add(box(1.2, 1.3, 6, paint, [x, -3.6, 0]));
+    badge(marked ? 'M1   3~  400 V' : '3~  400 V', -5, 0, 4, 6, 1.45);
+  } else if (d === 'valve') {
+    add(
+      box(7, 3.3, 4, gold, [0, -2.5, 0]),
+      cyl(2.8, 1.65, gold, 'y', [0, -0.58, 0]),
+      cyl(0.95, 7, steel, 'y', [0, 3, 0]),
+      box(5.1, 4.6, 4.6, dark, [0, 3.1, 0]),
+      box(3.3, 3.6, 3.3, grey, [4, 3.1, 0]),
+      cyl(1, 2.4, grey, 'x', [6.3, 3, 0]),
+      cyl(0.46, 4, dark, 'x', [9, 3, 0]),
+    );
+    for (const sign of [-1, 1]) {
+      add(cyl(2.12, 3, gold, 'x', [4 * sign, -2.5, 0], 6), cyl(1.49, 0.12, dark, 'x', [5.53 * sign, -2.5, 0]));
+      screw(sign * 2.35, -2.56, 2, 0.34);
+    }
+    badge(marked ? 'Y1   1   2' : '24 V DC', 0, 3.1, 2.4, 4.7, 1.1);
+    badge('→', 0, -2.5, 2.1, 2.5, 1.3);
+  } else if (d === 'rack') {
+    const rack = miniPlc(body, [1, 0, 0], ['Start', 'Stop', 'AUX'], ['K2', 'Lamp']);
+    rack.g.scale.setScalar(0.51);
+    add(box(4, 9, 5, white, [-10, 0, 0]));
+    badge('24 V', -10, 0.6, 2.6, 3, 0.94);
+    for (const s of [-1, 1]) for (const x of [-11, -10, -9]) screw(x, s * 3.77, 2.55, 0.29);
+    animate = (t, _, inputOnly) => {
+      rack.di.set(0, inputOnly || t > 0.3);
+      rack.dq.set(0, t > 0.7);
+    };
+  } else if (d === 'switches') {
+    const paint = mat('#296789'),
+      orange = mat('#e78720');
+    add(
+      box(4.5, 6.6, 4, paint, [-6, -1.7, 0]),
+      box(4, 5.9, 0.45, grey, [-6, -1.7, 2.1]),
+      cyl(1, 1.55, dark, 'y', [-6, -5.7, 0]),
+      box(3.9, 2, 3.8, steel, [-6, 2.55, 0]),
+      cyl(0.92, 1.2, steel, 'z', [-6, 2.53, 2]),
+    );
+    screw(-6, 2.53, 2.73);
+    screw(-7.3, 0.44, 2.42, 0.33);
+    screw(-4.7, -3.85, 2.42, 0.33);
+    badge(marked ? '13   14' : 'NO', -6, -1.7, 2.4, 3.6, 0.85);
+    const lever = new T.Group();
+    lever.position.set(-6, 2.53, 2.66);
+    add(lever);
+    lever.add(
+      box(0.7, 4.2, 0.33, steel, [0, 2.1, 0]),
+      cyl(1, 0.8, dark, 'z', [0, 4, 0.1]),
+      cyl(0.39, 1, steel, 'z', [0, 4, 0.3]),
+    );
+    add(
+      cyl(1, 10, steel, 'y', [6, 0, 0]),
+      cyl(2.2, 1.4, steel, 'y', [6, 5, 0], 6),
+      cyl(1.38, 0.42, dark, 'y', [6, -5, 0]),
+      cyl(0.41, 2, dark, 'y', [6, 6, 0]),
+    );
+    const ring = cyl(2.8, 3.45, orange, 'y', [6, -3, 0]);
+    add(ring);
+    animate = (t) => {
+      lever.rotation.z = -t * 0.8;
+      ring.position.y = -3 + t * 5;
+    };
+  } else if (d === 'eyes') {
+    add(
+      cyl(1.6, 10, steel, 'y', [-5, 0, 0]),
+      cyl(1.65, 1.3, mat('#1f77b5'), 'y', [-5, 5, 0]),
+      cyl(0.55, 2, dark, 'y', [-5, -6, 0]),
+    );
+    for (let i = 0; i < 31; i++) add(cyl(1.68, 0.125, grey, 'y', [-5, i * 0.28 - 4.1, 0]));
+    for (const y of [2, -2]) add(cyl(2.4, 0.84, steel, 'y', [-5, y, 0], 6));
+    add(
+      box(5.3, 8, 4.2, mat('#166291'), [4, 0, 0]),
+      box(4.5, 6.6, 0.38, dark, [4, 0, 2.24]),
+      cyl(0.77, 3, dark, 'y', [4, -5, 0]),
+    );
+    for (const y of [-1.4, 1.4])
+      add(cyl(1.25, 0.36, grey, 'z', [4, y, 2.65]), cyl(1.09, 0.42, mat('#9f1f29', 0.15), 'z', [4, y, 2.75]));
+    for (const x of [2, 6]) screw(x, 3.54, 2.2, 0.26);
+  } else if (d === 'level') {
+    const blue = mat('#196ab0');
+    add(
+      cyl(3.43, 4, blue, 'z', [-4, 2, 0]),
+      cyl(3.1, 0.7, steel, 'z', [-4, 2, 2.2]),
+      cyl(2.74, 0.65, dark, 'z', [-4, 2, 2.6]),
+      cyl(1.31, 5, steel, 'y', [-4, -3.6, 0]),
+      cyl(2, 1.3, steel, 'y', [-4, -3, 0], 6),
+      cyl(0.96, 3, steel, 'x', [0, 2, 0]),
+      cyl(0.51, 4, dark, 'x', [2, 2, 0]),
+      box(5.2, 10, 5, grey, [6, 0, 0]),
+    );
+    badge(marked ? 'LT1' : '50.0 %', -4, 2, 3, 4.6, 1.73, '#c7d6a5');
+    badge('mA', 6, 2.6, 2.6, 3, 0.94);
+    for (const x of [4.5, 6, 7.5]) for (const y of [-4, 4]) screw(x, y, 2.55, 0.45);
+    for (let i = 0; i < 8; i++) add(box(3, 0.18, 0.2, dark, [6, 1.65 - i * 0.47, 2.6]));
+    for (let i = 0; i < 7; i++) add(cyl(1.43, 0.15, grey, 'y', [-4, -4.58 - i * 0.25, 0]));
+  } else if (d === 'protection') {
+    rail(22, -3);
+    const blue = mat('#1269a0');
+    for (const x of [-5, 5]) {
+      const breaker = x < 0;
+      add(box(8.7, 11, 5, breaker ? white : grey, [x, 0, 0]), box(8.45, 6.6, 2, breaker ? white : dark, [x, 0, 3.35]));
+      for (const dx of [-2.7, 0, 2.7])
+        for (const s of [-1, 1]) {
+          screw(x + dx, 4.36 * s, 2.55, 0.65);
+          add(box(1.7, 0.32, 2, dark, [x + dx, 5.45 * s, 0.6]));
+        }
+      badge(breaker ? '3P  •  C16' : marked ? 'F2   4 – 6 A' : '4 – 6 A', x, 2.46, 4.42, 7, 0.94);
+      if (breaker) {
+        for (const dx of [-2.7, 0, 2.7]) add(box(1.7, 3.4, 0.4, grey, [x + dx, -0.25, 4.4]));
+        const bar = box(7.7, 1.15, 1.7, blue, [x, 0.4, 5.12]);
+        add(bar);
+        badge(marked ? 'Q1    I / O' : 'I    /    O', x, -2.61, 4.42, 5, 0.85);
+        animate = (t) => {
+          bar.position.y = 0.54 - t * 1.72;
+        };
+      } else {
+        add(
+          cyl(1.45, 0.46, white, 'z', [3, 0, 4.55]),
+          box(1.6, 0.18, 0.1, dark, [3, 0, 4.81]),
+          cyl(0.68, 0.65, blue, 'z', [7.6, 0.58, 4.56]),
+          box(1.54, 0.8, 0.67, mat('#cb392a'), [7.6, -1.2, 4.55]),
+        );
+        for (const dx of [-1, 1]) screw(5 + dx, -2.46, 4.47, 0.38);
+        if (marked) badge('95   96', 5, -3.39, 4.54, 3.42, 0.74);
       }
     }
-  } else
-  if (d === 'panel' || d === 'stop') {
+  } else if (d === 'panel' || d === 'stop') {
     const stop = d === 'stop',
       x = stop ? 0 : -4;
     add(box(stop ? 11 : 17, 11, 0.48, white, [0, 0, -0.8]));
