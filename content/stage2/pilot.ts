@@ -33,6 +33,21 @@ lab('cells','[S2] (H1)','S1 S2 H1',`The packer is still reaching for S2. Click t
 
 Now replace the coil yourself. Can you get H1 to follow S1 again?`)
 ]),
+lesson(2,'Give the second table a button',[
+read('Would a gap pass the call?',`A second table has arrived. Both packers need to call the driver, and you’ll want some space on the rung to try out their buttons.
+
+**+ Col** adds a column at the right. **− Col** takes the last one off again once it’s empty. If you leave a blank cell between the switch and the lamp, you’ve left a gap.
+
+Select the gap and press **W**. That short piece of wire carries the result across the cell. It asks nothing of the packer. You can replace it with a contact when the button arrives.`),
+lab('paths','[S3] [PB1] (H1)','S3 PB1 PB2 H1',`Click PB1 and choose **+ Row**. In the cell below PB1, put a contact called PB2. Press **B** to join its left edge to the row above. Press **E** to join the right edge. Press either key again to remove that join. **− Row** removes an empty row.
+
+Turn S3 on and run it. Click the PB2 label below the panel to keep the button down. Click again to let go.`),
+quiz('PB2 has a line up to PB1 on its left. Its right side ends in space. Which key connects that side to the lamp path?',['B','W','E'],2,'With PB2 selected, E takes the result back up to the wire feeding H1. W would replace the button with wire.'),
+lab('paths','[S3] --- (H1)','S3 PB1 PB2 H1',`Turn S3 on. The driver sees a call before either packer has touched a button. Can you see why?
+
+Replace the wire with PB1. Build the lower path for PB2 and try each button alone. With S3 on and both fingers off, H1 should be dark.`)
+]),
+
 // next lesson
 ]
 export const pilot:Substage[]=[

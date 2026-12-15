@@ -150,3 +150,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] Outline approved. Grouped substages under a module heading, added the Stage 2 prerequisite checker, guided editor and graphics fallback. Pilot uses 3, 2, 3 and 4 lessons. Rewrite every retained word in the Stage 1 voice. After each lesson run the full checks, inspect Playwright screenshots at 1280×840 and 1500×1000, update here, commit and push.
 - [ ] Send pilot screenshots and wait for approval. After approval finish modules 2–10 without further review stops. Check Stage 3 and drills against the final order.
 - [x] 1A.1 Teach contact and coil placement on a working panel. TypeScript, full content check and Vitest passed. Reviewed every card at both sizes. Next, add an alternate call button.
+- [x] 1A.2 Build a parallel call path with the editor. TypeScript, full content check and Vitest passed. Reviewed every card at both sizes. Next, restore the shared service switch.

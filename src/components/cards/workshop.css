@@ -12,3 +12,6 @@
 .workshop .card-program>.md p{margin-bottom:6px}
 .workshop .pv {max-width:480px;margin:auto;width:100%}
 }
+.workshop .ld-val,.workshop .ld-tag {font-size:15px}
+.workshop .pv {container-type:inline-size}
+.workshop .pv-svg text {font-size:22px}
