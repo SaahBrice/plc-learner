@@ -113,6 +113,7 @@ export function Station({ card, onPass }: { card: StationCard; onPass: (solution
         <div>
           <Suspense fallback={<p>Loading model…</p>}>
             <Equipment
+              fallback={<Section device={d} s={s} lit={lit} />}
               route={rail ? choice : undefined}
               device={d}
               marked={drawing}

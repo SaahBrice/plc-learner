@@ -147,5 +147,6 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 
 - [x] Started from main at 2083e92. Audited the registered Stage 2 against Stage 1. Verified 30 lesson IDs, 226 cards, 88 quizzes, 22 graded exercises and the pin lists for all ten function blocks. The handoff listed 27 lessons.
 - [x] Proposed ten modules with 40 grouped substages and 120 short lessons in [docs/stage2-rebuild.md](docs/stage2-rebuild.md). This is an outline only. Existing course code and progress remain unchanged.
-- [ ] Wait for outline approval. Then implement the ordered Stage 2 ledger and checker before writing cards, the grouped map, WebGL notice with usable fallback, and the twelve lessons of module 1. Preserve IDs and review behaviour. Follow the per-lesson checks, screenshots, progress update, commit and push instructions in the outline.
+- [x] Outline approved. Grouped substages under a module heading, added the Stage 2 prerequisite checker, guided editor and graphics fallback. Pilot uses 3, 2, 3 and 4 lessons. Rewrite every retained word in the Stage 1 voice. After each lesson run the full checks, inspect Playwright screenshots at 1280×840 and 1500×1000, update here, commit and push.
 - [ ] Send pilot screenshots and wait for approval. After approval finish modules 2–10 without further review stops. Check Stage 3 and drills against the final order.
+- [x] 1A.1 Teach contact and coil placement on a working panel. TypeScript, full content check and Vitest passed. Reviewed every card at both sizes. Next, add an alternate call button.

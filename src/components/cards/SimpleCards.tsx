@@ -52,6 +52,7 @@ export function ProgramCard({ body, plant, src, show, editable, faults, inject }
       {body && <Markdown>{body}</Markdown>}
       <MiniLab
         plantId={plant}
+        palette={src.lang==='ladder'?src.palette:undefined}
         value={value}
         onChange={editable ? setValue : undefined}
         show={show}

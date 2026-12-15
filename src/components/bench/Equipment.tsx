@@ -1,3 +1,4 @@
+import { GraphicsNotice } from '../GraphicsNotice';
 import type { Model } from '../../../content/stage1/field';
 import { miniPlc } from '../plant/three/parts3d';
 import { coolingFins } from '../plant/three/hardware';
@@ -433,8 +434,10 @@ export default function Equipment({
   active,
   lit,
   held,
+  fallback,
   route = 2,
 }: {
+  fallback: React.ReactNode;
   route?: number;
   device: Device | Model;
   marked: boolean;
@@ -456,7 +459,7 @@ export default function Equipment({
   }, [device, marked, route]);
   useEffect(() => model.current?.set(active, lit, held), [active, lit, held, device, marked, route]);
   return error ? (
-    <p>3D unavailable. Use the sectional view on the next card.</p>
+    <><GraphicsNotice />{fallback}</>
   ) : (
     <div className="button-view">
       <canvas ref={ref} aria-label={device + ' model'} />

@@ -6,7 +6,7 @@ import type { DiagramDef } from '../engine/schematic';
 import type { SchStep } from './schematicSim';
 
 /** A program as lessons write it: ST source, or ladder in the text notation (see engine/ladder/model.ts). */
-export type Src = { lang: 'st'; code: string } | { lang: 'ladder'; text: string; vars?: VarDecl[] };
+export type Src = { lang: 'st'; code: string } | { lang: 'ladder'; text: string; vars?: VarDecl[]; palette?: import('./stage2/pilotLedger').Palette };
 
 export type Card =
   | import('./stage1/field').FieldCard
@@ -65,7 +65,7 @@ export type AnimSpec =
   /** the scan cycle: field devices, input image, program, output image, field outputs */
   | { kind: 'scan'; inputs: string[]; outputs: string[]; steps: ScanStep[] }
   /** a ladder or relay schematic with power flow; each step can change inputs and run scans */
-  | { kind: 'ladder'; src: { text: string; vars?: VarDecl[] }; schematic?: boolean; io?: { name: string; dir: 'in' | 'out' }[]; steps: LadderStep[] }
+  | { kind: 'ladder'; src: { text: string; vars?: VarDecl[]; palette?: import('./stage2/pilotLedger').Palette }; schematic?: boolean; io?: { name: string; dir: 'in' | 'out' }[]; steps: LadderStep[] }
   /** a timing diagram revealed step by step */
   | { kind: 'timing'; signals: TimingSignal[]; duration: number; steps: TimingStep[] }
   /** a two-point scaling line (raw value → engineering value) with a moving operating point */
@@ -192,6 +192,8 @@ export interface Lesson {
   cards: Card[];
 }
 export interface Substage {
+  module?: string;
+  label?: string;
   id: string;
   title: string;
   desc: string;

@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { motion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import { courseLessons, findLesson, visibleStages } from '../../content/course';
@@ -57,11 +58,17 @@ export function Home() {
               const d = subDone(sub);
               const subOpen = isUnlocked(sub.lessons[0]?.id);
               return (
+                <Fragment key={sub.id}>
+                  {sub.module && stage.substages[k-1]?.module!==sub.module && <div className="module-heading">
+                    <h3>{sub.module}</h3>
+                    <span>{stage.substages.filter(s=>s.module===sub.module).reduce((n,s)=>n+subDone(s),0)} / {stage.substages.filter(s=>s.module===sub.module).reduce((n,s)=>n+s.lessons.length,0)} lessons</span>
+                  </div>}
+                  {!sub.module && stage.substages[k-1]?.module && <h3 className="module-heading">Existing Stage 2 lessons</h3>}
                 <motion.div key={sub.id} className={`sub ${subOpen ? '' : 'locked'}`} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: si * 0.1 + k * 0.05 }}>
                   <div className="sub-head">
                     <Ring value={sub.lessons.length ? d / sub.lessons.length : 0} />
                     <div>
-                      <div className="sub-no">{sub.id.replace('s', '').replace('.', ' · ')}</div>
+                      <div className="sub-no">{sub.label ?? sub.id.replace('s', '').replace('.', ' · ')}</div>
                       <h3>{sub.title}</h3>
                       <p>{sub.desc}</p>
                     </div>
@@ -84,6 +91,7 @@ export function Home() {
                     })}
                   </div>
                 </motion.div>
+                </Fragment>
               );
             })}
           </div>

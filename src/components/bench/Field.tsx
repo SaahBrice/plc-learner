@@ -956,6 +956,7 @@ function Demonstration({ card, onPass }: { card: FieldCard; onPass: (sol: boolea
           {model && mode === 0 ? (
             <Suspense fallback="Loading model">
               <Equipment
+                fallback={<svg viewBox="0 0 530 416">{picture(card, v, change)}</svg>}
                 device={scene as Model}
                 marked={false}
                 active={scene === 'protection' ? v === 2 : v === 1}
@@ -984,6 +985,7 @@ function Demonstration({ card, onPass }: { card: FieldCard; onPass: (sol: boolea
           {model && mode === 2 && !goal && (
             <Suspense fallback="Loading model">
               <Equipment
+                fallback={<svg viewBox="0 0 530 416">{picture(card, v, change)}</svg>}
                 device={scene as Model}
                 marked
                 active={scene === 'protection' ? v === 2 : v === 1}

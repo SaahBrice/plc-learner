@@ -168,4 +168,5 @@ export function prerequisites(lessons: Lesson[], fail: (where: string, msg: stri
       introduces.forEach((x) => known.add(x));
     });
   }
+  return known;
 }

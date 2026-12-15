@@ -1,5 +1,6 @@
 import {answers,checkStation,setups} from '../content/station';
 import { firstFailure, jobs } from '../content/bench';
+import { checkPilot } from './pilotPrerequisites';
 import { prerequisites } from './prerequisites';
 // Validates all lessons: structure, unique ids and quiz sanity; every program, predict quiz and
 // animation compiles and runs; every exercise's solution passes and its starter does not.
@@ -27,7 +28,8 @@ const fail = (where: string, msg: string) => {
   console.log(`  ✗ ${where}: ${msg}`);
 };
 
-prerequisites(allLessons.filter(l => l.id.startsWith("s1.") || l.concepts), fail);
+const foundations=prerequisites(allLessons.filter(l => l.id.startsWith("s1.")), fail);
+checkPilot(course.flatMap(s=>s.substages).filter(s=>s.module).flatMap(s=>s.lessons), foundations, fail);
 const ids = new Set<string>();
 const seen = (id: string, where: string) => {
   if (ids.has(id)) fail(where, `duplicate id ${id}`);
@@ -156,7 +158,7 @@ for (const stage of course)
     seen(sub.id, sub.id);
     for (const l of sub.lessons) {
       seen(l.id, l.id);
-      if (!l.id.startsWith((stage.id === 's1' ? stage.id : sub.id) + '.')) fail(l.id, `lesson id should start with ${sub.id}.`);
+      if (!l.id.startsWith((stage.id === 's1' || sub.module ? stage.id : sub.id) + '.')) fail(l.id, `lesson id should start with ${sub.id}.`);
     }
   }
 

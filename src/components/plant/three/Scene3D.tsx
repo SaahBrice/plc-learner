@@ -1,3 +1,4 @@
+import { GraphicsNotice } from '../../GraphicsNotice';
 // Hosts a three.js plant scene: renderer, camera with gentle orbit, callout labels, camera presets,
 // press-and-hold on 3D push buttons, and a render loop that reads the live plant every frame.
 import { useEffect, useReducer, useRef, useState } from 'react';
@@ -194,7 +195,7 @@ export function Scene3D({ plant, onOperate, build, fallback }: PlantViewProps & 
     };
   }, [build]);
 
-  if (failed) return fallback;
+  if (failed) return <><GraphicsNotice />{fallback}<div className="p3-bar" /></>;
   return (
     <div className="p3">
       <div className="p3-stage" ref={host} title="Drag to turn the view. Press the push buttons and the blue reset on F2." />

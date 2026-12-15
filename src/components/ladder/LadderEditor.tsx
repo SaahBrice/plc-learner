@@ -1,3 +1,4 @@
+import type { Palette } from '../../../content/stage2/pilotLedger';
 import { cue } from '../../lib/audio/sound';
 // Grid ladder editor in the style of CODESYS / OpenPLC: select a cell, then pick an element from the
 // palette or press its key; edit the element's tag in the properties bar. Online mode animates power flow.
@@ -40,6 +41,7 @@ export interface LadderLive {
 }
 
 interface Props {
+  palette?: Palette;
   value: LadderSource;
   onChange?: (v: LadderSource) => void;
   globals: TagInfo[];
@@ -49,7 +51,11 @@ interface Props {
   warnings?: LadderWarning[];
 }
 
-export function LadderEditor({ value, onChange, globals, live, readOnly, error, warnings = [] }: Props) {
+export function LadderEditor({ palette, value, onChange, globals, live, readOnly, error, warnings = [] }: Props) {
+  const paths = !palette || palette!=='cells';
+  const rungs = !palette || palette==='rungs';
+  const inverse = rungs || palette==='inverse'||palette==='break';
+  const available=TEMPLATES.filter(t=>!palette || ['no','coil'].includes(t.id) || (paths&&t.id==='wire') || (inverse&&t.id==='nc'));
   const editable = !readOnly && !!onChange;
   const [sel, setSel] = useState<Sel | null>(editable ? { rung: 0, r: 0, c: 0 } : null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -128,6 +134,7 @@ export function LadderEditor({ value, onChange, globals, live, readOnly, error, 
     if ((e.target as HTMLElement).tagName === 'INPUT' || (e.target as HTMLElement).tagName === 'SELECT') return;
     const rung = value.rungs[sel.rung];
     const key = e.key.toLowerCase();
+    if (palette&&!rungs&&(e.ctrlKey||e.metaKey)) return;
     if ((e.ctrlKey || e.metaKey) && key === 'z') {
       e.preventDefault();
       e.shiftKey ? doRedo() : doUndo();
@@ -169,9 +176,9 @@ export function LadderEditor({ value, onChange, globals, live, readOnly, error, 
       (rootRef.current?.querySelector('.ld-props input') as HTMLInputElement | null)?.focus();
       return;
     }
-    if (key === 'b') return commit(...unpack(toggleLink(value, sel, 'left')));
-    if (key === 'e') return commit(...unpack(toggleLink(value, sel, 'right')));
-    const t = TEMPLATES.find((x) => x.key === key);
+    if (paths && key === 'b') return commit(...unpack(toggleLink(value, sel, 'left')));
+    if (paths && key === 'e') return commit(...unpack(toggleLink(value, sel, 'right')));
+    const t = available.find((x) => x.key === key);
     if (t) {
       e.preventDefault();
       const res = place(value, sel, t.make());
@@ -194,7 +201,7 @@ export function LadderEditor({ value, onChange, globals, live, readOnly, error, 
       {editable && (
         <div className="ld-toolbar">
           <div className="ld-group">
-            {TEMPLATES.map((t) => (
+            {available.map((t) => (
               <button key={t.id} className="ld-tool" title={`${t.title}  [${t.key.toUpperCase()}]`} onClick={() => put(t.make())} disabled={!sel}>
                 <span className="ld-tool-sym">{t.label}</span>
                 <span className="ld-tool-key">{t.key.toUpperCase()}</span>
@@ -202,7 +209,7 @@ export function LadderEditor({ value, onChange, globals, live, readOnly, error, 
             ))}
           </div>
           <div className="ld-group">
-            <button className="ld-tool" title="Branch start: link the left edge of this cell to the row above  [B]" onClick={() => sel && commit(...unpack(toggleLink(value, sel, 'left')))} disabled={!sel}>
+            {paths && <><button className="ld-tool" title="Branch start: link the left edge of this cell to the row above  [B]" onClick={() => sel && commit(...unpack(toggleLink(value, sel, 'left')))} disabled={!sel}>
               <span className="ld-tool-sym">┌ ↑</span>
               <span className="ld-tool-key">B</span>
             </button>
@@ -210,12 +217,12 @@ export function LadderEditor({ value, onChange, globals, live, readOnly, error, 
               <span className="ld-tool-sym">↑ ┐</span>
               <span className="ld-tool-key">E</span>
             </button>
-            <button className="ld-tool" title="Clear the selected cell  [Del]" onClick={() => put(null)} disabled={!sel}>
+            </>}<button className="ld-tool" title="Clear the selected cell  [Del]" onClick={() => put(null)} disabled={!sel}>
               <span className="ld-tool-sym">✕</span>
               <span className="ld-tool-key">Del</span>
             </button>
           </div>
-          <div className="ld-group">
+          {paths && <div className="ld-group">
             <button className="ld-mini" onClick={() => sel && commit(insertRow(value, sel))} disabled={!sel} title="Add a row below the selected row (for a parallel branch)">
               + Row
             </button>
@@ -228,8 +235,8 @@ export function LadderEditor({ value, onChange, globals, live, readOnly, error, 
             <button className="ld-mini" onClick={() => sel && commit(...unpack(setCols(value, sel.rung, value.rungs[sel.rung].cols - 1)))} disabled={!sel}>
               − Col
             </button>
-          </div>
-          <div className="ld-group">
+          </div>}
+          {rungs && <div className="ld-group">
             <button
               className="ld-mini"
               onClick={() => {
@@ -269,7 +276,7 @@ export function LadderEditor({ value, onChange, globals, live, readOnly, error, 
             <button className="ld-mini" onClick={doRedo} disabled={!redo.current.length} title="Redo  [Ctrl+Y]">
               ↷
             </button>
-          </div>
+          </div>}
         </div>
       )}
 
@@ -278,7 +285,7 @@ export function LadderEditor({ value, onChange, globals, live, readOnly, error, 
           <span className="ld-props-where">
             Rung {sel.rung + 1} · row {sel.r + 1} · col {sel.c + 1}
           </span>
-          <CellProps cell={selCell} onPatch={updateSel} onReplace={put} />
+          <CellProps palette={palette} cell={selCell} onPatch={updateSel} onReplace={put} />
         </div>
       )}
       {msg && <div className="ld-msg">{msg}</div>}
@@ -288,7 +295,7 @@ export function LadderEditor({ value, onChange, globals, live, readOnly, error, 
           <div key={ri} className={`ld-rung ${live?.activeRung === ri ? 'active' : ''} ${sel?.rung === ri ? 'focus' : ''}`}>
             <div className="ld-rung-head">
               <span className="ld-rung-no">{ri + 1}</span>
-              {editable ? (
+              {editable && rungs ? (
                 <input className="ld-comment" placeholder="Rung comment: what does this rung do?" value={rung.comment ?? ''} onChange={(e) => onChange?.(setComment(value, ri, e.target.value))} />
               ) : (
                 rung.comment && <span className="ld-comment-ro">{rung.comment}</span>
@@ -320,7 +327,7 @@ export function LadderEditor({ value, onChange, globals, live, readOnly, error, 
 
 const unpack = (r: { prog: LadderSource; error?: string }): [LadderSource, string | undefined] => [r.prog, r.error];
 
-function CellProps({ cell, onPatch, onReplace }: { cell?: Cell; onPatch: (p: Partial<Cell>) => void; onReplace: (c: Cell | null) => void }) {
+function CellProps({ palette, cell, onPatch, onReplace }: { palette?: Palette; cell?: Cell; onPatch: (p: Partial<Cell>) => void; onReplace: (c: Cell | null) => void }) {
   if (!cell) return <span className="ld-props-hint">Empty cell. Pick an element above, or press its key.</span>;
   const tagInput = (value: string, onVal: (v: string) => void, placeholder: string, width = 150) => (
     <input list="ld-tags" className="ld-input" style={{ width }} value={value} placeholder={placeholder} spellCheck={false} onChange={(e) => onVal(e.target.value.trim())} />
@@ -333,9 +340,9 @@ function CellProps({ cell, onPatch, onReplace }: { cell?: Cell; onPatch: (p: Par
         <>
           <select className="ld-input" value={cell.kind} onChange={(e) => onPatch({ kind: e.target.value as ContactKind })}>
             <option value="NO">Normally open ┤ ├</option>
-            <option value="NC">Normally closed ┤/├</option>
-            <option value="P">Rising edge ┤P├</option>
-            <option value="N">Falling edge ┤N├</option>
+            {palette!=='cells'&&palette!=='paths'&&palette!=='sample'&&<option value="NC">Normally closed ┤/├</option>}
+            {!palette && <><option value="P">Rising edge ┤P├</option>
+            <option value="N">Falling edge ┤N├</option></>}
           </select>
           {tagInput(cell.tag, (v) => onPatch({ tag: v }), 'BOOL tag, e.g. START')}
         </>
@@ -345,11 +352,11 @@ function CellProps({ cell, onPatch, onReplace }: { cell?: Cell; onPatch: (p: Par
         <>
           <select className="ld-input" value={cell.kind} onChange={(e) => onPatch({ kind: e.target.value as CoilKind })}>
             <option value="normal">Coil ( )</option>
-            <option value="negated">Negated coil (/)</option>
+            {!palette && <><option value="negated">Negated coil (/)</option>
             <option value="set">Set coil (S)</option>
             <option value="reset">Reset coil (R)</option>
             <option value="P">Pulse on rising power (P)</option>
-            <option value="N">Pulse on falling power (N)</option>
+            <option value="N">Pulse on falling power (N)</option></>}
           </select>
           {tagInput(cell.tag, (v) => onPatch({ tag: v }), 'BOOL output, e.g. MOTOR')}
         </>

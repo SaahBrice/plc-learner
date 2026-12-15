@@ -1,3 +1,4 @@
+import { GraphicsNotice } from '../GraphicsNotice';
 import { useEffect, useRef, useState } from 'react';
 import type { Wiring } from '../../../content/bench';
 import { buttonModel } from './buttonModel';
@@ -31,7 +32,7 @@ export default function ButtonView({
   useEffect(() => model.current?.wire(wiring), [door, cut, numbered, wiring]);
   if (failed)
     return (
-      <svg viewBox="0 0 420 200" aria-label="Side section of push button">
+      <><GraphicsNotice /><svg viewBox="0 0 420 200" aria-label="Side section of push button">
         <rect x="51" y="12" width="36" height="176" rx="8" fill="#222" />
         <path d="M88 100 H150" stroke="#aaa" strokeWidth="70" />
         <rect x={down ? 32 : 12} y="35" width="50" height="130" rx="9" fill="#008552" />
@@ -48,7 +49,7 @@ export default function ButtonView({
             )}
           </g>
         ))}
-      </svg>
+      </svg></>
     );
   return (
     <div className="button-view">

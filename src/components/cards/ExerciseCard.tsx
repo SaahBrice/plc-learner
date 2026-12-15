@@ -77,6 +77,7 @@ export function ExerciseCard({ id, exercise, onResult }: { id: string; exercise:
       <MiniLab
         key={labKey}
         plantId={exercise.plant}
+        palette={exercise.starter.lang==='ladder'?exercise.starter.palette:undefined}
         value={prog}
         onChange={(p) => {
           setProg(p);

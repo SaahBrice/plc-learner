@@ -1,0 +1,14 @@
+.work-panel {font-size:15px;display:grid;gap:6px}
+.work-signals>div,.work-lamps,.module-heading {display:flex;align-items:center;gap:6px;padding:2px}
+.work-lamps {flex-wrap:wrap}
+.work-panel button,.work-lamps span {background:var(--panel);color:inherit;border:1px solid var(--line);border-radius:6px;font-size:15px;padding:4px 9px}
+.work-signals>div>:first-child{flex:1}
+.work-signals span{width:53px;text-align:center}
+.work-panel .lit,.work-panel button[aria-pressed=true]{background:#087550;color:white;border-radius:6px}
+.module-heading {justify-content:space-between;grid-column:1/-1;margin:20px 0 10px}
+.workshop .ld :is(button,input,select,span,.ld-tag),.workshop .minilab :is(button,span){font-size:15px}
+@media(min-width:1100px){
+.workshop .minilab-grid{grid-template-columns:minmax(0,1.42fr) minmax(0,1fr)}
+.workshop .card-program>.md p{margin-bottom:6px}
+.workshop .pv {max-width:480px;margin:auto;width:100%}
+}

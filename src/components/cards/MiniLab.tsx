@@ -1,4 +1,6 @@
 // A compact lab for lesson cards: program (ladder or ST) beside the plant, with run controls and a timing diagram.
+import { WorkshopPanel } from './WorkshopPanel';
+import type { Palette } from '../../../content/stage2/pilotLedger';
 import { useMemo, useState, type ReactNode } from 'react';
 import type { CompiledLadder } from '../../../engine/ladder/compile';
 import type { ProgramSource } from '../../../engine/program';
@@ -13,6 +15,7 @@ import { TimingDiagram } from '../timing/TimingDiagram';
 
 interface Props {
   plantId: string;
+  palette?: Palette;
   value: ProgramSource;
   onChange?: (v: ProgramSource) => void;
   show?: string[];
@@ -23,17 +26,17 @@ interface Props {
   inject?: Record<string, boolean>;
 }
 
-export function MiniLab({ plantId, value, onChange, show, faults, actions, inject }: Props) {
+export function MiniLab({ palette, plantId, value, onChange, show, faults, actions, inject }: Props) {
   const plantDef = PLANTS[plantId];
   const compiled = useCompiled(value, plantDef, onChange ? 350 : 0);
   const record = useMemo(() => (show ?? []).filter((s) => !plantDef.io.some((p) => p.name === s)), [show, plantDef]);
   const sim = useSim(compiled.program, plantDef, { windowMs: 15000, record, inject });
   const rt = sim.rt;
-  const [showTiming, setShowTiming] = useState(() => !location.pathname.includes("/lesson/s1."));
+  const [showTiming, setShowTiming] = useState(() => !palette && !location.pathname.includes("/lesson/s1."));
   const globals = plantDef.io.map((p) => ({ name: p.name, type: p.type, dir: p.dir, address: p.address, desc: p.desc }));
   const signals = show ?? plantDef.io.map((p) => p.name);
   // read-only code with long lines would be clipped beside the plant: put the plant underneath
-  const stacked = !!plantDef.diagram || (!onChange && value.lang === 'st' && Math.max(...value.code.split('\n').map((l) => l.length)) > 52);
+  const stacked = !palette && ( !!plantDef.diagram || (!onChange && value.lang === 'st' && Math.max(...value.code.split('\n').map((l) => l.length)) > 52));
   const live =
     value.lang === 'ladder' && rt && compiled.program?.lang === 'ladder' && !compiled.stale
       ? { traces: (compiled.program as CompiledLadder).lastTrace, read: (r: string) => rt.read(r) }
@@ -41,11 +44,12 @@ export function MiniLab({ plantId, value, onChange, show, faults, actions, injec
 
   return (
     <div className="minilab">
-      <div className={`minilab-grid ${stacked ? 'stacked' : ''} ${plantDef.diagram ? 'wired' : ''}`}>
+      <div className={`minilab-grid ${stacked ? 'stacked' : ''} ${!palette && plantDef.diagram ? 'wired' : ''}`}>
         <div className="minilab-prog">
           {value.lang === 'ladder' ? (
             <LadderEditor
               value={value.ladder}
+              palette={palette}
               onChange={onChange ? (l) => onChange({ lang: 'ladder', ladder: l }) : undefined}
               readOnly={!onChange}
               globals={globals}
@@ -73,8 +77,8 @@ export function MiniLab({ plantId, value, onChange, show, faults, actions, injec
           {rt?.fault && <div className="minilab-error">PLC stopped: {rt.fault.message}</div>}
         </div>
         <div className="minilab-plant">
-          <PlantView plant={sim.plant} onOperate={sim.operate} />
-          {faults && <FaultPanel plant={sim.plant} onFault={sim.setFault} />}
+          {palette ? <WorkshopPanel sim={sim} names={signals} palette={palette} /> : <PlantView plant={sim.plant} onOperate={sim.operate} />}
+          {!palette && faults && <FaultPanel plant={sim.plant} onFault={sim.setFault} />}
         </div>
       </div>
       <div className="minilab-bar">
