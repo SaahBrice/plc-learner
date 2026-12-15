@@ -11,6 +11,14 @@ export function WorkshopPanel({sim,names,palette}:{sim:Sim;names:string[];palett
  const inputs=names.filter(n=>n in field)
  return <div className="work-panel">
  {panel&&<PlantView plant={plant} onOperate={sim.operate}/>}
+ {inputs.includes('PB3')&&<div className="work-contact">
+ <strong>PB3 · NC</strong>
+ <svg viewBox="0 0 170 46" width="154" aria-label={plant.operator.PB3?'Contact open':'Contact closed'}>
+ <path stroke="currentColor" fill="none" strokeWidth="2.5" d={`M0 30H52 M88 30H120 ${faults.pb3WireBreak?'M142 30':''} H170`} />
+ <text x="24" y="20" fontSize="17" fill="currentColor">21</text><text x="104" y="20" fontSize="17" fill="currentColor">22</text>
+ </svg>
+ <span className={field.PB3?'led active':'led'}>LED</span>
+ </div>}
  <div className="work-signals">
  {sample&&<div><strong>Input</strong><span>Field</span><span>Copy</span></div>}
  {inputs.map(n=>{

@@ -23,3 +23,9 @@
  .workshop .pv-svg .pv-sub {display:none}
  .workshop .pv-svg .pv-label {transform:translateY(9px)}
 }
+.work-contact {display:flex;align-items:center;justify-content:center;gap:6px}
+.work-contact .led:before {content:'';display:inline-block;width:13px;height:13px;background:#627588;border-radius:50%;margin-right:5px}
+.work-contact .active:before {background:#0ec773;box-shadow:0 0 7px #0ec773}
+.work-panel:has(.work-contact) .pv {max-width:356px}
+.workshop .card-program .minilab-plant {max-height:calc(100dvh - 322px)}
+.workshop .work-signals button {padding-block:3px}

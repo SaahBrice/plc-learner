@@ -95,6 +95,19 @@ quiz('You deleted a wire but the short upright line on its right stayed behind. 
 quiz('You move S3 from just before the fork to just after the paths meet. What changes for the packers?',['Only PB1 can call','Both must press together','Neither notices a change'],2,'Both paths still pass through S3. With the desk open, either button works.')
 ]),
 
+lesson(6,'Why the input is on with nobody there',[
+{type:'bench',view:'symbol',title:'Which pair would you wire to Stop?',body:`Turn the button round and find 21 and 22. Leave your finger off the cap. There’s already a way through that lower block.
+
+Press the cap. The same movement that closes 13–14 opens 21–22. On the training panel it’s the lower pair we’ve wired to the red button, PB3. Let’s see what arrives at the PLC.`},
+lab('sample','[PB3] (H1)','PB3 H1',`Look at the little input LED beside PB3. With the button released, 24 V reaches the input. That 1 is our **healthy signal**. It tells us the Stop path is closed.
+
+Click Step. The two plain bars ask whether PB3 reads 1, so H1 lights. Press PB3 once below the panel and look at the LED before you step again.`),
+quiz('The operator has just pushed Stop. The LED is dark but Copy still reads 1. What could explain both readings?',['The button has two NC blocks','The PLC hasn’t sampled the change yet','The wire has put 24 V on the input'],1,'The LED follows the terminal. The program still has the reading it took before the operator pressed Stop.'),
+lab('sample','[S1] [PB1] (H1)','S1 PB1 PB3 H1',`S1 requests the green ready lamp. It should light only if the Stop path is closed. Someone has given the second contact the tag of the green push button.
+
+Correct the tag. Try S1 with both buttons released, then press the red one. Check the LED and H1 together.`)
+]),
+
 // next lesson
 ]
 export const pilot:Substage[]=[
