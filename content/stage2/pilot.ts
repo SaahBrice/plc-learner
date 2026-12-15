@@ -162,6 +162,21 @@ lab('rungs','[S1] (H1)','S1 H1 H4',`Build the driver’s repeater from scratch. 
 Turn S1 on and take one step. Both lamps should light together. Check that they go out together too.`)
 ]),
 
+lesson(10,'The call that disappears',[
+lab('rungs','[PB1] (H1)\n\n[PB2] (H1)','PB1 PB2 H1',`A packer at each table has a rung. Run this version and try PB2 first. Now release it and try PB1 on its own. Look at the green line reaching the top coil. Why is the lamp still dark?
+
+The editor has spotted a **double write**. Two ordinary coils are giving H1 instructions on every scan.`,'panel',true),
+trace('[PB1] (H1)\n\n[PB2] (H1)',[
+[{PB1:false,PB2:false},'Read the two writes in order. With both buttons released each rung puts a zero in the same place.','H1 gets 0, then 0'],
+[{PB1:true},'Follow the first call. The top rung writes 1. The bottom rung has no call, so it writes 0. Only that last value leaves the PLC.','H1 gets 1, then 0. The lamp stays dark.'],
+[{PB1:false,PB2:true},'The other packer calls. This time the last write is a 1. Testing only this button would make the panel look fine.','H1 gets 0, then 1. The lamp lights.']
+]),
+quiz('Would swapping the two rungs fix both buttons?',['Yes, PB1 would go first','Yes, the PLC would keep either 1','No, PB2 would lose its call instead'],2,'Changing the order changes who gets the last word. Even a rung with no call writes a value.'),
+lab('rungs','[PB1] (H1)\n\n[PB2] (H1)','PB1 PB2 H1',`Repair the two-table panel. Remove the second rung and bring the PB2 path into the first one. Give H1 just one coil.
+
+Try a handover. Hold PB1, add PB2, then release PB1. The light should stay on until the last packer lets go.`,'panel',true)
+]),
+
 // next lesson
 ]
 export const pilot:Substage[]=[

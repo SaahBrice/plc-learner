@@ -33,6 +33,16 @@ export function LadderAnim({ text, vars = [], steps, i, schematic, io }: Props) 
   };
   const strip = io ?? data.names.map((n) => ({ name: n, dir: 'in' as const }));
   const step = steps[i];
+  // Read each ordinary coil at its own position in the scan. The shared
+  // value displayed below both coils is already the final output image.
+  const writes = data.rungs.flatMap((rung, k) =>
+    Object.entries(rung.cells).flatMap(([key, cell]) => {
+      if (cell.t !== 'coil' || cell.kind !== 'normal') return [];
+      const [row, col] = key.split(',').map(Number);
+      return [{ k, tag: cell.tag, value: snap.traces[k]?.post[col]?.[row] }];
+    }),
+  );
+  const repeated = writes.filter(w => writes.some(other => other !== w && other.tag === w.tag));
   return (
     <div className={`la ${schematic ? 'schematic' : ''}`}>
       {schematic && (
@@ -48,6 +58,9 @@ export function LadderAnim({ text, vars = [], steps, i, schematic, io }: Props) 
             <div className="ld-scroll">
               <RungView rung={r} live={{ trace: snap.traces[k], read }} hideValues={schematic} />
             </div>
+            {!schematic && repeated.filter(w => w.k === k).map((w, j) => (
+              <span className={`la-chip ${w.value ? 'on' : ''}`} key={j}>Writes {w.tag} = {Number(w.value)}</span>
+            ))}
           </div>
         ))}
       </div>
