@@ -59,7 +59,7 @@ export function Station({ card, onPass }: { card: StationCard; onPass: (solution
     relay = d === 'relay',
     stop = d === 'stop',
     main = d === 'contactor';
-  const [choice, choose] = useState(task ? 0 : panel && !drawing ? 0 : answers[d]);
+  const [choice, choose] = useState(task ? (stop?2:0) : panel && !drawing ? 0 : answers[d]);
   const [s, set] = useState(initial),
     [shown, show] = useState(false),
     [passed, pass] = useState(false),
@@ -132,6 +132,7 @@ export function Station({ card, onPass }: { card: StationCard; onPass: (solution
                       ? 'Pulled in'
                       : 'Released'}
             {drawing || panel ? ' · Lamp ' + (lit ? 'lit' : 'off') : ''}
+            {drawing&&<>{' · S1 '+(s.start?'pressed':'released')}{relay?' · S2 '+(s.stop?'pressed':'released'):''}</>}
           </span>
           <div className="bench-row">
             {panel && <button onClick={() => act(s.stop ? 'restore' : 'stop')}>Turn to {s.stop ? '0' : '1'}</button>}

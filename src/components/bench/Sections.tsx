@@ -272,7 +272,7 @@ export function Drawing({
       {(holding && !auto) || (panel && c === 1) ? (
         <>
           <Path d="M105 148 V159 M105 221 V235" on={coil&&s.start} /><Path d="M105 235 V246" on={coil}/>
-          <Switch x={105} y={190} on={s.start} flow={s.start && coil} label="S1" />
+          <Switch x={105} y={190} on={s.start&&(!stop||s.run)} flow={s.start && coil} label={stop?"S1 request":"S1"} />
           {holding && (bypass || ignore) && (
             <>
               <Path d="M105 148 H226 V159 M226 221 V235 H105" on={coil} />

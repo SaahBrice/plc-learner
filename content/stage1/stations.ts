@@ -71,4 +71,26 @@ Press Stop (S2). Both routes lose their feed. Watch what happens to 13–14 befo
 ],`A packer taps Start (S1) to call for trays. At dispatch, Stop (S2) clears the call lamp. Wire the NO pair on K1 so the lamp stays on after Start is released.
 
 Stop must interrupt a call even if Start is still pressed. Test that case too.`),
+lesson(7,'Twist to release','stop',[
+['Why is the red head still in?',`Press the wide red button, then take your finger away. If you’re expecting it to spring straight back, you’ll be waiting a while.
+
+That broad head gives the **mushroom** button its name. Here the red head on yellow identifies an emergency stop. Follow the arrows and twist to release it.
+
+We’ll use a call lamp to explore what release means. It’s a bench demonstration. A real machine needs a safety system designed for its hazards.`],
+['Catch the stem',`Watch the yellow catch. When the red head travels far enough, the catch drops behind the stem. That little **latch** holds the mechanism down.
+
+The NC contact opens and stays open. A twist lifts the catch. Now the spring can return the head and the contact can close again.
+
+What about the relay that dropped out while the gap was open?`],
+['Release and restart are separate actions',`S0 is the mushroom contact in this lamp demonstration. Here a fresh press of S1 makes a request. Keeping S1 down can’t send a second one. Tap S1, release it and press the mushroom. Follow K1 as it drops out.
+
+Twist to release S0. Current can reach the top of the branch again, but both paths below it are open. Make a fresh press on S1.
+
+The other choices simulate faults. On a machine, releasing an emergency stop must never initiate a restart. This drawing leaves out the machinery safety system.`]
+],[
+['What holds the mushroom down when the supply is off?',['A magnet','The mechanical latch','Current in the lamp'],1,'The catch still grips the stem with the supply off.'],
+['The lamp goes out when S0 is pressed and comes back the moment you twist it free. What failed the test?',['The call came back without a fresh request.','The lamp should stay dark even after a new press.','The head should spring back immediately.'],0,'Releasing the catch only prepares the bench for another request. A fresh action is needed.']
+],`A test desk has a call lamp, a Start button S1 and a latching mushroom S0. Choose the behaviour that clears the lamp on a stop and keeps it dark after release.
+
+Prove that a fresh press of S1 can light it again.`),
 ];

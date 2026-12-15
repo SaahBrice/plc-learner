@@ -110,3 +110,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] s1.bench.4 Build a working selector and pilot lamp on the operator panel. Checked six cards at 1280 and 1500 wide and exercised the circuit and solution. TypeScript, content checks and 122 tests passed.
 - [x] s1.bench.5 Trace the 24 V return on numbered DIN rail terminals. Checked six cards at 1280 and 1500 wide and exercised the circuit and solution. TypeScript, content checks and 122 tests passed.
 - [x] s1.bench.6 Hold a relay call after release and test stop priority. Checked six cards at 1280 and 1500 wide and exercised the circuit and solution. TypeScript, content checks and 122 tests passed.
+- [x] s1.bench.7 Separate mushroom release from a fresh start in the lamp simulation. Checked six cards at 1280 and 1500 wide and exercised the circuit and solution. TypeScript, content checks and 122 tests passed.
