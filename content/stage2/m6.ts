@@ -12,4 +12,18 @@ chart('CTU',[[3,{PV:2},'For a small order, set the target to two. Read CV at the
 lab(belt,ld('[START] [STOP] (CONV)\n[CONV] +.\n\n[PE_IN] {CTU LABELS PV=3} (LAMP_RUN)\n[/STOP] .\n. .',[{name:'LABELS',type:'CTU'}]),'Start the belt. Add three cartons about two seconds apart and check the lamp. Add a fourth. Read LABELS.CV, then press Stop to reset.')
 ],1),
 
+// 6A2
+lesson('6A2','','Sign off the inspection sheet','CTU',[
+lab(panel,count('CTU',3),'PB1 signs off a tray. PB2 starts a clean sheet. Try four trays, then press both buttons together. Let PB2 go first. Read CV before you release PB1.'),
+read('A count and a decision','The fourth signature still goes on the sheet. PV gives you the point where the lamp comes on. If the machine must refuse a fourth tray, you need to use the result to stop it.'),
+task(panel,count('CTU',1),count('CTU',3),'The inspector checks trays in groups of three. She sometimes holds the button while looking for the next tray.',[
+'Record one inspection per press of PB1.',
+'Light H3 from the third inspection onwards.',
+'Use PB2 to clear the order, even during a new press.'
+],'Check the value on PV and the path to R.',[{name:'Three trays and a fresh sheet',steps:[{at:0,set:{PB1:true}},{at:10,expect:{H3:false},hold:880},{at:500,set:{PB1:false}},{at:600,set:{PB1:true}},{at:750,set:{PB1:false}},{at:900,set:{PB1:true}},{at:950,expect:{H3:true},hold:400},{at:1100,set:{PB1:false}},{at:1400,set:{PB2:true,PB1:true}},{at:1500,set:{PB2:false}},{at:1600,expect:{H3:false}}]}]),
+q('Does CU need a P contact to count a held button once?','No, CU already looks for a rise','Yes, on every button','Only when PV is three','The instance remembers the last reading.'),
+q('Where do you read the actual tally?','CV','PV','Q','PV is the target and Q answers whether it has been reached.'),
+q('Two inspection tables share a target. Can they share one instance?','No, each needs its own tally','Yes, the same target means the same memory','Yes, if they use different lamps','Each sheet belongs to one table.')
+]),
+
 ]
