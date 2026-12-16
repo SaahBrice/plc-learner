@@ -180,3 +180,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 3B2 · The inspector and the packer press together (s2.ld.3B2, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 3B3.
 - [x] 3B3 · The reject at shift change (s2.ld.3B3, 5 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 3C1.
 - [x] 3C1 · Two calls, one piece of C code (s2.ld.3C1, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 3C2.
+- [x] 3C2 · Whose address did we pass? (s2.ld.3C2, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 3C3.

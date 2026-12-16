@@ -97,4 +97,14 @@ q('How many copies of the waiting bit do you need to remember both tables indepe
 {type:'records',body:'Leave both tables waiting. Clear only the second one. Look at the first argument of each call and check which address the function received.'}
 ]),
 
+// 3C2
+lesson('3C2','','Whose address did we pass?','instance',[
+{type:'records',shared:true,body:'Press Call 2 and step. Look at the record that changed. The two calls have different buttons but the same address. Each argument that carries a signal into the block is an input pin. The value the block gives back is an output pin.'},
+q('Why did the left record change when you called from the right?','Both calls received the address of left','Both buttons share a terminal','The update function runs only once','Read the first argument. The second call still points at left.'),
+read('Give the records names',`The editor will give each new box an instance name. Look for it above the box. A label beside a pin tells you what that signal does. Connecting a tag to a pin is called binding it.
+
+Suppose the left instance is called DeskA. Reading DeskA.waiting is like reading a member of a C struct. The dot tells you whose value you want.`),
+{type:'records',shared:true,body:'Release all buttons. Untick Both calls use left and start from Reset. Set the two calls in turn. Clear the first and check that right.waiting is still 1.'}
+]),
+
 ]
