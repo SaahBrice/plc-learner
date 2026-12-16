@@ -9,7 +9,7 @@ import { box, mat, plate, canvasTex, cyl, disposeScene, text, tube } from '../pl
 import { contactorModule } from '../plant/three/switchgear';
 import type { Device } from '../../../content/station';
 
-function assemble(canvas: HTMLCanvasElement, d: Device | Model | 'timer' | 'pair' | 'changeover', marked: boolean, route: number) {
+function assemble(canvas: HTMLCanvasElement, d: Device | Model | 'safety' | 'timer' | 'pair' | 'changeover', marked: boolean, route: number) {
   const r = new T.WebGLRenderer({ canvas, antialias: true });
   r.setPixelRatio(Math.min(2, devicePixelRatio));
   const scene = new T.Scene(),
@@ -53,7 +53,38 @@ function assemble(canvas: HTMLCanvasElement, d: Device | Model | 'timer' | 'pair
     void held;
   };
   // Field equipment shares the same camera, lighting and orbit controls.
-  if (d === 'pair' || d === 'changeover') {
+  if (d === 'safety') {
+    rail(22,-4.85)
+    const yellow=mat('#facc20'),red=mat('#b21d15')
+    add(box(7.5,13,9,yellow,[5,0,0]),box(7.3,8.5,.36,dark,[5,0,4.52]))
+    for(const side of [-1,1]){
+      add(box(7.55,2.1,1,grey,[5,5.4*side,4.48]))
+      for(let i=0;i<4;i++){
+        const x=2.3+i*1.8
+        screw(x,side*5.7,5,.44)
+        badge((side>0?['A1','S11','S21','13']:['A2','S12','S22','14'])[i],x,side*4.74,5.1,1.56,.72)
+      }
+    }
+    badge('KSR1',5,3.35,4.8,6,1.05,'#f8cb29')
+    badge('SAFETY RELAY',5,2.08,4.8,6,.87)
+    const lamps=['POWER','CH 1','CH 2','OUT'].map((name,i)=>{
+      const lamp=mat('#223927')
+      add(cyl(.32,.23,lamp,'z',[2.7,.74-i*1.19,4.8]))
+      badge(name,5.72,.74-i*1.19,4.77,4,.78)
+      return lamp
+    })
+    add(box(10,11,1,white,[-5,0,0]),cyl(4.35,.49,yellow,'z',[-5,0,.7]),cyl(2.7,1.24,dark,'z',[-5,0,1.42]))
+    badge('S0',-5,4.88,.59,2,.8)
+    const cap=new T.Group()
+    cap.position.x=-5
+    cap.add(cyl(1.95,2,red,'z',[0,0,2.5]),cyl(3.55,1.22,red,'z',[0,0,3.58],64),cyl(3.42,.27,mat('#e92a22'),'z',[0,0,4.2],64))
+    add(cap)
+    animate=(t,permit)=>{
+      cap.position.z=-t*.8
+      lamps.forEach((lamp,i)=>lamp.emissive.setHex((i===0||(i===3?permit:t<.5))?0x55cc48:0))
+    }
+  } else if (d === 'pair' || d === 'changeover') {
+
     const pair=d==='pair'
     rail(pair?23:33,-5.2)
     const modules=(pair?['Open','Close']:['Line','Star','Delta']).map((desc,i)=>{
@@ -499,7 +530,7 @@ export default function Equipment({
   fallback: React.ReactNode;
   route?: number;
   seconds?: number;
-  device: Device | Model | 'timer' | 'pair' | 'changeover';
+  device: Device | Model | 'safety' | 'timer' | 'pair' | 'changeover';
   marked: boolean;
   active: boolean;
   lit: boolean;

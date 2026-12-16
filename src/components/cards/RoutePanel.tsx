@@ -11,10 +11,10 @@ export function RoutePanel({sim,tools,faults}:{sim:Sim;tools:string[];faults?:bo
  <nav>{['Signals','Machine',...(showFaults?['Faults']:[])].map(v=><button key={v} aria-pressed={view===v} onClick={()=>setView(v)}>{v}</button>)}</nav>
  {view==='Signals'&&<>
  {plant.def.io.map(p=>{
- const n=p.name,act=p.control==='push'||p.control==='toggle',down=!!plant.operator[n]
+ const n=p.name,act=p.control==='push'||p.control==='toggle',down=n==='GUARD'?!!field[n]:!!plant.operator[n]
  const bit=p.dir==='in'?field[n]:plant.probe(n)
  return <div className="signal" key={n} title={p.desc}>
- {act?<button aria-pressed={down} onClick={()=>sim.operate(n,!down)}>{n} · {p.control==='push'?(down?'down':'up'):(down?'on':'off')}</button>:<strong>{n}</strong>}
+ {act?<button aria-pressed={down} onClick={()=>sim.operate(n,!down)}>{n} · {n==='GUARD'?(down?'closed':'open'):n==='ESTOP_OK'?(down?'pressed':'released'):p.control==='push'?(down?'down':'up'):(down?'on':'off')}</button>:<strong>{n}</strong>}
  <span>{p.address}</span><b data-high={!!bit}>{Number(bit)}</b></div>
  })}
  {plant.def.id==='conveyor'&&<button onClick={()=>sim.operate('box',true)}>Add carton</button>}

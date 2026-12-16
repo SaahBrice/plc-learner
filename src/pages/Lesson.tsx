@@ -59,7 +59,7 @@ export function LessonPage() {
       cards={lesson.cards}
       route={loc.sub.id.startsWith('s2.ld.')}
       startAt={Number(search.get('card')) || 0}
-      title={`${loc.sub.title} · ${lesson.title}`}
+      title={loc.sub.id.startsWith('s2.ld.8') ? 'Teaching simulation only · Unsuitable for machine safety design · '+lesson.title : `${loc.sub.title} · ${lesson.title}`}
       onExit={() => nav('/')}
       onFinish={finish}
     />
