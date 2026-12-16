@@ -79,4 +79,11 @@ q('Which output should be high with four cartons and PV set to three?','QU','QD'
 q('Why does a slashed PE_END give trouble at startup?','It starts high on an empty belt','It starts low on an empty belt','It resets the counter','The first high can look like a new event.')
 ]),
 
+// 6D1
+lesson('6D1','','Which pallet gets this carton?','CTU N',[
+machine(belt,'Look at the gap between the last eye and the collection bin. The crew call four cartons a batch. For this job they agree to book a carton to the pallet when its back clears B2.'),
+read('The tally belongs to the pallet','The packer presses Stop to straighten carton two. When the belt starts again there are still two cartons to go. Clearing the tally on every Start would give that pallet six.\n\nLet Start reach R only if the previous batch is complete. Read the old Q on the reset row. The next rung can then read the updated Q to decide whether to run.'),
+lab(panel,ld('[PB1] --- {CTU LOADS PV=4} (H1)\n[PB2] [LOADS.Q] .\n. . .',[{name:'LOADS',type:'CTU'}]),'Use PB1 to book each carton and PB2 to start. Try Start after two and again after four. Read CV each time. What happens if you leave PB2 down?',true)
+]),
+
 ]
