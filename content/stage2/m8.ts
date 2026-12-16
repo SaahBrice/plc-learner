@@ -21,4 +21,22 @@ lab(mix,inherited,'Start and release START. In Faults select the failed output. 
 pick(drawing,'Select the contact that reports the mushroom position to the controller.','S0a','S0 11–12 feeds the input. The second pair belongs to the output path.','',{sheets:['io']})
 ]),
 
+// 8A3
+lesson('8A3','8.1','Release, reset, then start','safetyRelay resetCoil',[
+predict('8.1.q1','The mixer runs. At 0.4 seconds the output fails on. The operator presses Stop at 0.5 seconds and the mushroom at 0.8 seconds. Follow the motor.','The first button clears the command. S0 interrupts the separate coil path even with the output stuck.'),
+pick(drawing,'Which two contacts can interrupt the coil circuit while the output is stuck on?','S0b B1b','Follow the output terminal down to K1. Both the mushroom and lid have a pair on this path.','8.1.q2',{sheets:['io']}),
+predict('8.1.q3','This time the output is healthy. The operator presses the mushroom at half a second and releases it at one second. What did the program forget?','The holding rung never read ESTOP_OK. Its request stayed high and the restored path brought the motor back.'),
+read('Make the first scan count','Give the program an ordinary local bit called INIT. It starts at zero. Use that zero to set RESET_REQ, then set INIT on the next rung. On the next scan INIT is already one.\n\nLet loss of ESTOP_OK set the same request. A healthy signal and the blue Reset button can clear it. Leave starting to the green button.'),
+project('8.1','The mixer desk has a blue button beside the green one. After the controller boots or the mushroom is used, the operator must acknowledge the stop before asking for another batch.',[
+'Require RESET after power-up and every emergency stop. Ignore Reset while S0 is down.',
+'Light LAMP_RESET when acknowledgement is due and S0 is released.',
+'Start with START only while ESTOP_OK, GUARD and OL are healthy and the reset request is clear.',
+'Give Stop priority and keep the mixer off when S0 is released.',
+'Show the motor command on LAMP_RUN.'
+],'Test INIT before writing it. Put all permissions after the Start and hold branches meet.',['First scan','Release, reset and start','Lid and overload']),
+q('Which local bit must start at zero on every reboot?','INIT','A retained production total','The panel input STOP','A retained INIT could skip the first-scan check.'),
+q('Which event should the blue button record?','An acknowledgement','A new run request','An overload trip','The green button owns the start request.'),
+q('What can a dark LAMP_RUN prove in this program?','MOTOR was written low','The shaft has stopped','K1 has opened','The lamp follows a command. There is no shaft sensor on its rung.')
+]),
+
 ]
