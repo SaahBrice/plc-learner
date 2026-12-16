@@ -96,4 +96,20 @@ q('Which comparison asks whether at least one tray remains?','TOTAL > 0','TOTAL 
 lab(panel,ld('[P PB1] {ADD TOTAL 1 -> TOTAL}\n\n[P PB2] {SUB TOTAL 1 -> TOTAL}\n\n[TOTAL = 1] (H1)',[{name:'TOTAL',type:'INT'}]),'Make H1 show that the rack has room. Add a test before SUB to keep the count from going negative. Test both ends of the range.',true)
 ]),
 
+// 4D3
+lesson('4D3','4.1','Run until the last carton leaves','comparison conveyor',[
+predict('4.1.q1','One 30 cm carton passes the entry eye at 30 cm a second. The PLC scans every 10 ms. What number does the packer see?','An ordinary contact lets ADD through on every blocked scan. The first carton starts just inside the beam.'),
+predict('4.1.q2','Now the loader sets cartons down at 0.1, 1.5 and 3 seconds. What changes with P at the entry?','A clear interval separates the three arrivals. Each rise adds one.'),
+project('4.1','An empty conveyor rattles all through lunch. The packer wants to leave the station ready and have the belt move only while it has work.',[
+'Let START enable the station and STOP disable it, with Stop winning a tie.',
+'Show that the station is enabled on LAMP_RUN.',
+'Add one to the integer ON_BELT when a carton arrives at PE_IN.',
+'Subtract one when the back clears PE_END.',
+'Run CONV only while enabled with at least one carton still counted.'
+],'Keep counting even when the drive is off. Put the permission and the number test together on the drive rung.',['One carton','Overlapping trips','Stop and resume']),
+q('Light shines through a handle hole for three scans halfway along a carton. How many rises does B1 report for that carton?','Two','One','Three','The eye sees a clear interval and then another obstruction. It cannot tell a hole from a space between cartons.','4.1.q3'),
+fill('Complete the arrival test in ST before saving the new sample.','ARRIVAL := PE_IN AND NOT ___\nOLD := ___',['OLD','PE_IN'],'The second line keeps this reading for the next scan.','4.1.q4'),
+q('Why use N at the far eye?','The back must clear before the belt stops','N stays high with a blocked eye','N counts both changes','A rise could park the last carton across the beam.')
+]),
+
 ]
