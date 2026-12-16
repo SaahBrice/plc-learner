@@ -34,4 +34,12 @@ q('Why use an ordinary coil for OLD?','It copies both zeros and ones','It rememb
 q('How long is one camera command at a 10 ms scan time?','10 ms','100 ms','One second','Only the first scan has the pair 0, 1.')
 ]),
 
+// 4B1
+lesson('4B1','','The scan that catches the front edge','previousSample',[
+read('A smaller camera rung','Look at the outline of a carton on the belt. Where the front edge cuts the beam, PE_IN rises from 0 to 1. On the input trace that step up is a **rising edge**.\n\nSelect the contact and choose Rising edge, marked **P** for positive. A rising-edge contact keeps its own previous sample. You can take OLD out of the program.'),
+trace('[P PE_IN] (LAMP_RUN)',[[{PE_IN:false},'The camera is waiting for a carton.','Beam clear'],[{PE_IN:true},'The front face reaches B1. P passes this scan.','0 → 1'],[{PE_IN:true},'The carton still covers B1. Look at the wire on the right of P.','1 → 1'],[{PE_IN:false},'The beam clears. Now another arrival is possible.','1 → 0']]),
+q('A jam leaves PE_IN high for five minutes. How many times does P pass during the jam, including arrival?','Once','Every scan','Twice','A second rise needs a low sample first.'),
+lab(belt,'[PE_IN] (LAMP_RUN)','Change the contact to P. Add a carton, then step slowly through the first three scans. Watch the lamp and the input separately.',true)
+]),
+
 ]
