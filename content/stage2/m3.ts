@@ -164,4 +164,12 @@ fill('Choose the block for each desk.','For a run request where Stop wins use __
 q('Why use a slashed test of STOP here?','A pressed button gives the reset path a zero to test','The block expects a low reset request','The physical button is open at rest','The wire goes low. The slash turns that reading into a true request at R1.')
 ]),
 
+// 3E1
+lesson('3E1','','The lights stayed on at the desk','feedbackSeal',[
+read('Two supplies in the pump room','The controller kept scanning through the outage. K1 lost its supply for one second. Electricians call that brief loss a **dip**.\n\nThe pump fell silent. Then the supply came back and the pump started on its own. Had somebody pressed Start? Look for the bit that stayed high while K1 was out.'),
+lab(pump,command,'Run the pump and release Start. In Faults, cut the supply to K1. Compare MOTOR with AUX before restoring the supply.',false,true),
+q('Which wire told the PLC that K1 dropped out?','AUX','START','MOTOR','The output still had a request. The auxiliary contact opened.'),
+lab(pump,feedback,'Repeat the dip with Start released. Restore the supply and find the open contact that keeps the pump quiet. Give it a new Start.',true,true)
+]),
+
 ]

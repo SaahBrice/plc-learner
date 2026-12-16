@@ -185,3 +185,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 3D1 · An alarm that refuses to go away (s2.ld.3D1, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 3D2.
 - [x] 3D2 · Give the stop request priority (s2.ld.3D2, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 3D3.
 - [x] 3D3 · A stuck Start button (s2.3.1, 6 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 3E1.
+- [x] 3E1 · The lights stayed on at the desk (s2.ld.3E1, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 3E2.
