@@ -215,3 +215,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 5E3 · A warning before the oven fan starts (s2.ld.5E3, 5 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 6A1.
 - [x] 6A1 · Three labels for one order (s2.ld.6A1, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 6A2.
 - [x] 6A2 · Sign off the inspection sheet (s2.ld.6A2, 6 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 6B1.
+- [x] 6B1 · How many rivets are left? (s2.ld.6B1, 3 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 6B2.

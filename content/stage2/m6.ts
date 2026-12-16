@@ -26,4 +26,11 @@ q('Where do you read the actual tally?','CV','PV','Q','PV is the target and Q an
 q('Two inspection tables share a target. Can they share one instance?','No, each needs its own tally','Yes, the same target means the same memory','Yes, if they use different lamps','Each sheet belongs to one table.')
 ]),
 
+// 6B1
+lesson('6B1','','How many rivets are left?','CTU',[
+read('The light means empty','The operator snaps in a strip of three rivets. Each stroke uses one. A red light should come on when she has used the last one.\n\nChoose **CTD**, the down counter. A high LD input loads the strip size from PV into CV. Release LD before feeding. Each rise on CD takes one from CV. Here Q asks whether there are zero or fewer left.'),
+chart('CTD',[[3,{PV:3},'Before loading, the count is zero. Q already calls for a strip.'],[3,{LD:true},'The operator loads three. The empty light goes out.'],[3,{LD:false,CD:true},'One stroke leaves two.'],[3,{CD:false},'The tool comes back up.'],[3,{CD:true},'A second stroke leaves one.'],[3,{CD:false},'Watch for the next rise.'],[3,{CD:true},'The last rivet goes in and Q asks for a refill.'],[3,{CD:false},'The operator brings another strip.'],[3,{CD:true,LD:true},'A stroke and a load arrive together. Load wins and CV reads three.']]),
+lab(panel,count('CTD',3),'Load with PB2. Release it and use PB1 three times. Try a fourth stroke while empty. What does the program know about the actual tool?')
+]),
+
 ]
