@@ -60,4 +60,14 @@ q('What does an ordinary coil do in that last scan?','It writes zero','It holds 
 lab(panel,'[PB1] (H3)','Add the local tag REJECT. Replace the coil with S and give it that name. Add a rung that reads REJECT and lights H3. Run it and let go of PB1. Use Reset to clear the whole simulation.',true)
 ]),
 
+// 3B2
+lesson('3B2','','The inspector and the packer press together','set',[
+read('Who can clear the lamp?',`The packer taps PB2 after removing a bad lid. Put a **Reset coil** on that path with R. A live path writes zero. With the path dark it leaves the value alone.
+
+The Reset button below the editor restarts the simulation. The R in a rung only changes the tag you give it. Try the two coils together before trusting that distinction to memory.`),
+lab(panel,'[PB1] (S H3)\n\n[PB2] (R H3)','Leave both buttons pressed and take one Step. Move the lower rung up and try the same press again. Watch the final value at H3.',true),
+q('A new scratch must stay visible even if the packer is still pressing clear. Which rung belongs last?','The Set rung','The Reset rung','An ordinary H3 coil','When both paths pass, the last write decides. Put the request you need to keep last.'),
+lab(panel,'[PB1] (S H3)\n\n[PB2] (R H3)','Arrange the rungs so a fresh mark wins. Try both buttons together. Release both before the next Step and make sure the indication survives.',true)
+]),
+
 ]
