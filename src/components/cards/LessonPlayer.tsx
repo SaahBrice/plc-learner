@@ -1,3 +1,4 @@
+import {Instances} from './Instances'
 import {MachineCard} from './MachineCard';
 import { Field } from '../bench/Field';
 import { Station } from '../bench/Station';
@@ -72,6 +73,7 @@ export function LessonPlayer({ route, cards, title, onExit, onFinish, onItemResu
 
   const body = useMemo(() => {
     switch (card.type) {
+      case 'records': return <Instances {...card}/>;
       case 'machine': return <MachineCard {...card}/>;
       case 'field': return <Field card={card} onPass={sol => { if(sol) setUsedSolution(true); setDone(d => ({...d, [pos]: true})); }} />;
       case 'station': return <Station card={card} onPass={sol => { if(sol) setUsedSolution(true); setDone(d => ({...d, [pos]: true})); }} />;
@@ -87,7 +89,7 @@ export function LessonPlayer({ route, cards, title, onExit, onFinish, onItemResu
     }
   }, [pos, cardIdx]);
 
-  const wide = card.type==='machine'||card.type==='field' || card.type==='station' || card.type === 'bench' || card.type === 'exercise' || card.type === 'animation' || card.type === 'program' || card.type === 'schematic' || (card.type === 'quiz' && (card.quiz.kind === 'predict' || card.quiz.kind === 'pick'));
+  const wide = card.type==='records'||card.type==='machine'||card.type==='field' || card.type==='station' || card.type === 'bench' || card.type === 'exercise' || card.type === 'animation' || card.type === 'program' || card.type === 'schematic' || (card.type === 'quiz' && (card.quiz.kind === 'predict' || card.quiz.kind === 'pick'));
 
   const workshop = cards.some(c => {
     const src = c.type === 'exercise' ? c.exercise.starter : c.type === 'program' ? c.src : null;

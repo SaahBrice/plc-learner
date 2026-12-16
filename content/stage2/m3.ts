@@ -1,3 +1,4 @@
+import {chart} from './charts'
 import {type Unit,lesson,read,machine,sheet,q,fill,order,trace,ld,lab,project,predict,task} from './route'
 const pump='wiredStarter'
 const command='[START] [STOP] [OL] (MOTOR)\n[MOTOR] +.'
@@ -82,6 +83,18 @@ task(panel,'[PB1] (H3)\n\n[PB2] (H2)','[PB2] (R H3)\n\n[PB1] (S H3)\n\n[H3] [S1]
 q('PB2 stays down one scan longer than PB1. What happens on that extra scan?','The red lamp clears','Both lamps stay on forever','The set request wins again','Only the clear rung writes on that scan.'),
 q('The second desk always lights one scan late. What would you check first?','The position of its rung','The lamp colour','The number on the push button','An earlier rung may have read yesterday’s value just before it changed.'),
 q('Why does REJECT have no terminal address?','It is a local tag','It is wired NC','It is a spare output','It holds something the program knows without another field wire.')
+]),
+
+// 3C1
+lesson('3C1','','Two calls, one piece of C code','local resetCoil',[
+read('The packers want separate lamps',`One lamp used to do for both tables. Now the driver has to know which table called. Would you write the whole program twice?
+
+In C you’d write one update function and give it two structs. Each struct keeps its own waiting bit from one call to the next.
+
+A PLC **function block** packages that behaviour with a description of the memory it needs. Each copy with its own memory is an **instance**. Once a scan, the program calls the block for each station.`),
+{type:'records',body:'Click Call 1 and take a Step. Click Call 1 again to release it, then Step. The left record remembers. Find the line in the C function that could make it forget.'},
+q('How many copies of the waiting bit do you need to remember both tables independently?','Two','One','One per scan','The function can be shared. Both records have to survive between scans.'),
+{type:'records',body:'Leave both tables waiting. Clear only the second one. Look at the first argument of each call and check which address the function received.'}
 ]),
 
 ]
