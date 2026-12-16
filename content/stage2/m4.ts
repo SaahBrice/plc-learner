@@ -128,4 +128,11 @@ q('PB3 is down. Which value reaches its input?','Zero','One','The old value of H
 q('Which connection lets either lamp light H4?','Two parallel tests','Two tests in series','Two coils writing H4','The paths share one output.')
 ],1),
 
+// 4E2
+lesson('4E2','','The pulse ends before K1 answers','P feedbackSeal',[
+lab(pump,'[P START] [STOP] [OL] (MOTOR)\n[AUX] +.','Press Start and step twice. On the second scan look for a path from the left rail to MOTOR. What is K1 still waiting for?'),
+read('A short bridge','A press earns one scan. The contactor needs longer. For the next few scans allow the old MOTOR command to hold while the finger stays on START.\n\nOnce AUX closes it can take over. When Stop clears MOTOR and K1 drops, a stuck finger alone has no way across the bridge.'),
+lab(pump,'[P START] --- [STOP] [OL] (MOTOR)\n[AUX] --- +.\n[MOTOR] [START] +.','Step with Start down. Find the scan where AUX takes over. Release Start and stop. Try the test again keeping Start held through Stop.',true)
+]),
+
 ]

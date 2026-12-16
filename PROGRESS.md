@@ -199,3 +199,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 4D2 · Room for one more? (s2.ld.4D2, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 4D3.
 - [x] 4D3 · Run until the last carton leaves (s2.4.1, 6 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 4E1.
 - [x] 4E1 · A second press turns it off (s2.4.2, 7 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 4E2.
+- [x] 4E2 · The pulse ends before K1 answers (s2.ld.4E2, 3 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 4E3.
