@@ -211,3 +211,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 5D2 · Steam after the last tray (s2.5.3, 5 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 5D3.
 - [x] 5D3 · Mark a lid with a handle hole (s2.ld.5D3, 5 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 5E1.
 - [x] 5E1 · Start the second clock at the click (s2.ld.5E1, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 5E2.
+- [x] 5E2 · Give the pilot lamp a rhythm (s2.ld.5E2, 3 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 5E3.

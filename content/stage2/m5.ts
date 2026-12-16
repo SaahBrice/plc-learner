@@ -113,4 +113,11 @@ q('Where is the second timer at 1.5 seconds into a steady press?','Half a second
 lab(panel,ld('[PB1] {TON A PT=T#1s} (H1)\n. .\n\n[PB1] {TON B PT=T#2s} (H2)\n. .',[{name:'A',type:'TON'},{name:'B',type:'TON'}]),'Repair the early ready lamp. Change one contact so H2 needs three continuous seconds from PB1.',true)
 ]),
 
+// 5E2
+lesson('5E2','','Give the pilot lamp a rhythm','cascade',[
+lab(panel,ld('[PB1] [/DARK.Q] {TON BRIGHT PT=T#500ms}\n. . .\n\n[BRIGHT.Q] {TON DARK PT=T#500ms}\n. .\n\n[PB1] [/BRIGHT.Q] (H1)',[{name:'BRIGHT',type:'TON'},{name:'DARK',type:'TON'}]),'Hold PB1 and watch H1. Pause during a dark half and find the completed timer. Which contact sends both clocks back to zero?'),
+read('Follow the last scan of the dark half','BRIGHT finishes first. Its Q opens the lamp path and starts DARK. Half a second later DARK finishes too.\n\nOn the next scan the slashed DARK.Q contact interrupts BRIGHT. That resets DARK in turn. The lamp comes back on. The extra scan explains why a stopwatch may show a little over a second for a complete cycle.\n\nPut the request at the start of the chain so every new warning begins with light.'),
+lab(panel,ld('[PB1] [/DARK.Q] {TON BRIGHT PT=T#500ms}\n. . .\n\n[BRIGHT.Q] {TON DARK PT=T#500ms}\n. .\n\n[PB1] [/BRIGHT.Q] (H1)',[{name:'BRIGHT',type:'TON'},{name:'DARK',type:'TON'}]),'Make a short flash followed by a longer pause. Try 200 ms bright and 800 ms dark. Interrupt the dark part and start again.',true)
+]),
+
 ]
