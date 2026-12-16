@@ -76,4 +76,14 @@ q('The first flash comes ten seconds after arrival. What still needs checking?',
 lab(gate,finished,'Reset and choose Place fully open. Run. After four seconds choose Add car. Wait two seconds and remove it. Compare the next closing time with your first record.')
 ]),
 
+// 10C2
+lesson('10C2','10.4','Two calls after handover','commissioning',[
+read('Read the evidence in order','On the virtual installation, compare the drawing with the simulated connections. Check the input indications first, then the output responses. Run the normal requirements before introducing faults. Keep the results with the handover sheet.\n\nThe next two copies have different hidden faults. The controller is the same in both. Start each trial from home.'),
+order('Put the checks on the virtual handover sheet in order.',['Compare the connections with the drawing.','Check each input reading.','Compare the outputs with the model responses.','Run the normal journeys.','Replay the fault cases.','Save the results for the next shift.'],'A normal trip gives you a reference when a fault changes the machine’s behaviour.','10.4.q1'),
+{...lab(gate,structuredClone(finished),'First call. Open the gate and let it reach the far end. Wait for automatic closing and try CLOSE yourself. Compare the two limit bits with the position of the leaf.'),inject:{'break:LS_CLOSED':true}} as Card,
+q('B2 is free, yet LS_CLOSED reads zero. Neither a button nor the automatic request can close the gate. Which fault fits?','The return from B2 to the input is open','B3 is blocked but both limits work','K1 has a slow pickup','The controller reads the lost signal as arrival at home. It refuses to drive further that way.','10.4.q2'),
+{...lab(gate,structuredClone(finished),'Second call. Tap OPEN. Watch the command, the position and the beacon until the flashing ends. Which expected change never arrives?'),inject:{blocked:true}} as Card,
+q('The motor turns but the leaf stands still. Seven seconds into the drive the light goes steady. What fits all three observations?','The clutch slips and travel time runs out','The opening button never reached the PLC','The normal automatic wait has started','The drive started. The open limit never arrived. The travel clock left a fault for the guard.','10.4.q3')
+]),
+
 ]
