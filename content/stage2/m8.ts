@@ -47,4 +47,20 @@ trace('[/GUARD] [MOTOR] (S FAULT)\n\n[START] [GUARD] (MOTOR)',[[{GUARD:true,STAR
 lab(mix,ld('[/OL] (S FAULT)\n\n[RESET] [OL] (R FAULT)\n\n[FAULT] (LAMP_RESET)',[{name:'FAULT',type:'BOOL'}]),'Trip OL. Tap Reset during the trip and release Reset. Restore OL. Find the lamp still waiting and clear it with a new tap.')
 ]),
 
+// 8B2
+lesson('8B2','3.3','A note for the morning shift','faultMemory',[
+q('A reset rung comes after Set. Someone removes the OL test from Reset. What happens to FAULT if Reset stays down during a trip?','It ends each scan clear','It stays high','The PLC refuses the program','The last write clears the record while the cause is still present.','3.3.q1'),
+predict('3.3.q2','The mixer trips at 0.5 seconds and OL recovers at one second. Start comes at 1.3, Reset at 1.8 and another Start at 2.3. Which press gets through?','The first Start meets a stored fault. The acknowledgement clears it and the second Start can run.'),
+project('3.3','The night shift sometimes loses a batch halfway through stirring. The day crew need the blue light to stay on after the cause disappears. Opening the lid to load a stopped mixer is routine.',[
+'Hold a start after release. Let Stop, the mushroom or an open lid interrupt the run.',
+'Record every overload and any lid opening during a run.',
+'Keep LAMP_RESET lit and block starting while FAULT is stored.',
+'Accept RESET only with OL healthy and the lid closed.',
+'Show MOTOR on LAMP_RUN.'
+],'Evaluate the lid against the previous MOTOR before updating the run command.',['Mix and stop','OL recovers','Lid opens during mixing','Load an idle mixer','Reset during a trip','Mushroom pressed']),
+q('Which value separates loading from an interruption?','The previous MOTOR command','The current lid reading alone','The colour of S3','The lid is open in both cases.'),
+q('Where does the log go on a power cycle with an ordinary local FAULT?','Back to its initial value','Into the switch','Into the lamp','This exercise remembers across scans. A record across reboots would need separate storage.'),
+q('Which block could give an active fault priority in a tie?','SR','RS','TOF','Set wins on SR.')
+]),
+
 ]
