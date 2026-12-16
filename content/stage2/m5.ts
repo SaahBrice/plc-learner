@@ -69,4 +69,11 @@ q('Which block waits before starting a load?','TON','TOF','SR','TON needs a cont
 q('If Stop opens only the path after Q, what could happen on a quick release?','The fan could run for the time left','ET is cleared by Stop','PT becomes zero','The timer still has its own state. The hot oven will need a separate way to cancel a pending run.')
 ]),
 
+// 5D1
+lesson('5D1','','One dab of ink','TOF P',[
+read('The stamp has to come back up','The printer needs 300 ms to mark the lid. A single scan gives a faint dot. Holding the stamp down for as long as a box covers the eye leaves a streak.\n\nChoose the pulse timer **TP**. A rise at IN starts Q straight away. PT sets the width of the pulse. ET measures progress through it. Once the stamp starts moving, even an early release lets it finish.'),
+chart('TP',[[3,{PT:300},'The stamp is up. Read PT in milliseconds.'],[2,{IN:true},'The eye sees the lid. Q starts immediately.'],[2,{IN:false},'A gap in the rim lets light through. Q stays up.'],[2,{IN:true},'The beam breaks again during the pulse. The clock keeps its original start time.'],[4,{},'At 300 ms the stamp lifts even though the eye is still covered.'],[2,{IN:false},'A clear sample prepares the next rise.'],[2,{IN:true},'The next lid gets a new mark.']],50),
+lab(panel,timed('TP','2s'),'Try a tap, two quick taps together and a long hold. Watch the time H1 stays lit in each case. Try another press after the lamp has gone out.')
+]),
+
 ]
