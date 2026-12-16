@@ -63,4 +63,12 @@ q('Where does the log go on a power cycle with an ordinary local FAULT?','Back t
 q('Which block could give an active fault priority in a tie?','SR','RS','TOF','Set wins on SR.')
 ]),
 
+// 8C1
+lesson('8C1','','The lid is closed. The input is dark.','faultMemory',[
+sheet(drawing,'Press B1 to represent the closed lid. Follow 13–14 to GUARD. The program expects a high signal for a healthy closed lid. What would it see if the lead came loose?',['io']),
+read('What zero means here','The lid switch closes while the lid is shut. A broken lead also leaves GUARD low, just as lifting the lid would. The program cannot tell which occurred from one bit.\n\nThis is the closed-circuit principle in the model. A permission requires a complete circuit. Losing the signal removes permission. A high bit by itself cannot establish that the whole machine is safe.'),
+{...lab(mix,cases['8.1.ex1'].solution as Src,'The model starts with the lid shut and a break on the GUARD input lead. Tap RESET and try START. Open Machine. Compare B1 on the coil path with the GUARD input.'),inject:{'break:GUARD':true}} as import('../types').Card,
+lab(mix,cases['8.1.ex1'].solution as Src,'Repeat on the healthy model. Open and close GUARD while mixing. Then use Power cycle. Compare what you need to do after each interruption.')
+]),
+
 ]
