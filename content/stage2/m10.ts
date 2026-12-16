@@ -14,4 +14,20 @@ sheet(drawing,'Find the three inputs on the drawing. The end switches open on ar
 lab(gate,'[/LS_OPEN] [BEAM] (BEACON)','Use Place fully open in Signals while paused. Step twice. This test lamp means fully open and clear. Choose Add car, then step again. Remove the car and prove that the lamp returns.')
 ]),
 
+// 10A2
+lesson('10A2','10.1','Agree on the nine yard rules','acceptance',[
+read('R1 to R4 · A normal journey','R1. Remember Open or Close until the matching end. An opposite request reverses the journey.\n\nR2. Leave half a second with both drives off before changing direction. Never command both together.\n\nR3. Stop cancels either trip.\n\nR4. From rest, flash for two seconds before moving. Continue flashing during travel. A reversal gets the rest interval without a new warning.'),
+read('R5 and R6 · A car in the opening','R5. A broken beam prevents closing. If a car enters during closing, drop Close immediately and reopen after the rest interval. Keep opening if the driver crosses on the way out.\n\nR6. After ten continuous seconds fully open and clear, request Close. Run the usual two-second warning. Start the ten seconds again if the beam is interrupted.'),
+read('R7 to R9 · A trip that never finishes','R7. Stop and remember an overload.\n\nR8. Stop and remember a journey that takes more than seven seconds of drive time.\n\nR9. A remembered fault gives a steady beacon and blocks requests. Stop acknowledges it only once the overload is healthy.\n\nUse six sections on the worksheet. Deal with faults, requests and permissions before writing outputs. Then time the journey and finish with the beacon.'),
+task(gate,'[/LS_OPEN] (BEACON)',ld('[/LS_OPEN] [BEAM] {TON T_AUTO PT=T#10s} (BEACON)\n. . .',[{name:'T_AUTO',type:'TON'}]),'The night guard wants to check the waiting time before the motor is involved. On this test panel the beacon stands in for the automatic close request.',[
+'Keep both drives off.',
+'Light BEACON after ten seconds fully open with a clear beam.',
+'Clear the lamp and restart the wait if a car interrupts the beam.'
+],'Use the open limit and the clear signal together before an on-delay.',[{name:'Interrupt the wait',steps:[{at:0,set:{pos:100}},{at:100,expect:{BEACON:false,K_OPEN:false,K_CLOSE:false},hold:15800},{at:4000,set:{CAR:true}},{at:6000,set:{CAR:false}},{at:16100,expect:{BEACON:true}},{at:16500,set:{CAR:true}},{at:16600,expect:{BEACON:false}}]}]),
+q('A car crosses while the leaf is opening. What does the agreed rule say?','Continue opening','Begin closing','Stop until Reset','The opening journey continues on this model. Record that case explicitly.','10.1.q1'),
+fill('At the open end with a clear driveway, enter 0 or 1 for each input.','LS_OPEN ___\nLS_CLOSED ___\nBEAM ___',['0|FALSE','1|TRUE','1|TRUE'],'Only the open limit is actuated. The beam is clear.','10.1.q2'),
+q('What happens to closing if the beam input wire goes open?','The program refuses to close','The gate closes at once','The waiting time halves','A zero removes permission just as an obstruction would.','10.1.q3'),
+order('Put the six sections in the agreed scan order.',['Update the stored fault.','Work out the two requests.','Check warning and rest time.','Write the motor commands.','Measure the journey.','Drive the beacon.'],'The lamp can use decisions already made above it. The next scan reads the travel result.','10.1.q4')
+]),
+
 ]

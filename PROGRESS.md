@@ -246,3 +246,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 9C1 · The lid that looks open (s2.ld.9C1, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 9C2.
 - [x] 9C2 · A pump that runs only under your finger (s2.9.2, 8 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 10A1.
 - [x] 10A1 · Walk the yard with the night guard (s2.ld.10A1, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 10A2.
+- [x] 10A2 · Agree on the nine yard rules (s2.10.1, 8 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 10B1.
