@@ -80,4 +80,12 @@ q('Which edge occurs when you press the normally closed Stop button?','Falling',
 q('What holds the receipt after Q falls?','The Set coil’s stored bit','The empty beam','The previous reading inside LEAVE','The block finished its job after one scan.')
 ]),
 
+// 4D1
+lesson('4D1','','A tally at each end','P N local',[
+read('Five in, three out','The packer has two cartons left to account for. A Boolean can tell her the belt is busy. For the actual number, choose INT in Local tags. It stores a whole number, including zero and negative values.\n\nSelect a cell and press M for MOVE. This box copies a value to a destination when its path passes. In the box menu choose ADD to add two numbers or SUB to take the second from the first. The arrow points to the destination.\n\nTo put one more on the tally, read TOTAL, add 1 and write back to TOTAL. In C that’s **TOTAL += 1**. In ST it’s **TOTAL := TOTAL + 1**.'),
+lab(panel,ld('[P PB1] {ADD TOTAL 1 -> TOTAL}\n\n[P PB2] {SUB TOTAL 1 -> TOTAL}\n\n[/PB3] {MOVE 0 -> TOTAL}',[{name:'TOTAL',type:'INT'}]),'Tap PB1 three times and PB2 once. Read the number at the output of the box. Clear it with PB3. Try a dispatch on an empty belt.',true),
+q('How did the tally reach −1?','A dispatch was recorded before any arrival','SUB cannot handle zero','The last press lasted two scans','An integer can go below zero. The machine needs a rule for a dispatch that makes no sense.'),
+lab(belt,ld(drive+'[PE_IN] {ADD TOTAL 1 -> TOTAL}',[{name:'TOTAL',type:'INT'}]),'Load one carton with the belt stopped. Step three scans. Fix the runaway tally, then test again with the same carton.',true)
+]),
+
 ]
