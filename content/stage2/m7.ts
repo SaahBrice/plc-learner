@@ -27,4 +27,12 @@ q('The gate is home and fully closed. What does LS_CLOSED read?','Zero','One','T
 q('Can K_CLOSE be high while the K2 coil has no supply?','Yes, the path can be open downstream','No, the command proves pickup','Only if the processor stops','A program bit is a request. The rest of the circuit still has a say.')
 ]),
 
+// 7B1
+lesson('7B1','','The request arrives before the motor can turn','opposing TON',[
+read('The driver changes his mind','Halfway through opening, the driver asks the gate to close. The desk can remember Close immediately. The motor on this model needs half a second with both commands off before it can reverse.\n\nCall the two requests REQ_OP and REQ_CL. Let the opposite button cancel the old request. If both buttons are down, neither request should survive.\n\nOn the output side, time the two low commands together. Once a direction is running, its own contact can carry it past the timer. Keep the opposite output test outside that branch.'),
+lab(gate,reverse,'Start from Reset. Tap OPEN, then tap CLOSE halfway along. Pause during the gap. Find the request that stayed on while both commands were off. Check T_REST.'),
+q('Why does T_REST.Q fall soon after K_OPEN comes on?','One of the timed conditions is now false','The gate reached B1','PT changed','The timer watches the two off commands. Its own permission disappears when the drive takes it.'),
+lab(gate,reverse,'Find the branch around T_REST.Q on the opening rung. Try a run with that holding contact removed. Restore the program and prove a complete journey.',true)
+]),
+
 ]

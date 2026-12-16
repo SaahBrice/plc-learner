@@ -224,3 +224,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 6D2 · Four to a pallet (s2.6.1, 5 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 7A1.
 - [x] 7A1 · One motor, two directions (s2.ld.7A1, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 7A2.
 - [x] 7A2 · The contact in the other coil’s path (s2.ld.7A2, 7 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 7B1.
+- [x] 7B1 · The request arrives before the motor can turn (s2.ld.7B1, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 7B2.
