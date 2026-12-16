@@ -137,4 +137,14 @@ q('When both pins read zero, which value appears at Q1?','The last stored result
 lab(panel,ld('[PB1] {SR MARK R=PB2} (H3)\n. . .',[{name:'MARK',type:'SR'}]),'Press PB1 and PB2 together. Step, release both and step again. Now clear the lamp with PB2 alone. Click MARK and find the binding for R.',true)
 ]),
 
+// 3D2
+lesson('3D2','','Give the stop request priority','SR',[
+read('Same buttons, different decision',`At the next desk the lamp stands for a request to run. This time the person pressing Stop must win. The **RS** block puts Reset first in the name.
+
+The top input is still the set request. Its label is S. The lower one is R1. A 1 at R1 clears Q1 even if S is also 1. The position of a pin tells you where to connect it. The block name tells you how a tie ends.`),
+chart('RS',[[5,{},'Start from a quiet panel. Watch the bottom trace.'],[5,{S:true},'The request arrives and Q1 goes high.'],[5,{R1:true},'Stop arrives before Start is released. Q1 drops on this scan.'],[5,{R1:false},'Start is still down. As soon as Stop clears, the old press can ask again.'],[5,{S:false,R1:true},'Let go of Start and press Stop to finish.']]),
+q('A jammed Start keeps S high. What happens when R1 falls?','The request comes back','Reset stays in charge forever','The block waits for a new press','Reset wins only while the reset input is high. A fresh press needs another test.'),
+lab(panel,ld('[PB1] {RS REQUEST R1=PB2} (H1)\n. . .',[{name:'REQUEST',type:'RS'}]),'Use PB2 as Stop. Try the same two-button test as before. Delete the box and build it again using + Block. Set R1 to PB2 and repeat the test.',true)
+]),
+
 ]

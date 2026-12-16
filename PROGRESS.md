@@ -183,3 +183,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 3C2 · Whose address did we pass? (s2.ld.3C2, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 3C3.
 - [x] 3C3 · A call that clears the wrong desk (s2.ld.3C3, 5 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 3D1.
 - [x] 3D1 · An alarm that refuses to go away (s2.ld.3D1, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 3D2.
+- [x] 3D2 · Give the stop request priority (s2.ld.3D2, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 3D3.
