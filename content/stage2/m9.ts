@@ -52,4 +52,20 @@ pick((mixerDrawing()),'With the lid shut, which lead explains a healthy contact 
 lab('wiredMixer',cases['8.1.ex1'].solution as Src,'The lead has been restored in this copy. Reset, start and lift the lid. Close it and check that another start is needed.')
 ]),
 
+// 9C2
+lesson('9C2','9.2','A pump that runs only under your finger','diagnosis',[
+q('On the mixer the closed lid passes 24 V at B1. The input screw reads zero. Where does that put the break?','Between B1 and GUARD','At the motor winding','On the Start button','The readings bracket the lead to the input.','9.2.q1'),
+{...lab('wiredStarter',cases['5.1.ex1'].solution as Src,'A second call comes from the pump room. Run and hold START for a second. Look at K1 and the motor in Machine. Compare AUX and the red lamp, then release Start.'),inject:{'break:AUX':true}} as Card,
+q('K1 pulls in. The motor turns while Start is held, yet AUX stays low. The model has one broken lead. Which one fits?','K1 13–14 to AUX','The feed to K1 A1','The wire from Start to the input','The motor proves pickup in this test. The missing reply prevents the holding branch taking over.','9.2.q2'),
+read('The yard calls next','The gate electrician has checked both ends of the home switch lead. LS_CLOSED falls exactly when it should. This time follow the green line in the program, especially where the lower branch begins.'),
+project('9.2','The gate opens normally. When it closes, it pushes against the end until the overload trips. The night guard says Stop has no effect during closing either.',[
+'Find the single branch error in the closing direction.',
+'Make Stop and the home limit drop the closing command.',
+'Keep the working opening direction and the half-second rest on reversal.'
+],'Compare the left end of each holding branch. Which tests can the closing command bypass?',['Both limits','Reverse during closing','Stop during closing']),
+q('Which observation turned the search towards the program?','LS_CLOSED fell but K_CLOSE stayed high','The operator heard a click','The motor turned','The controller received the correct input and still issued the wrong command.'),
+q('Which permission can a running direction hold around?','The rest timer’s result','Its whole request','The other direction’s interlock','The timer resets during travel. The request and interlock must remain effective.'),
+q('What should you test after the repair?','Both directions, Stop and a reversal','Only the last failed trip','Only the input lights','The repair must preserve the journeys that used to work.')
+]),
+
 ]
