@@ -61,4 +61,22 @@ read('The first sample has a past','The simulator starts the counter with both p
 lab(belt,ld('[PE_IN] {CTUD STOCK PV=3}\n[N PE_END] .\n. .\n. .\n. .',[{name:'STOCK',type:'CTUD'}]),'Step once empty. Reset the simulation, add a carton before the first step and try again. Compare the two starting counts.',true)
 ]),
 
+// 6C3
+lesson('6C3','6.2','Tell the loader when to wait','CTUD cascade',[
+predict('6.2.q1','At the rivet desk PB2 loads three. The fitter presses PB1 at 0.4, 0.8 and 1.2 seconds. When does H3 ask for a new strip?','The load puts three in CV. The third stroke brings the count to zero and turns on Q.'),
+project('6.2','The packer is falling behind the loader. At three cartons the loader needs a flashing light to tell her to wait. The belt should keep clearing the queue.',[
+'Enable with START and disable with STOP, giving Stop priority.',
+'Use CTUD to count arrivals at PE_IN and departures as PE_END clears.',
+'Get the count right from the first scan, including an empty start.',
+'Run CONV only when enabled with cartons on the belt.',
+'While enabled, keep LAMP_RUN steady below three and flash it for half a second on and half a second off at three or more.',
+'Keep the lamp dark when disabled.'
+],'Use N on the exit. Test QD for the drive and QU for the two clocks. Gate the entire lamp rung with ENABLE.',['Empty startup','One trip','Three cartons waiting','Station disabled'],e=>{
+ if(e.solution.lang==='ladder')e.solution.text=e.solution.text.replace('[ENABLE] [/C_BELT.QU] (LAMP_RUN)\n[C_BELT.QU] [/T_ON.Q] +.', '[/C_BELT.QU] --- [ENABLE] (LAMP_RUN)\n[C_BELT.QU] [/T_ON.Q] +.')
+}),
+q('A new carton arrives on the same scan that the last one leaves. What happens to CV?','It stays the same','It goes up','It goes down','The two rises cancel each other.','6.2.q2'),
+q('Which output should be high with four cartons and PV set to three?','QU','QD','Neither','QU stays high above the threshold.'),
+q('Why does a slashed PE_END give trouble at startup?','It starts high on an empty belt','It starts low on an empty belt','It resets the counter','The first high can look like a new event.')
+]),
+
 ]
