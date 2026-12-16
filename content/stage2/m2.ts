@@ -75,4 +75,18 @@ q('The fan and heater are on. Someone presses S0. What happens to K2?','K2 drops
 sheet(oven,'Turn S2 on before starting the fan. Hold S1 until the lamp comes on. Let go, then press Stop. Find the first place the green line disappears in path 3.')
 ]),
 
+// 2B2
+lesson('2B2','1.5','The coil is off but the pump turns','crossReference',[
+read('Listen for the clunk',`You press Stop. The flag on K1 drops back, yet the pump keeps turning. Where would you look on the drawing?
+
+In this simulator a **welded** contact stays together when the mechanism lets go. A dark coil tells you the request has gone away. The path through the main poles tells you whether the motor still has power.
+
+Try the opposite fault first. If you ask for a start and the coil stays dark, follow the control path from the supply until the green line stops.`),
+pick(pump,'Start is down. Which open device has taken away the feed to K1?','F2nc','The supply reaches 95. It stops before 96. Follow the same F2 tag across to the motor current path.','1.5.q1',{state:{ops:{S1:true},trip:{F2:true}}}),
+pick(pump,'Stop is down and K1 has lost its coil supply. Where is current still getting through to the motor?','K1main','The three main poles have stayed together in the simulation. The fault is on the power sheet.','1.5.q2',{state:{ops:{S0:true},weld:{K1:true}}}),
+order('Put this successful start in order.',['The operator presses S1.','The coil gets its supply.','The armature closes the main and auxiliary contacts.','The operator lets go and 13–14 carries the call.'],'The auxiliary pair must close before the operator lets go.','1.5.q3'),
+q('S0 is released. Terminal 11 is at 24 V relative to M and 12 is at 0 V. What do the two readings suggest?','The path through S0 is open','S0 is passing current','There is no control supply','A closed pair would put the two terminals at almost the same potential.','1.5.q4'),
+sheet(pump,'Start the simulated pump, then tick K1 welded. Press Stop. Compare the coil with the motor current. Clear the fault and repeat the stop test.',undefined,true)
+]),
+
 ]
