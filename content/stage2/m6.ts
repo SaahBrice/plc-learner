@@ -47,4 +47,11 @@ q('Which pin on CTU starts a fresh tally at zero?','R','LD','CD','An up counter 
 q('What makes the P contact ready for a second strip?','A low sample of PB2','Another stroke','An empty magazine','The detector only knows the refill signal.')
 ]),
 
+// 6C1
+lesson('6C1','','One comes in as another leaves','CTU CTD N',[
+read('The loader and packer share a number','A carton arrives at B1 just as another clears B2. The belt held two before the scan and still holds two afterwards.\n\nChoose **CTUD** and allow five rows. CU and CD take rises for arrivals and departures. R clears the count. LD loads PV. If both are high, reset comes first.\n\nCV gives the number on the belt. The upper output QU asks whether CV has reached or passed PV. The lower limit output QD asks whether CV is zero or below. Read either with a contact named after the instance, for example STOCK.QD.'),
+chart('CTUD',[[3,{PV:2},'Start empty. Find QD high and QU low.'],[3,{CU:true},'One arrives. Neither limit is true.'],[3,{CU:false},'Leave a gap before the next carton.'],[3,{CU:true,CD:true},'One in and one out in the same scan. CV holds at one.'],[3,{CU:false,CD:false,LD:true},'Load the target value. QU comes on at two.'],[3,{LD:false,CD:true},'A departure takes the tally back to one.'],[3,{R:true,LD:true},'Reset and load together leave zero. QD comes back on.']]),
+lab(panel,ld('[PB1] {CTUD STOCK PV=2} (H1)\n[PB2] .\n[/PB3] .\n. .\n. .\n\n[STOCK.QD] (H3)',[{name:'STOCK',type:'CTUD'}]),'Add a tray with PB1 and release. Pause and set both PB1 and PB2 down before stepping. Check CV. Reset with PB3, then fill to two.')
+]),
+
 ]
