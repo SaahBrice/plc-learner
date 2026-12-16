@@ -54,4 +54,19 @@ chart('TOF',[[3,{PT:1000},'Before the first request Q is low.'],[4,{IN:true},'Th
 lab(panel,timed('TOF','3s'),'Let PB1 stand for the light switch. Turn it off, wait two seconds and switch it back on. Watch ET. Turn it off again and let H1 go dark.')
 ]),
 
+// 5C2
+lesson('5C2','','Another tray arrives','TOF',[
+lab(oven,ld('[FAN_START] {TOF PURGE PT=T#2s} (FAN)\n. .',[{name:'PURGE',type:'TOF'}]),'The fan is on a test lead today. Hold FAN_START for a second, release, then press again during the extra two seconds. Look for any interruption in FAN.'),
+read('Where the stop request belongs','The test lead ignores Stop. Put STOP and OL after the timer and either can interrupt the fan immediately. Put them before the timer and a drop looks like a request to begin the delay.\n\nOn this cool bench the test operator wants Stop to interrupt immediately. Later you’ll give the hot oven its own cooling rule.'),
+task(oven,'[FAN_START] [STOP] [OL] (FAN)',ld('[FAN_START] {TOF PURGE PT=T#2s} [STOP] [OL] (FAN)\n. .',[{name:'PURGE',type:'TOF'}]),'The oven is cold and the fitter is testing its extractor. She wants to hear the fan between short taps on the test button.',[
+'Start FAN immediately on FAN_START.',
+'Keep it on for two seconds after the last release.',
+'Interrupt the output while Stop is pressed or OL is tripped.',
+'Leave the heater off.'
+],'Check the output permissions after Q.',[{name:'Two taps',steps:[{at:0,set:{FAN_START:true}},{at:100,expect:{FAN:true,HEATER:false},hold:3200},{at:300,set:{FAN_START:false}},{at:1500,set:{FAN_START:true}},{at:1700,set:{FAN_START:false}},{at:3800,expect:{FAN:false}}]},{name:'Stop during the delay',steps:[{at:0,set:{FAN_START:true}},{at:300,set:{FAN_START:false}},{at:500,set:{STOP:true}},{at:600,expect:{FAN:false}}]}]),
+q('What starts ET on TOF?','A fall at IN','A rise at IN','Powering an idle panel','The extra time begins when the request ends.'),
+q('Which block waits before starting a load?','TON','TOF','SR','TON needs a continuous request for the preset interval.'),
+q('If Stop opens only the path after Q, what could happen on a quick release?','The fan could run for the time left','ET is cleared by Stop','PT becomes zero','The timer still has its own state. The hot oven will need a separate way to cancel a pending run.')
+]),
+
 ]

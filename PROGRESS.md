@@ -206,3 +206,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 5B1 · Find the dial on the screen (s2.ld.5B1, 3 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 5B2.
 - [x] 5B2 · Give K1 time to answer (s2.5.1, 7 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 5C1.
 - [x] 5C1 · The fan you still hear outside (s2.ld.5C1, 3 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 5C2.
+- [x] 5C2 · Another tray arrives (s2.ld.5C2, 6 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 5D1.
