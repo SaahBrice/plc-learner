@@ -57,4 +57,12 @@ q('How many R_TRIG instances would you give two independent eyes?','Two','One','
 q('Which test should stay true the whole time the carton blocks B1?','An ordinary PE_IN contact','P on PE_IN','Q of ARRIVE','An ordinary contact follows the level.')
 ]),
 
+// 4C1
+lesson('4C1','','Wait for the back of the carton','P conveyor',[
+lab(belt,drive+'[PE_END] (LAMP_RUN)','Start a carton down the belt. Watch the far eye. When the light first comes on, how much of the carton still has to pass B2?'),
+read('The label goes on the back','The leading face cuts the beam. A second later the back passes and light reaches the receiver again. PE_END drops from 1 to 0.\n\nThat step down is a falling edge. Choose **N** for negative. A falling-edge contact passes only on the scan that sees the drop. A slashed contact would pass for the entire empty interval.'),
+trace('[N PE_END] (LAMP_RUN)',[[{PE_END:false},'Empty belt. There was no carton to leave.','0 → 0'],[{PE_END:true},'The front arrives. Wait.','0 → 1'],[{PE_END:true},'The middle passes the eye.','1 → 1'],[{PE_END:false},'The back clears B2. Send the mark.','1 → 0'],[{PE_END:false},'The beam stays clear. The mark is over.','0 → 0']]),
+lab(panel,'[PB1] (H1)','Make H1 flash on release. Use PB1 as the beam and step with it down, then up, then up again. Check the last two scans carefully.',true)
+],1),
+
 ]

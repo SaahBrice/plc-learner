@@ -193,3 +193,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 4A3 · A camera at the loading point (s2.ld.4A3, 5 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 4B1.
 - [x] 4B1 · The scan that catches the front edge (s2.ld.4B1, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 4B2.
 - [x] 4B2 · One inspection per carton (s2.ld.4B2, 7 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 4C1.
+- [x] 4C1 · Wait for the back of the carton (s2.ld.4C1, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 4C2.
