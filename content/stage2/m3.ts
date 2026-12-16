@@ -27,4 +27,21 @@ q('Which value would you check before letting go on this version?','AUX','The ad
 lab(pump,command,'Replace the contact below START with AUX. Start the pump and wait for the reply. Prove you can let go and still stop the pump from the same button station.',true)
 ]),
 
+// 3A3
+lesson('3A3','','A pump that never answered','feedbackSeal',[
+read('The shift note says “runs”',`The operator heard a click at the desk. Across the room the green lamp stayed dark. One scan is long enough to write the request, but the reply can take several.
+
+Use the lamp to show what K1 actually did. Test a tap that ends before the reply, then a press that lasts long enough to get one.`),
+task(pump,command+'\n\n[MOTOR] (LAMP_RUN)',feedback+'\n\n[AUX] (LAMP_RUN)','A loose coil lead left the wash pump silent all morning. The operator saw a green lamp anyway.',[
+'Let START ask for the pump while STOP and OL are healthy.',
+'Keep the pump on after release only if AUX has closed.',
+'Use AUX to light LAMP_RUN.',
+'Make STOP cancel the request.'],'Check the two places where a request has been mistaken for a reply.',[
+{name:'A full press',steps:[{at:0,set:{START:true}},{at:250,set:{START:false}},{at:350,expect:{MOTOR:true,LAMP_RUN:true}},{at:400,set:{STOP:true}},{at:600,expect:{MOTOR:false,LAMP_RUN:false}}]},
+{name:'No pickup',steps:[{at:0,fault:{dip:true},set:{START:true}},{at:100,expect:{MOTOR:true,LAMP_RUN:false}},{at:200,set:{START:false}},{at:300,expect:{MOTOR:false}}]}]),
+q('The operator lets go before AUX closes. What does the next scan write?','A zero','A one','A second Start pulse','There is no longer a path to the coil.'),
+q('Where should the two paths meet?','Before STOP','After OL','At the right rail','A shared permission must see both requests.'),
+q('Which contact on the pump drawing supplied that reply?','K1 13–14','F2 95–96','S0 11–12','Trace the auxiliary pair back to the AUX input.')
+]),
+
 ]
