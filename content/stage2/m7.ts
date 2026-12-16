@@ -85,4 +85,19 @@ read('Three seconds to notice','Give each request a three-second warning before 
 lab(gate,cases['5.2.q1'].src as Src,'Tap OPEN. Press Stop during the warning, release it and ask again. Watch T_WARN start from zero. This trial times the drive. The flashing lamp is your job next.')
 ]),
 
+// 7D2
+lesson('7D2','5.2','A full warning on the second try','warning',[
+predict('5.2.q1','Open at zero, Stop at one second, then Open again at two seconds. When can the gate begin to move?','The first second was lost with the first request. The next three seconds finish at five.'),
+project('5.2','The yard has a blind corner. Drivers need to see the amber light before the gate moves, including after somebody cancels a trip and asks again.',[
+'Remember OPEN or CLOSE until the matching limit, Stop or overload.',
+'Ignore the opposite button during a trip and ignore a request for the present end.',
+'Wait three full seconds before moving in either direction.',
+'Flash BEACON immediately for half a second on and half a second off throughout the warning and travel.',
+'Leave the lamp dark when idle.'
+],'Share one warning clock between the two requests. Start the bright half of the flash with the request.',['First flash','Both journeys','Stop before travel','Already home','Opposite request']),
+q('A flasher runs continuously behind a contact that hides it while idle. What might a driver see on pressing Open?','A dark interval before the first flash','A longer travel time','Two contactors in at once','The request could arrive halfway through a dark interval.','5.2.q2'),
+q('Which signal ends an opening trip?','LS_OPEN falling','LS_CLOSED rising','A second flash','Leaving home releases B2. Arrival opens B1.'),
+q('Why time the two requests in parallel?','Either direction needs the same warning','Both must be active','The timer needs two instances','The requests exclude each other and use the same delay.')
+]),
+
 ]
