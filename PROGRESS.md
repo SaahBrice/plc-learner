@@ -203,3 +203,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 4E3 · Make the operator let go (s2.4.3, 6 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 5A1.
 - [x] 5A1 · The click comes two seconds late (s2.ld.5A1, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 5A2.
 - [x] 5A2 · Ignore a brief wobble (s2.ld.5A2, 5 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 5B1.
+- [x] 5B1 · Find the dial on the screen (s2.ld.5B1, 3 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 5B2.

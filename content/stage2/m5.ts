@@ -23,4 +23,11 @@ q('What happens to the elapsed interval on release?','It returns to zero','It pa
 q('Would a single scan from a P contact hold this coil long enough?','No, it gives only 10 ms here','Yes, P stays on','Yes, the delay remembers the pulse','The coil must stay powered throughout the wait.')
 ]),
 
+// 5B1
+lesson('5B1','','Find the dial on the screen','duration pins',[
+read('The box has four pins','The on-delay block is called **TON**. Follow the wire into IN. That is the signal you used to put on A1. The dial setting goes into PT, the preset time.\n\nRead across the box. Q gives the decision that used to come from terminals 15 and 18. ET shows elapsed time. You can watch it climb during the wait.\n\nPlace TON with T or + Block. Leave room for two rows. Type T#1s into PT. For a timer called T1 a contact named **T1.Q** reads the result on a later rung.'),
+chart('TON',[[3,{PT:1000},'The dial is already set. PT reads 1000 ms even with IN low.'],[5,{IN:true},'The first high sample starts the clock at zero. Watch ET climb.'],[5,{},'Look just short of one second. Q is still low.'],[4,{},'At one second Q rises and ET stops at PT.'],[3,{IN:false},'Let go. Q and ET return to zero together.']],100),
+lab(panel,timed('TON','1s'),'Run and hold PB1 until H1 lights. Read ET on the box. Release PB1. Set PT to T#3s and try again.',true)
+]),
+
 ]
