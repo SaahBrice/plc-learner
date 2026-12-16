@@ -147,4 +147,21 @@ q('A jammed Start keeps S high. What happens when R1 falls?','The request comes 
 lab(panel,ld('[PB1] {RS REQUEST R1=PB2} (H1)\n. . .',[{name:'REQUEST',type:'RS'}]),'Use PB2 as Stop. Try the same two-button test as before. Delete the box and build it again using + Block. Set R1 to PB2 and repeat the test.',true)
 ]),
 
+// 3D3
+lesson('3D3','3.1','A stuck Start button','SR RS',[
+predict('3.1.q1','Start is jammed down. At 300 ms someone holds Stop. Which of the two writes gets the last word?','Look at the order. The clear request runs first and the jammed button puts a 1 straight back.'),
+read('Two ways to ask for a stop',`In the editor, leave R1 empty to feed it from the second row. A slashed STOP contact on that row passes a request when the button opens. OL can ask for the same thing.
+
+Place the overload test on a third row and join its right edge to the Stop path. Both requests now reach R1. Try them one at a time.`),
+project('3.1','A packaging line kept running while the operator held Stop. The Start button had jammed. The shift lead wants the priority to be clear from the block name.',[
+'Use one RS instance to remember the run request.',
+'Make STOP and an overload clear it even with START held.',
+'With START released, resetting OL must leave the motor off.',
+'Let AUX drive LAMP_RUN and show a trip on LAMP_FAULT.'
+],'Give R1 two paths. Either a zero on STOP or a zero on OL should reach it.',['Tap and stop','The button sticks','Trip and restore']),
+q('A Set coil wrote a 1 last scan. Neither Set nor Reset gets a request now. What is left?','A 1','A 0','An unknown value','There has been no new write.','3.1.q2'),
+fill('Choose the block for each desk.','For a run request where Stop wins use ___. For a new alarm that must beat Clear use ___.',['RS','SR'],'Read the first letter to see which request wins a tie.','3.1.q3'),
+q('Why use a slashed test of STOP here?','A pressed button gives the reset path a zero to test','The block expects a low reset request','The physical button is open at rest','The wire goes low. The slash turns that reading into a true request at R1.')
+]),
+
 ]
