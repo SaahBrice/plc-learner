@@ -35,4 +35,13 @@ q('Why did the meter still show a low resistance with the contact open?','The up
 {type:'meterDesk',mode:'parallel',body:'Make A to D read OL. Restore just the upper branch. Find two different ways to make the tone return.'}
 ]),
 
+// 9B2
+lesson('9B2','','Find the bad link on the spare strip','isolated',[
+read('Four screws on a loose strip','The drawing on the test ticket shows three links. The technician can see all three from the front. One has an internal break.\n\nFirst prove that A to D is open. Then move just one probe to narrow the search. Select adjacent screws before replacing a link. Finish by testing the whole strip again.'),
+{type:'meterDesk',mode:'repair',body:'This isolated strip should join all four screws. Find the first open section. Use Replace selected link on that pair and check A to D again.'},
+q('A to B and C to D both pass. A to D is open. Which link needs attention?','B to C','A to B','C to D','Both outside sections have already passed.'),
+q('What could hide the same break on the previous board?','Another branch between the screws','A longer label','A zero supply voltage','The test current would have another way back.'),
+q('On the voltage desk, how do you compare a terminal with the supply return?','Black at M and red at the terminal','Both leads at M','Continuity across the powered input','The reference for that reading is M.')
+]),
+
 ]
