@@ -105,4 +105,12 @@ q('Which block could bridge a short hole before the stamp timer?','TOF','A Set c
 q('How many 10 ms scans fit in this mark?','30','3','300','Divide the pulse width by the scan time.')
 ]),
 
+// 5E1
+lesson('5E1','','Start the second clock at the click','TON instance',[
+read('One second to settle, two to read','At the inspection desk a tray has to sit still for one second before the reader comes on. Give the reader another two seconds before lighting the ready lamp.\n\nFeed the first timer’s Q into the next timer’s IN. That chain is called a cascade. Each clock owns its own elapsed time. Start both from the same button by mistake and the longer wait will finish a whole second early.'),
+lab(panel,ld('[PB1] {TON SETTLE PT=T#1s} (H1)\n. .\n\n[SETTLE.Q] {TON READ_TRAY PT=T#2s} (H2)\n. .',[{name:'SETTLE',type:'TON'},{name:'READ_TRAY',type:'TON'}]),'Hold PB1. Watch H1 come up and check the elapsed time on the second clock at that instant. Let go before H2 lights and try again.'),
+q('Where is the second timer at 1.5 seconds into a steady press?','Half a second into its wait','Already finished','Still at zero','It started one second after the first.'),
+lab(panel,ld('[PB1] {TON A PT=T#1s} (H1)\n. .\n\n[PB1] {TON B PT=T#2s} (H2)\n. .',[{name:'A',type:'TON'},{name:'B',type:'TON'}]),'Repair the early ready lamp. Change one contact so H2 needs three continuous seconds from PB1.',true)
+]),
+
 ]
