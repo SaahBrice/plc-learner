@@ -78,4 +78,11 @@ q('Where does the travel timer start?','At the drive command','At the first butt
 q('Why store the missed deadline?','Stopping the drive clears the timer input','A timer cannot measure seven seconds','A limit switch always stays open','The operator needs the evidence after the clock resets.')
 ]),
 
+// 7D1
+lesson('7D1','','The first flash belongs to the request','reverse cascade',[
+machine(gate,'Find H1 above the gate. The driver at the far end of the yard can see this amber beacon long before she can tell whether the leaf is moving.'),
+read('Three seconds to notice','Give each request a three-second warning before any movement. Start the beacon from the stored request. If you wait for a motor output, the driver gets her first flash just as the leaf moves.\n\nThis version finishes one trip at a time. While an opening request is active the Close button has no effect. Stop cancels the request and all its time.'),
+lab(gate,cases['5.2.q1'].src as Src,'Tap OPEN. Press Stop during the warning, release it and ask again. Watch T_WARN start from zero. This trial times the drive. The flashing lamp is your job next.')
+]),
+
 ]
