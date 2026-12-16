@@ -139,4 +139,23 @@ q('Why keep a test of FAN even if you have FAN_AUX?','Stop can remove the reques
 lab('wiredOven','[FAN_START] [STOP] [OL] (FAN)\n[FAN] +.\n\n[FAN] --- [HEAT_SEL] (HEATER)','Replace the wire in the second rung with a test of FAN_AUX. Run the same failure again. This time the heater must drop even though FAN still reads 1.',true,true)
 ]),
 
+// 2C3
+lesson('2C3','2.2','Project · Bring the drying oven back','fanFeedback',[
+predict('2.2.q1','Someone copied the two closed symbols straight off the paper. What happens when the operator tries the fan and then selects heat?','With healthy wiring both STOP and OL read 1. Each slash asks for zero, so neither lets the start through.'),
+project('2.2','A bakery has moved the drying oven onto a PLC. The fan refuses to start and the trays are still wet. Repair the copied program.',[
+'A tap on FAN_START should keep the fan running.',
+'STOP must win even during a start.',
+'An overload must stop the fan until a new start.',
+'Let HEAT_SEL turn on HEATER only while FAN and FAN_AUX are both on.',
+'Make LAMP_HEAT follow HEATER.'
+],'Start with the input values at rest. Build the holding path round FAN_START alone. Then check what K1 actually did.',['Dry a tray','Select heat first','Trip the fan','Stop during Start'],e=>{
+ e.solution=ld('[FAN_START] [STOP] [OL] (FAN)\n[FAN] +.\n\n[FAN] [FAN_AUX] [HEAT_SEL] (HEATER)\n\n[HEATER] (LAMP_HEAT)')
+ e.show?.push('FAN_AUX')
+ e.scenarios.push({name:'The fan coil loses power',steps:[{at:0,set:{FAN_START:true,HEAT_SEL:true}},{at:250,set:{FAN_START:false}},{at:350,expect:{HEATER:true}},{at:400,fault:{fanDrop:true}},{at:600,expect:{HEATER:false,LAMP_HEAT:false}}]})
+}),
+order('A second oven arrives. How would you turn its relay circuit into a program?',['Find the loads and the contacts that feed them.','Match the field wires to the PLC terminals.','Decide which input value passes each test.','Build the rungs and try the awkward cases.'],'The value a contact should test only makes sense once you know how that input is wired.','2.2.q2'),
+fill('Write the first draft in ST using just the fan command.','HEATER := ___ AND HEAT_SEL;',['FAN'],'That first draft still needs AND FAN_AUX to catch the missing pickup.','2.2.q3'),
+q('With the oven stopped the operator selects heat. Which signal should turn on straight away?','HEAT_SEL alone','HEATER','FAN_AUX','The selector tells you what someone wants. The two fan tests still have to pass.')
+]),
+
 ]

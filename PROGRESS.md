@@ -172,3 +172,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 2B3 · Follow the wire back to AUX (s2.2.1, 7 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 2C1.
 - [x] 2C1 · What happens if you turn the heat on first? (s2.ld.2C1, 5 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 2C2.
 - [x] 2C2 · Did the fan contactor answer? (s2.ld.2C2, 5 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 2C3.
+- [x] 2C3 · Project · Bring the drying oven back (s2.2.2, 5 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 3A1.
