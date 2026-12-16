@@ -39,4 +39,12 @@ q('Which event should the blue button record?','An acknowledgement','A new run r
 q('What can a dark LAMP_RUN prove in this program?','MOTOR was written low','The shaft has stopped','K1 has opened','The lamp follows a command. There is no shaft sensor on its rung.')
 ]),
 
+// 8B1
+lesson('8B1','','The overload cleared before dawn','safetyRelay resetCoil',[
+lab(mix,cases['3.3.ex1'].starter as Src,'A different mixer has only a trip lamp. Start it, release Start and trip OL. Restore OL. Look at LAMP_RESET. What will the morning crew see?'),
+read('Keep a record of the interruption','This desk needs fault memory. Set FAULT on the scan that sees a trip. Leave it set when OL returns. Now the blue lamp can tell the next shift what happened.\n\nOpening the lid to load an idle mixer is routine. Opening it during a run is an interruption. Read MOTOR before the drive rung writes its new value or you will miss the distinction.'),
+trace('[/GUARD] [MOTOR] (S FAULT)\n\n[START] [GUARD] (MOTOR)',[[{GUARD:true,START:true},'Hold Start on the teaching trace. The lid is closed and MOTOR becomes one.','GUARD = 1'],[{GUARD:false},'The lid opens. The top rung can still see the previous command.','Set FAULT before dropping MOTOR'],[{START:false,GUARD:true},'The lid closes. The record remains.','FAULT = 1']]),
+lab(mix,ld('[/OL] (S FAULT)\n\n[RESET] [OL] (R FAULT)\n\n[FAULT] (LAMP_RESET)',[{name:'FAULT',type:'BOOL'}]),'Trip OL. Tap Reset during the trip and release Reset. Restore OL. Find the lamp still waiting and clear it with a new tap.')
+]),
+
 ]
