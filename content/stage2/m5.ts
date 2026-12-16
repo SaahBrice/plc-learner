@@ -47,4 +47,11 @@ q('Which value belongs on PT for this pump?','T#300ms','T#300s','T#3s','Three te
 q('Why give two pumps different timer names?','Each needs its own start time','A contact can be read only once','They need different settings','Even identical settings need independent clocks.')
 ]),
 
+// 5C1
+lesson('5C1','','The fan you still hear outside','TON oven',[
+read('The switch is off. Listen.','The drying room light goes out as you leave. You can still hear the extractor clearing the steam. It started with the light and stayed on after the light went out.\n\nChoose **TOF** for this off-delay. IN takes the light request. Q drives the fan immediately. PT sets the extra running time. Watch ET start when IN falls.'),
+chart('TOF',[[3,{PT:1000},'Before the first request Q is low.'],[4,{IN:true},'The light comes on. Q rises in the same scan.'],[5,{IN:false},'Light off. The fan keeps running while ET climbs.'],[4,{IN:true},'Someone comes back. ET returns to zero and the fan keeps going.'],[10,{IN:false},'This departure starts a full new second.'],[4,{},'At one second Q falls.']],100),
+lab(panel,timed('TOF','3s'),'Let PB1 stand for the light switch. Turn it off, wait two seconds and switch it back on. Watch ET. Turn it off again and let H1 go dark.')
+]),
+
 ]
