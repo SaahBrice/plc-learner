@@ -27,4 +27,12 @@ pick(gate,'The model is idle after the reversal fault. Select both extra links t
 q('The PLC writes MOTOR high. Which observation tells you K1 actually moved?','AUX rises','The command stays high','The rung is green','The reply comes back from the moving contact.')
 ]),
 
+// 9B1
+lesson('9B1','','The meter beeps across an open switch','meterProbes branch',[
+read('A different bench for continuity','The virtual supply is disconnected on this board. Switch to continuity by opening the next card. The meter now supplies its own small test current. A low resistance gives a tone if sound is on. OL on this display means an open path.\n\nThe meter can only tell you that its current found a way between the probes. Look for a second route before deciding which contact carried it.'),
+{type:'meterDesk',mode:'parallel',body:'Put the probes at B and C. Open B–C and look at the reading. Trace the upper line with your finger. Remove that parallel path. Now close B–C and listen again.'},
+q('Why did the meter still show a low resistance with the contact open?','The upper branch connected the probes','The display was measuring 24 V','The meter proved the contact was closed','The test current could go around the open contact.'),
+{type:'meterDesk',mode:'parallel',body:'Make A to D read OL. Restore just the upper branch. Find two different ways to make the tone return.'}
+]),
+
 ]
