@@ -180,4 +180,20 @@ q('Why release the button before the test?','A held button could write both bits
 lab(panel,ld('[PB1] (S MARK)\n\n[PB2] (R MARK)\n\n[MARK] (H1)',[{name:'MARK',type:'BOOL'}]),'Make MARK survive lunch. Test a power cycle after marking a tray and another after clearing it with PB2.',true)
 ]),
 
+// 3E3
+lesson('3E3','3.2','A quiet return at the water plant','dip retain',[
+predict('3.2.q1','Start has been released. K1 loses power from 0.5 to 1.5 seconds while the PLC keeps scanning. What will the pump do?','MOTOR feeds its own holding path. The PLC never saw a reason to clear that request.'),
+predict('3.2.q2','RUN is marked RETAIN. A second outage reboots the controller at one second. What happens when it scans again?','The saved run request is still there. With Stop and the overload healthy, the output gets a new command.'),
+project('3.2','The water plant has two ways to use its pump. The operator runs it continuously to fill the tank and nudges it in Jog to check the flow.',[
+'In Run, let START keep the pump running after release.',
+'In Jog, run only while START is down.',
+'Give Stop and the overload priority in both modes.',
+'With Start released, keep the pump off after a supply dip or an overload reset until the next start.',
+'Show AUX on LAMP_RUN and an overload trip on LAMP_FAULT.'
+],'Follow the lower branch when K1 drops. Which two contacts must both pass for that branch to hold?',['Fill the tank','K1 loses power','Check the flow','Trip the overload','Change modes']),
+q('Which record would you keep through a reboot?','The number of trays packed this shift','The last request to run the pump','The last reading of the Stop button','The packed trays are still on the pallet. Read the buttons again and ask for a new run request.','3.2.q3'),
+q('Where does the Jog test belong?','In the holding branch','After the join','In series with the run lamp','Start must still have a path when Jog is selected.'),
+q('Which block clears its result when both requests arrive?','RS','SR','A Set coil on its own','The first letter names the winning request.')
+]),
+
 ]

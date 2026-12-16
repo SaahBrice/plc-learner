@@ -187,3 +187,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 3D3 · A stuck Start button (s2.3.1, 6 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 3E1.
 - [x] 3E1 · The lights stayed on at the desk (s2.ld.3E1, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 3E2.
 - [x] 3E2 · What survived the reboot? (s2.ld.3E2, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 3E3.
+- [x] 3E3 · A quiet return at the water plant (s2.3.2, 6 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 4A1.
