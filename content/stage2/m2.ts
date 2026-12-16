@@ -115,4 +115,17 @@ q('MOTOR is on. After a second K1 is still out and AUX reads 0. Where would you 
 pick(starterDrawing(),'The simulated contactor has stuck. Find the field contact that tells the PLC it has stayed in.','K1aux','In this model the auxiliary moves with the armature. It keeps feeding AUX after MOTOR goes off.','2.1.q4',{sheets:['io'],state:[{ops:{S1:true},plc:{MOTOR:true}},{ops:{S1:false},weld:{K1:true}},{ops:{S0:true},plc:{MOTOR:false}}]})
 ]),
 
+// 2C1
+lesson('2C1','','What happens if you turn the heat on first?','crossReference ioDrawing',[
+machine('wiredOven',`There are two contactors behind this door. Find K1 and K2 in **Contactors**. One carries the current for a 2.2 kW fan. The other supplies a 9 kW heater.
+
+A new operator has turned the heat selector before starting the fan. Look at the two flags. Should either have moved yet?`),
+sheet(oven,'Here’s the relay version. Turn S2 on first. Now tap S1. Follow the first path down to K1, then find the contact that lets K2 pull in. Leave S2 on and press S0.'),
+q('Which part of that drawing tells you the heater depends on the fan?','K1 above S2','The wattage of the heater','K2 above the white lamp','Look at 43–44. The heater has no route to its supply while K1 is out.'),
+read('Give each wire a name',`S1 now lands on FAN_START. S2 lands on HEAT_SEL. The program sends FAN to K1 and HEATER to K2. The white lamp has a separate output called LAMP_HEAT.
+
+Look at S0 and F2 before copying the drawing. The two closed paths bring a 1 to STOP and OL. You already know which bars ask for a 1.`),
+lab('wiredOven','[FAN_START] [STOP] [OL] (FAN)\n[FAN] +.','Run this first rung. Tap FAN_START and let go. Turn HEAT_SEL on. The heater stays off because nobody has written HEATER yet. Now stop the fan.')
+]),
+
 ]

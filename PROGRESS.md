@@ -170,3 +170,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 2B1 · Where does 43–44 go? (s2.1.4, 7 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 2B2.
 - [x] 2B2 · The coil is off but the pump turns (s2.1.5, 6 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 2B3.
 - [x] 2B3 · Follow the wire back to AUX (s2.2.1, 7 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 2C1.
+- [x] 2C1 · What happens if you turn the heat on first? (s2.ld.2C1, 5 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 2C2.
