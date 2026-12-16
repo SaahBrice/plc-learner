@@ -14,4 +14,13 @@ q('You see 24 V across A1 and A2 after half a second. H1 is dark. What should yo
 bench('Turn the dial to three seconds. Release KT1 after two and energise it again straight away. Does the first attempt buy you any time on the second?')
 ]),
 
+// 5A2
+lesson('5A2','','Ignore a brief wobble','timerRelay',[
+read('The float bobs on every wave','A wash tank sloshes as a basket goes in. The float closes for up to 1.2 seconds on a wave. A real high level keeps it closed. The operator wants a lamp within two seconds of a steady high level.\n\nThe dial gives you a duration. In the PLC a duration has type TIME. Write **T#2s** for two seconds or **T#1500ms** for one and a half. The letters after the number tell the editor which units you mean.'),
+bench('Use the switch as the float. Choose the shortest half-second setting that ignores 1.2 seconds. Try a short closure and then hold the switch until H1 lights. Compare elapsed time with the dial.'),
+q('Which setting gives the earliest warning here without reacting to a 1.2 second wave?','T#1500ms','T#1s','T#3s','At one and a half seconds a wave has already passed. Three seconds would miss the deadline.'),
+q('What happens to the elapsed interval on release?','It returns to zero','It pauses','The contact closes','The next attempt needs a full interval.'),
+q('Would a single scan from a P contact hold this coil long enough?','No, it gives only 10 ms here','Yes, P stays on','Yes, the delay remembers the pulse','The coil must stay powered throughout the wait.')
+]),
+
 ]
