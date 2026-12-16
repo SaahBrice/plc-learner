@@ -33,4 +33,18 @@ chart('CTD',[[3,{PV:3},'Before loading, the count is zero. Q already calls for a
 lab(panel,count('CTD',3),'Load with PB2. Release it and use PB1 three times. Try a fourth stroke while empty. What does the program know about the actual tool?')
 ]),
 
+// 6B2
+lesson('6B2','','The refill button sticks','CTD',[
+lab(panel,count('CTD',3),'Leave PB2 down and tap PB1 twice. Compare the number on the box with the single rivet you would expect to have left.'),
+read('Load just once','LD copies PV on every high scan. A stuck refill switch can make a magazine look permanently full. Put P on the refill signal and even a long press will give LD just one scan.\n\nCD already counts changes. Leave the stroke button on an ordinary contact.'),
+task(panel,count('CTD',3),ld('[PB1] {CTD C1 PV=3} (H3)\n[P PB2] .\n. .',[{name:'C1',type:'CTD'}]),'The fitter has found a sticky refill switch on the bench. She wants to finish testing a strip even when the switch stays down.',[
+'Load three rivets once per press of PB2.',
+'Use one rivet per press of PB1, even while PB2 stays down.',
+'Light H3 when empty and clear it on the next load.'
+],'Change the contact feeding LD. Watch CV while the refill switch stays high.',[{name:'Use a strip with Load stuck',steps:[{at:10,expect:{H3:true}},{at:100,set:{PB2:true}},{at:120,expect:{H3:false},hold:560},{at:300,set:{PB1:true}},{at:400,set:{PB1:false}},{at:500,set:{PB1:true}},{at:600,set:{PB1:false}},{at:700,set:{PB1:true}},{at:720,expect:{H3:true},hold:300},{at:900,set:{PB2:false,PB1:false}},{at:1100,set:{PB2:true}},{at:1200,expect:{H3:false}}]}]),
+q('LD and a new stroke arrive together. What does CV show?','Three','Two','Zero','The load takes priority over that stroke.'),
+q('Which pin on CTU starts a fresh tally at zero?','R','LD','CD','An up counter needs a reset. The magazine needs a load.'),
+q('What makes the P contact ready for a second strip?','A low sample of PB2','Another stroke','An empty magazine','The detector only knows the refill signal.')
+]),
+
 ]
