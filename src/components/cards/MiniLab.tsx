@@ -1,3 +1,4 @@
+import {RoutePanel} from './RoutePanel';
 // A compact lab for lesson cards: program (ladder or ST) beside the plant, with run controls and a timing diagram.
 import { WorkshopPanel } from './WorkshopPanel';
 import type { Palette } from '../../../content/stage2/pilotLedger';
@@ -77,7 +78,7 @@ export function MiniLab({ palette, plantId, value, onChange, show, faults, actio
           {rt?.fault && <div className="minilab-error">PLC stopped: {rt.fault.message}</div>}
         </div>
         <div className="minilab-plant">
-          {palette ? <WorkshopPanel sim={sim} names={signals} palette={palette} /> : <PlantView plant={sim.plant} onOperate={sim.operate} />}
+          {Array.isArray(palette) ? <RoutePanel sim={sim} tools={palette} faults={faults}/> : palette ? <WorkshopPanel sim={sim} names={signals} palette={palette} /> : <PlantView plant={sim.plant} onOperate={sim.operate} />}
           {!palette && faults && <FaultPanel plant={sim.plant} onFault={sim.setFault} />}
         </div>
       </div>

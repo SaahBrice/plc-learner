@@ -1,3 +1,4 @@
+import { project,predict } from './route'
 import { type Unit, ld, lesson, read, machine, q, pick, fill, order, sheet, lab, task } from './route'
 import {dolStarter,symbolBoard,fanHeater} from '../diagrams'
 import {starterDrawing} from '../../plants/wiredStarter'
@@ -87,6 +88,31 @@ pick(pump,'Stop is down and K1 has lost its coil supply. Where is current still 
 order('Put this successful start in order.',['The operator presses S1.','The coil gets its supply.','The armature closes the main and auxiliary contacts.','The operator lets go and 13–14 carries the call.'],'The auxiliary pair must close before the operator lets go.','1.5.q3'),
 q('S0 is released. Terminal 11 is at 24 V relative to M and 12 is at 0 V. What do the two readings suggest?','The path through S0 is open','S0 is passing current','There is no control supply','A closed pair would put the two terminals at almost the same potential.','1.5.q4'),
 sheet(pump,'Start the simulated pump, then tick K1 welded. Press Stop. Compare the coil with the motor current. Clear the fault and repeat the stop test.',undefined,true)
+]),
+
+// 2B3
+lesson('2B3','2.1','Follow the wire back to AUX','weld crossReference feedbackLamp',[
+read('The wire ends at a blue box',`Start at S1 on the new pump drawing. You reach START at %IX0.1. That’s as far as the copper goes. The letter I means input. On the other side, Q marks an output. Find MOTOR at %QX0.0 and follow it down to K1.
+
+Look back at the inputs. K1 has a pair of its own feeding AUX. That return trip tells the PLC whether the contactor moved.
+
+In the editor, **Signals** puts the tags beside their terminal addresses. Click a button there once to hold it and again to let go. **Machine** opens the drawing and cabinet. **Faults** lets you try a broken part.`),
+pick(starterDrawing(),'Nobody is pressing a button. Select both input boxes that should already be lit.','I_STOP I_OL','Stop and the overload both have a closed path at rest. The other three inputs have to wait.','2.1.q1',{sheets:['io']}),
+{type:'animation',speedMs:5100,anim:{kind:'schematic',diagram:starterDrawing(),sheets:['io'],steps:[
+{hl:['S1','A1'],ops:{S1:true},note:'Hold Start. Follow the first change down to the input. The output has its own supply path.'},
+{plc:{MOTOR:true},hl:['A1','K1'],note:'The program asks for K1. Now look for the other K1 marking above the AUX input.'},
+{ops:{S1:false},hl:['K1','A1'],note:'The operator lets go. The program keeps MOTOR on and K1 holds 13–14 closed.'},
+{plc:{MOTOR:false},ops:{S0:true},hl:['K1'],note:'Stop cancels the command. Give the contactor time to drop. The reply should disappear too.'}
+]}},
+project('2.1','The slurry pump once kept turning after the operator pressed Stop. The electrician wants a red light if K1 stays in after the PLC lets go.',[
+'Keep the tap-to-start circuit and give STOP priority.',
+'A trip must stop the pump until a new start.',
+'Drive LAMP_RUN from AUX.',
+'Light LAMP_FAULT on a trip or while AUX is on with MOTOR off.'
+],'Keep the overload test. Add a path under it that needs AUX and the absence of the MOTOR command.',['Fill and stop','K1 sticks','Trip and restore','Both buttons down']),
+q('START lights when you press the button. MOTOR stays dark. What should you check next?','The other tests feeding MOTOR','The pump bearings','The rating on the lamp','Start reached the PLC. Check STOP and OL before looking past the output.','2.1.q2'),
+q('MOTOR is on. After a second K1 is still out and AUX reads 0. Where would you trace next?','From the output through the coil and back to M','From S1 to START','From AUX to the lamp','The output light shows the request. The coil still needs a complete path.','2.1.q3'),
+pick(starterDrawing(),'The simulated contactor has stuck. Find the field contact that tells the PLC it has stayed in.','K1aux','In this model the auxiliary moves with the armature. It keeps feeding AUX after MOTOR goes off.','2.1.q4',{sheets:['io'],state:[{ops:{S1:true},plc:{MOTOR:true}},{ops:{S1:false},weld:{K1:true}},{ops:{S0:true},plc:{MOTOR:false}}]})
 ]),
 
 ]

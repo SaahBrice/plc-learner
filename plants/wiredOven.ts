@@ -22,7 +22,8 @@ export function ovenDrawing(): DiagramDef {
       dev('E1', 'heater', 'Heater bank 9 kW'),
     ],
     sheets: [
-      ioSheet(7, [
+      ioSheet(8, [
+        ...inPath(7, 3, [{id:'K1aux',kind:'no',tag:'K1',pins:['43','44']}], 'FAN_AUX', '%IX0.4'),
         ...inPath(0, 3, [{ id: 'S0', kind: 'pbNc', tag: 'S0', pins: ['11', '12'] }], 'STOP', '%IX0.0'),
         ...inPath(1, 3, [{ id: 'S1', kind: 'pbNo', tag: 'S1', pins: ['13', '14'] }], 'FAN_START', '%IX0.1'),
         ...inPath(2, 3, [{ id: 'S2', kind: 'selNo', tag: 'S2', pins: ['13', '14'] }], 'HEAT_SEL', '%IX0.2'),
@@ -68,11 +69,13 @@ export const wiredOven = wiredPlant({
     { name: 'FAN_START', address: '%IX0.1', type: 'BOOL', dir: 'in', desc: 'Fan start S1, NO', control: 'push', dev: 'S1' },
     { name: 'HEAT_SEL', address: '%IX0.2', type: 'BOOL', dir: 'in', desc: 'Heater selector S2: TRUE when switched on', control: 'toggle', dev: 'S2' },
     { name: 'OL', address: '%IX0.3', type: 'BOOL', dir: 'in', desc: 'Fan overload F2 95-96, NC: TRUE while healthy', control: 'push', nc: true, dev: 'F2' },
+    { name:'FAN_AUX',address:'%IX0.4',type:'BOOL',dir:'in',desc:'Fan contactor K1 43–44',control:'sensor' },
     { name: 'FAN', address: '%QX0.0', type: 'BOOL', dir: 'out', desc: 'Fan contactor K1' },
     { name: 'HEATER', address: '%QX0.1', type: 'BOOL', dir: 'out', desc: 'Heater contactor K2' },
     { name: 'LAMP_HEAT', address: '%QX0.2', type: 'BOOL', dir: 'out', desc: 'Heater-on lamp H1' },
   ],
   faults: [
+    {id:'fanDrop',label:'K1 loses supply',desc:'Open the simulated wire to the fan coil.',apply:(sim,on)=>sim.setBroken('W_FAN',on)},
     { id: 'trip', label: 'Fan overloaded', desc: 'The fan bearing seizes and F2 trips.', apply: (sim, on) => sim.setTrip('F2', on) },
     { id: 'weldK2', label: 'K2 contacts welded', desc: 'The heater contactor has welded shut.', apply: (sim, on) => sim.setWelded('K2', on) },
   ],

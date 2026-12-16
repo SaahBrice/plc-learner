@@ -8,7 +8,7 @@ import { PlantView } from '../plant/PlantView';
 import './workshop.css';
 
 const Equipment = lazy(() => import('../bench/Equipment'));
-export function WorkshopPanel({ sim, names, palette }: { sim: Sim; names: string[]; palette: Palette }) {
+export function WorkshopPanel({ sim, names, palette }: { sim: Sim; names: string[]; palette: Exclude<Palette,string[]> }) {
   const plant = sim.plant as BasePlant;
   const panel = plant.def.id === 'panel',
     field = plant.inputs(),

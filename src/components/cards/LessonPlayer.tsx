@@ -93,6 +93,7 @@ export function LessonPlayer({ route, cards, title, onExit, onFinish, onItemResu
     const src = c.type === 'exercise' ? c.exercise.starter : c.type === 'program' ? c.src : null;
     return src?.lang === 'ladder' && src.palette;
   });
+  route ||= cards.some(c=>Array.isArray(c.type==='exercise'&&c.exercise.starter.lang==='ladder'?c.exercise.starter.palette:undefined))
   const foundations = route || workshop || cards.some(c => c.type === 'field') || location.pathname.includes('/lesson/s1.');
   return (
     <div className={`player${route?' route':''}${foundations ? ' foundations' : ''}${workshop ? ' workshop' : ''}`}>

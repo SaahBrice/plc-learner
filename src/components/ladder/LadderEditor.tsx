@@ -53,7 +53,7 @@ interface Props {
 
 export function LadderEditor({ palette, value, onChange, globals, live, readOnly, error, warnings = [] }: Props) {
   const paths = !palette || palette!=='cells';
-  const rungs = !palette || palette==='rungs';
+  const rungs = Array.isArray(palette)||!palette || palette==='rungs';
   const inverse = rungs || palette==='inverse'||palette==='break';
   const available=TEMPLATES.filter(t=>!palette || ['no','coil'].includes(t.id) || (paths&&t.id==='wire') || (inverse&&t.id==='nc'));
   const editable = !readOnly && !!onChange;

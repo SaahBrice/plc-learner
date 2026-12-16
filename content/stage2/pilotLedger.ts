@@ -10,9 +10,10 @@ export const palette = {
   break: 'injectBreak',
   rungs: 'insertRung removeRung moveRung commentRung undo redo',
 } as const;
-export type Palette = keyof typeof palette;
+export type Palette = keyof typeof palette | string[];
 export function actions(level: Palette) {
-  const keys = Object.keys(palette) as Palette[];
+  if(Array.isArray(level)) return level;
+  const keys = Object.keys(palette) as (keyof typeof palette)[];
   return keys.slice(0, keys.indexOf(level) + 1).flatMap((k) => palette[k].split(' '));
 }
 export const pilotPlan = [

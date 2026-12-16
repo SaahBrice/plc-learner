@@ -24,3 +24,23 @@
 @media(max-width:900px){
  .inspect-machine,.route .quiz:has(.pick){display:block}
 }
+.route-panel {font-size:15px;display:grid;min-width:0;gap:4px}
+.route-panel nav {display:flex;gap:4px;margin-bottom:6px;flex-wrap:wrap}
+.route-panel .signal {display:flex;gap:5px;align-items:center;padding:2px;border-bottom:1px solid var(--line);font-size:15px}
+.signal>:first-child{flex:1}
+.route-panel button,.route .ld details button {border:1px solid var(--line2);padding:4px 7px;background:white;border-radius:6px;font-size:15px;color:inherit}
+.route-panel button[aria-pressed=true],.route-panel b[data-high=true]{background:#07684e;color:white}
+.route-panel b[data-high]{padding:4px 6px;border-radius:4px}
+.route .signal span{font-family:var(--mono)}
+.route .minilab-grid:has(.route-panel){grid-template-columns:minmax(0,1.9fr) minmax(265px,1fr)}
+.route .minilab-grid:has(.route-panel .pv){grid-template-columns: minmax(0,1fr) minmax(0,1.25fr)}
+.route .route-panel:has(.pv) {max-width:100%}
+.route .minilab-bar{flex-wrap:wrap}
+.route .ld-group {flex-wrap:wrap}
+.route .ld-props {gap:4px}
+.route .ld:has(.ld-comment) .ld-rung {padding-inline:3px}
+.route .live-sch .live-sch-bar{position:sticky;bottom:0;background:white;z-index:2}
+.route .minilab-grid:has(.route-panel) .ld-props-where {display:none}
+.route .ld:has(.ld-comment) .ld-rung-head{height:20px}
+.route .minilab-grid:has(.route-panel) .ld-toolbar .ld-mini{padding:3px}
+.route .minilab-grid:has(.route-panel) .ld-toolbar{padding:2px;gap:2px}
