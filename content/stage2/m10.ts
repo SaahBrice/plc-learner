@@ -30,4 +30,11 @@ q('What happens to closing if the beam input wire goes open?','The program refus
 order('Put the six sections in the agreed scan order.',['Update the stored fault.','Work out the two requests.','Check warning and rest time.','Write the motor commands.','Measure the journey.','Drive the beacon.'],'The lamp can use decisions already made above it. The next scan reads the travel result.','10.1.q4')
 ]),
 
+// 10B1
+lesson('10B1','','Keep the warning through a reversal','acceptance reverse',[
+read('The driver sees one continuous trip','A guard taps Close halfway through opening. The gate must rest for half a second, but the guard has already watched the two-second warning. How can the controller remember that?\n\nFeed the warning timer from either stored request. On a reversal, one goes away and the other arrives in the same scan. Put the timer below both decisions. It sees an unbroken request.\n\nThe rest timer watches the actual commands. It sees a gap. Those two clocks need different views of the same journey.'),
+trace('[REQ_OP] (BEACON)\n[REQ_CL] +.',[[{REQ_OP:false,REQ_CL:false},'For this trace the lamp shows what reaches the warning timer.','No trip'],[{REQ_OP:true},'The opening request begins the wait.','One request'],[{REQ_OP:false,REQ_CL:true},'The requests swap in one scan. The result never falls.','Still one request'],[{REQ_CL:false},'At home the last request ends. Only now should the warning reset.','Idle']]),
+lab(gate,cases['10.2.ex1'].solution as Src,'Tap OPEN. During travel tap CLOSE and pause. Compare T_WARN.Q with T_REST.Q in the gap. Resume and check that the new direction starts without a second two-second warning.')
+]),
+
 ]
