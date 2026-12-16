@@ -238,3 +238,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 8B1 · The overload cleared before dawn (s2.ld.8B1, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 8B2.
 - [x] 8B2 · A note for the morning shift (s2.3.3, 6 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 8C1.
 - [x] 8C1 · The lid is closed. The input is dark. (s2.ld.8C1, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 8C2.
+- [x] 8C2 · A quick test missed three faults (s2.8.2, 6 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 9A1.

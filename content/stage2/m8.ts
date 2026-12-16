@@ -71,4 +71,19 @@ read('What zero means here','The lid switch closes while the lid is shut. A brok
 lab(mix,cases['8.1.ex1'].solution as Src,'Repeat on the healthy model. Open and close GUARD while mixing. Then use Power cycle. Compare what you need to do after each interruption.')
 ]),
 
+// 8C2
+lesson('8C2','8.2','A quick test missed three faults','guard',[
+pick(drawing,'The lid is shut and all buttons are released. Select the four input indicators that should be on.','I_ESTOP_OK I_GUARD I_STOP I_OL','The four permission paths are complete. Start and Reset are waiting for a press.','8.2.q1',{sheets:['io'],state:{ops:{B1:true}}}),
+predict('8.2.q3','At 0.8 seconds the signal wire for ESTOP_OK breaks. Nobody touches the mushroom. Reset is tried at 1.2 seconds. Follow the stored request.','The lost signal clears the run path and sets RESET_REQ. Acknowledgement needs the signal back.'),
+project('8.2','A second mixer passed a quick Start and Stop test. The next shift found three omissions. Replay the first scan, a lid opening and an overload before you edit the program.',[
+'Require RESET on power-up and again after the mushroom is used.',
+'Accept Reset only with S0 released. Show an outstanding request on LAMP_RESET when S0 is released.',
+'Make the lid and overload interrupt the holding path. Restoring either alone must leave the drive off.',
+'Let Stop win over START and keep LAMP_RUN with the motor command.'
+],'Compare the initial state of RESET_REQ with the state you want. Check every permission after the branch joins.',['Boot','Lift the lid','Emergency stop','Trip and recover','Ordinary batch']),
+q('In the corrected simulation, which single open input lead could create a new start request?','None of these input leads','The lead to START','The lead to GUARD','An open lead loses a request or a permission. This test covers a single open lead only.','8.2.q2'),
+q('Can one dark GUARD bit tell you the lid is physically open?','No, a lost signal looks the same','Yes, the bit reports position directly','Only during Reset','The contact and the wire share the same input.'),
+q('Why read MOTOR before clearing it on a lid fault?','To know whether the mixer had been running','To delay the stop for another second','To keep INIT set','The previous command distinguishes interrupted mixing from ordinary loading.')
+]),
+
 ]
