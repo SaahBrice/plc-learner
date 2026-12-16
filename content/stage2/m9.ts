@@ -16,4 +16,15 @@ q('Red reads 24 V against M. Black also sits at 24 V against M. What is on the d
 volts('Put red at 11 and black at 12. Open the contact. Swap the probes to get a negative reading. Finally put black back at M and find the first point that has lost voltage.')
 ]),
 
+// 9A2
+lesson('9A2','9.1','The first missing 24 volts','meterProbes',[
+read('Take the colours away','The next drawings hide the live colours. The black probe is fixed at M. Select a terminal dot for a reading. The last four readings stay visible. Click a component or wire itself to mark your answer.\n\nOn the starter, the short lead from a contact to an input can fail even while the contact works. Compare the readings at both ends of that lead.'),
+pick(pump,'Nobody is pressing Stop, yet the STOP input is dark. Measure from the supply towards the PLC. Select the broken lead.','L_STOP','S0 passes the supply to its lower screw. The voltage is gone by the PLC terminal. The lead between them is open.','9.1.q1',{sheets:['io'],meter:true,state:{brk:{W_STOP:true}}}),
+pick(pump,'The MOTOR indicator is on. K1 stays out and AUX is low. Probe the two ends of the output lead and select the fault.','L_MOTOR','The output terminal has voltage. A1 does not. The loss is along the lead.','9.1.q2',{sheets:['io'],meter:true,state:[{brk:{W_MOTOR:true}},{plc:{MOTOR:true}}]}),
+q('Eight contacts are in series and the last point is unexpectedly low. Where could one reading cut the search in half?','Just after the fourth contact','At the last point again','At M','With one break and a known supply, the middle reading tells you which half to follow.','9.1.q3'),
+read('A link across a contact','On the simulator a jumper is a short link across two terminals. It can leave a path complete even after the contact opens. The next drawing shows the gate after a failed reversal. Look for an extra way around each 21–22 pair.'),
+pick(gate,'The model is idle after the reversal fault. Select both extra links that defeat the electrical interlocks.','J1 J2','The links run around K1 and K2. With no command, voltage alone cannot expose the difference. Trace the added lines.','9.1.q4',{sheets:['io'],meter:true,state:{jumper:{J1:true,J2:true},ops:{B2:true}}}),
+q('The PLC writes MOTOR high. Which observation tells you K1 actually moved?','AUX rises','The command stays high','The rung is green','The reply comes back from the moving contact.')
+]),
+
 ]
