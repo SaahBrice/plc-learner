@@ -227,3 +227,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 7B1 · The request arrives before the motor can turn (s2.ld.7B1, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 7B2.
 - [x] 7B2 · A change of direction at the yard (s2.7.1, 5 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 7C1.
 - [x] 7C1 · The gate has stopped halfway (s2.ld.7C1, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 7C2.
+- [x] 7C2 · A motor turns behind a stationary gate (s2.7.2, 5 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 7D1.

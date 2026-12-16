@@ -63,4 +63,19 @@ sheet(drawing,'Find the two 21–22 pairs. K1 gives K2 permission to pull in onl
 lab(gate,reverse,'In Faults select Leaf blocked, clutch slipping. Start an opening trip. Compare LS_OPEN and K_OPEN after seven seconds. Stop the model. This version has no travel clock yet.',false,true)
 ]),
 
+// 7C2
+lesson('7C2','7.2','A motor turns behind a stationary gate','mirrorContact set',[
+pick(drawing,'K1 has welded in the simulation. The desk now asks for Close. Which contact keeps the K2 coil out?','K1il','K1’s mirror contact stays open. Trace the break below the closing output.','7.2.q1',{sheets:['io'],state:[{plc:{K_OPEN:true}},{weld:{K1:true},plc:{K_OPEN:false}},{plc:{K_CLOSE:true}}]}),
+project('7.2','A stone has wedged the gate. The clutch slips and the motor keeps turning. The guard wants the desk to remember the failed trip even after the motor stops.',[
+'Keep the limits, Stop, overload, opposite output tests and half-second rest on reversal.',
+'Allow seven seconds from each drive command to reach its limit.',
+'If time runs out, drop the drive and store FAULT.',
+'Refuse both requests until Stop acknowledges the fault.',
+'Light BEACON during travel and while FAULT is stored.'
+],'Feed the two commands in parallel into one travel timer. The rest interval resets it. Set the fault before the next scan can erase the evidence.',['A return journey','The leaf sticks','New direction, fresh clock','Independent output check']),
+q('A simulated override holds K_CLOSE high while K1 is in. Which part can still keep the K2 coil out?','K1’s contact in the output circuit','The overwritten output rung','The desk lamp','The override changes a bit. The separate contact still interrupts the path.','7.2.q2'),
+q('Where does the travel timer start?','At the drive command','At the first button press','When the destination switch opens','The rest interval belongs to the wait before travel.'),
+q('Why store the missed deadline?','Stopping the drive clears the timer input','A timer cannot measure seven seconds','A limit switch always stays open','The operator needs the evidence after the clock resets.')
+]),
+
 ]
