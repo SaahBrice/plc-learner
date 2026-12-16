@@ -9,7 +9,7 @@ import { box, mat, plate, canvasTex, cyl, disposeScene, text, tube } from '../pl
 import { contactorModule } from '../plant/three/switchgear';
 import type { Device } from '../../../content/station';
 
-function assemble(canvas: HTMLCanvasElement, d: Device | Model | 'timer', marked: boolean, route: number) {
+function assemble(canvas: HTMLCanvasElement, d: Device | Model | 'timer' | 'pair' | 'changeover', marked: boolean, route: number) {
   const r = new T.WebGLRenderer({ canvas, antialias: true });
   r.setPixelRatio(Math.min(2, devicePixelRatio));
   const scene = new T.Scene(),
@@ -53,7 +53,30 @@ function assemble(canvas: HTMLCanvasElement, d: Device | Model | 'timer', marked
     void held;
   };
   // Field equipment shares the same camera, lighting and orbit controls.
-  if (d === 'timer') {
+  if (d === 'pair' || d === 'changeover') {
+    const pair=d==='pair'
+    rail(pair?23:33,-5.2)
+    const modules=(pair?['Open','Close']:['Line','Star','Delta']).map((desc,i)=>{
+      const unit=contactorModule('K'+(i+1),desc)
+      unit.g.position.x=pair?(i-.5)*11:(i-1)*10.7
+      add(unit.g)
+      return unit
+    })
+    const pivot=pair?0:5.35
+    add(box(1.7,7,9,dark,[pivot,0,.4]),box(1.5,4,.4,grey,[pivot,0,5]))
+    const arm=new T.Group()
+    arm.position.set(pivot,0,5.6)
+    arm.add(box(3.2,.48,.42,mat('#e89a35'),[0,0,0]),cyl(.22,.62,steel,'z',[0,0,0]))
+    add(arm)
+    for(const s of [-1,1])screw(pivot,2.7*s,4.92,.34)
+    if(!pair)body.scale.setScalar(.7)
+    animate=(t,gap,other)=>{
+      const first=t>.5
+      modules.forEach((unit,i)=>unit.set(!pair&&i===0?first:i===modules.length-1?other:pair?first:first&&!other&&!gap,false,.2))
+      arm.rotation.z=other ? .55:first&&(pair||!gap)?-.55:0
+    }
+  } else if (d === 'timer') {
+
     rail(19,-4)
     add(box(5.8,13,7.9,white,[0,0,0.2]),box(5.74,9.5,2,grey,[0,0,5]),box(5.5,9.28,.2,white,[0,0,6]))
     for(const s of [-1,1]){
@@ -476,7 +499,7 @@ export default function Equipment({
   fallback: React.ReactNode;
   route?: number;
   seconds?: number;
-  device: Device | Model | 'timer';
+  device: Device | Model | 'timer' | 'pair' | 'changeover';
   marked: boolean;
   active: boolean;
   lit: boolean;

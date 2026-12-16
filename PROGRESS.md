@@ -222,3 +222,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 6C3 · Tell the loader when to wait (s2.6.2, 5 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 6D1.
 - [x] 6D1 · Which pallet gets this carton? (s2.ld.6D1, 3 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 6D2.
 - [x] 6D2 · Four to a pallet (s2.6.1, 5 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 7A1.
+- [x] 7A1 · One motor, two directions (s2.ld.7A1, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 7A2.

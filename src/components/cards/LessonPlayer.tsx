@@ -1,3 +1,4 @@
+import {Gear} from '../bench/Gear'
 import {TimerBench} from '../bench/TimerBench'
 import {Instances} from './Instances'
 import {MachineCard} from './MachineCard';
@@ -74,6 +75,7 @@ export function LessonPlayer({ route, cards, title, onExit, onFinish, onItemResu
 
   const body = useMemo(() => {
     switch (card.type) {
+      case 'gear': return <Gear {...card}/>;
       case 'timerBench': return <TimerBench {...card}/>;
       case 'records': return <Instances {...card}/>;
       case 'machine': return <MachineCard {...card}/>;
@@ -91,7 +93,7 @@ export function LessonPlayer({ route, cards, title, onExit, onFinish, onItemResu
     }
   }, [pos, cardIdx]);
 
-  const wide = card.type==='timerBench'||card.type==='records'||card.type==='machine'||card.type==='field' || card.type==='station' || card.type === 'bench' || card.type === 'exercise' || card.type === 'animation' || card.type === 'program' || card.type === 'schematic' || (card.type === 'quiz' && (card.quiz.kind === 'predict' || card.quiz.kind === 'pick'));
+  const wide = card.type==='gear'||card.type==='timerBench'||card.type==='records'||card.type==='machine'||card.type==='field' || card.type==='station' || card.type === 'bench' || card.type === 'exercise' || card.type === 'animation' || card.type === 'program' || card.type === 'schematic' || (card.type === 'quiz' && (card.quiz.kind === 'predict' || card.quiz.kind === 'pick'));
 
   const workshop = cards.some(c => {
     const src = c.type === 'exercise' ? c.exercise.starter : c.type === 'program' ? c.src : null;

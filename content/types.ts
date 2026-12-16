@@ -9,6 +9,7 @@ import type { SchStep } from './schematicSim';
 export type Src = { lang: 'st'; code: string } | { lang: 'ladder'; text: string; vars?: VarDecl[]; palette?: import('./stage2/pilotLedger').Palette };
 
 export type Card =
+  | {type:'gear';body:string;variant:'pair'|'changeover'}
   | {type:'timerBench';body:string}
   | {type:'records';body:string;shared?:boolean}
   | { type: 'machine'; plant: string; body: string }
