@@ -44,4 +44,12 @@ q('What could hide the same break on the previous board?','Another branch betwee
 q('On the voltage desk, how do you compare a terminal with the supply return?','Black at M and red at the terminal','Both leads at M','Continuity across the powered input','The reference for that reading is M.')
 ]),
 
+// 9C1
+lesson('9C1','','The lid that looks open','meterProbes isolated',[
+read('A call from the sauce room','The operator shuts the lid and the blue lamp clears on Reset. The green button still does nothing. Before blaming the motor, compare four things. What did the input see? What did the program ask for? Did the contactor answer? Did anything move?\n\nA hidden break is already set in the simulation. Use Signals for the bits and Machine for the contacts. The drawing lets you compare the two ends of a connection.'),
+{...lab('wiredMixer',cases['8.1.ex1'].solution as Src,'Tap RESET and then START. Open and close the lid. Compare GUARD with the lid contact in K1’s circuit. Find the first place the two stories differ.'),inject:{'break:GUARD':true}} as Card,
+pick((mixerDrawing()),'With the lid shut, which lead explains a healthy contact at B1 and a zero on the PLC? Probe it before choosing.','L_GUARD','Voltage reaches the lower screw of B1 but fails to reach the input. The output path is a separate pair.','',{sheets:['io'],meter:true,state:{ops:{B1:true},brk:{W_GUARD:true}}}),
+lab('wiredMixer',cases['8.1.ex1'].solution as Src,'The lead has been restored in this copy. Reset, start and lift the lid. Close it and check that another start is needed.')
+]),
+
 ]

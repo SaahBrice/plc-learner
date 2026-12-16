@@ -243,3 +243,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 9A2 · The first missing 24 volts (s2.9.1, 7 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 9B1.
 - [x] 9B1 · The meter beeps across an open switch (s2.ld.9B1, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 9B2.
 - [x] 9B2 · Find the bad link on the spare strip (s2.ld.9B2, 5 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 9C1.
+- [x] 9C1 · The lid that looks open (s2.ld.9C1, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 9C2.
