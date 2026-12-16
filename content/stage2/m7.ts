@@ -109,4 +109,23 @@ sheet(star,'On the power drawing follow U2, V2 and W2 to the common point. Now f
 pick(star,'Select the contacts that stay closed throughout a normal change from star to delta.','K1main','K1 remains in while the other two exchange duties.','',{sheets:['pwr']})
 ]),
 
+// 7E2
+lesson('7E2','5.4','Leave room for the contacts to open','starDelta',[
+pick(star,'The motor is starting. Select the three contacts that join the winding ends at one point.','K2main','K2 makes the star point. K3 must be out at this stage.','5.4.q1',{sheets:['pwr']}),
+{type:'animation',speedMs:5600,anim:{kind:'timing',duration:3800,signals:[
+{name:'MAIN',type:'BOOL',points:[[0,true]]},{name:'STAR',type:'BOOL',points:[[0,true],[3000,false]]},{name:'DELTA',type:'BOOL',points:[[0,false],[3100,true]]}
+],steps:[{upTo:2900,note:'MAIN and STAR start together. Keep an eye on the bottom trace.'},{upTo:3099,mark:{at:3000,label:'Release'},note:'At three seconds STAR drops. Keep both lower traces low for 100 ms while the mechanism releases.'},{upTo:3800,mark:{at:3100,label:'Delta'},note:'Only after the gap can DELTA rise. MAIN has stayed high throughout.'}]}},
+predict('5.4.q2','The model has lost its electrical interlock. This program drops STAR and requests DELTA in the same scan. What does the motor circuit do?','The old contacts take time to separate. The model records an overlap as SHORT and trips the breaker.'),
+project('5.4','A workshop motor starts quietly and trips at the changeover. On the trace the two commands exchange places in one scan. The simulated mechanism takes longer to move.',[
+'Start on START and give STOP and the overload priority. Wait for a new start after a trip.',
+'Run MAIN with STAR for three seconds.',
+'Drop STAR and wait 100 ms with MAIN alone before bringing in DELTA.',
+'Test the opposite command on both STAR and DELTA rungs so they cannot overlap.',
+'Show MAIN on LAMP_RUN.'
+],'Start the second timer when the first finishes. Check that the permissive for STAR does not return on a stop.',['Three phases of the start','Stop and start again','Trip and restore','Electrical interlock unavailable']),
+q('How many 10 ms scans fit in the changeover gap?','Ten','One','A hundred','The second timer measures a tenth of a second.'),
+q('Which command can stay high throughout this gap?','MAIN','STAR','DELTA','Only the winding connections are changing.'),
+q('Why keep a separate timer for the gap?','It starts when the star interval finishes','It shares the first timer’s elapsed value','It keeps the motor running through Stop','Each interval starts from its own event.')
+]),
+
 ]

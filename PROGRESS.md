@@ -231,3 +231,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 7D1 · The first flash belongs to the request (s2.ld.7D1, 3 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 7D2.
 - [x] 7D2 · A full warning on the second try (s2.5.2, 5 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 7E1.
 - [x] 7E1 · Three contactors for one motor (s2.ld.7E1, 5 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 7E2.
+- [x] 7E2 · Leave room for the contacts to open (s2.5.4, 7 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 8A1.
