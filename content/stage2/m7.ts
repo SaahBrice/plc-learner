@@ -16,4 +16,15 @@ sheet(drawing,'On the power sheet K2 exchanges two phases. That reverses the mot
 lab(gate,jog,'Hold OPEN in Signals and run. K_OPEN asks for K1. Watch LS_CLOSED rise as the gate leaves home. Keep holding until LS_OPEN drops and cuts the command. Open Machine to see where the gate stopped.')
 ]),
 
+// 7A2
+lesson('7A2','','The contact in the other coil’s path','interlock gate',[
+sheet(drawing,'Start at K_CLOSE and follow the line to K2. Whose 21–22 contact is in the way? K1 opens that contact when it pulls in. This is the electrical interlock. Look for its partner in the K_OPEN path.',['io']),
+read('Three places to look','An interlock in the program can prevent a second command. A contact in the wire can interrupt the coil circuit. The mechanical link in the separate cutaway acts on the moving parts.\n\nThe gate simulator models the electrical path and the program. It can show a conflict if both fail. The separate link model shows what a mechanical interlock does.'),
+lab(gate,jog+'\n\n[CLOSE] [STOP] [OL] [LS_CLOSED] (K_CLOSE)','On the simulated gate hold OPEN. Halfway along, hold CLOSE too. Compare the output bits with the contactors in Machine. Stop before the end.'),
+pick(drawing,'K1 is in. Select the contact that interrupts the path to K2.','K1il','K1 opens its own 21–22 in the other coil’s circuit.','',{sheets:['io']}),
+pick(drawing,'Now select the power contacts for the closing direction.','K2main','K2 exchanges two phases on the way to M1.','',{sheets:['pwr']}),
+q('The gate is home and fully closed. What does LS_CLOSED read?','Zero','One','The OPEN command','B2 opens at that end of the track.'),
+q('Can K_CLOSE be high while the K2 coil has no supply?','Yes, the path can be open downstream','No, the command proves pickup','Only if the processor stops','A program bit is a request. The rest of the circuit still has a say.')
+]),
+
 ]
