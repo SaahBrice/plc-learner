@@ -135,4 +135,19 @@ read('A short bridge','A press earns one scan. The contactor needs longer. For t
 lab(pump,'[P START] --- [STOP] [OL] (MOTOR)\n[AUX] --- +.\n[MOTOR] [START] +.','Step with Start down. Find the scan where AUX takes over. Release Start and stop. Try the test again keeping Start held through Stop.',true)
 ]),
 
+// 4E3
+lesson('4E3','4.3','Make the operator let go','toggle dip',[
+predict('4.3.q1','Start is taped down. The operator holds Stop from 0.4 to 0.8 seconds. What happens when she lets go of Stop?','Once reset disappears the RS block accepts the high level again.'),
+predict('4.3.q2','Try a rising edge with only AUX underneath it. Will a 200 ms press get the motor running?','Only the first scan gets through. AUX has no time to close before the command disappears.'),
+project('4.3','A torn rubber cover has trapped the Start button on a pump. The operator stops the pump and lets go of Stop. She wants it to stay quiet.',[
+'Accept a fresh press of START lasting at least 0.1 seconds.',
+'Let Stop win and require a new press after Stop or an overload reset.',
+'After a supply dip with Start released, wait for a new press.',
+'Show AUX on LAMP_RUN and an overload trip on LAMP_FAULT.'
+],'Give the start pulse a temporary bridge through MOTOR and START. Let AUX take over for the rest of the run.',['A normal press','Start sticks','Reset with Start down','K1 loses power']),
+q('Which job calls for an edge?','Record one request per press','Check that the overload stays healthy','Show that a carton covers B2','A request happens once. The other jobs depend on the present level.','4.3.q3'),
+q('Why keep STOP outside the three branches?','It must interrupt all of them','It should only cancel a fresh press','It needs a private memory','The bridge must also disappear on Stop.'),
+q('AUX opens with Start released. What still carries the command?','Nothing','The temporary bridge','The old pulse','The finger is gone and the feedback path just opened.')
+]),
+
 ]
