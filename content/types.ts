@@ -11,6 +11,7 @@ export type Src = { lang: 'st'; code: string } | { lang: 'ladder'; text: string;
 export type Card =
   | {type:'gear';body:string;variant:'pair'|'changeover'}
   | {type:'safetyBench';body:string}
+  | {type:'meterDesk';mode:'volts'|'parallel'|'repair';body:string}
   | {type:'timerBench';body:string}
   | {type:'records';body:string;shared?:boolean}
   | { type: 'machine'; plant: string; body: string }

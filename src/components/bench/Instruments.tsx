@@ -1,12 +1,13 @@
 import { useEffect } from 'react';
 import { continuityTone, useAudible } from '../../lib/audio/sound';
 
-export function Meter({ upper, connected }: { upper: boolean; connected: boolean }) {
+export function Meter({ upper, connected, desk }: { upper: boolean; connected: boolean; desk?: {volts?:number; points:string[]; red:number; black:number} }) {
+  const dc=desk?.volts!==undefined
   const enabled = useAudible();
   useEffect(() => (enabled && connected ? continuityTone() : undefined), [enabled, connected]);
   const y = upper ? 112 : 242;
   return (
-    <svg viewBox="0 0 550 396" aria-label="Continuity meter with probes on contact screws">
+    <svg viewBox="0 0 550 396" aria-label={dc?"DC voltmeter with two movable probes":"Continuity meter with probes on contact screws"}>
       <defs>
         <linearGradient id="rubber">
           <stop stopColor="#0d1319" />
@@ -33,17 +34,17 @@ export function Meter({ upper, connected }: { upper: boolean; connected: boolean
         </text>
         <rect x="45" y="55" width="165" height="83" rx="5" stroke="#10161a" strokeWidth="6" fill="#c4d2b7" />
         <text x="128" y="112" fontFamily="monospace" fontSize="40" fill="#20312a">
-          {connected ? '0.2 Ω' : 'OL'}
+          {dc?desk?.volts+' V':connected ? '0.2 Ω' : 'OL'}
         </text>
         <text x="72" y="77" fontSize="14" fill="#20312a">
-          • )))
+          {dc?'DC':'• )))'}
         </text>
         <text x="127" y="165" fontSize="14">
           Ω • )))
         </text>
         <circle cx="128" cy="228" r="52" stroke="black" strokeWidth="4" fill="url(#rubber)" />
-        <rect x="111" y="178" width="34" height="98" rx="11" fill="url(#rubber)" stroke="#191d21" />
-        <path d="M128 181 v18" stroke="#ffdf4e" strokeWidth="5" />
+        <g transform={dc?"rotate(-90 128 228)":undefined}><rect x="111" y="178" width="34" height="98" rx="11" fill="url(#rubber)" stroke="#191d21" />
+        <path d="M128 181 v18" stroke="#ffdf4e" strokeWidth="5" /></g>
         <text x="60" y="222">
           V
         </text>
@@ -57,7 +58,12 @@ export function Meter({ upper, connected }: { upper: boolean; connected: boolean
           V Ω
         </text>
       </g>
-      {[0, 1].map((i) => (
+      {desk&&desk.points.map((label,i)=><g key={label} transform={`translate(493 ${81+i*65})`}>
+      <rect x="-42" y="-32" width="93" height="63" rx="4" fill="#303941"/>
+      <circle r="19" fill="url(#chromium)"/><path d="M-14 0h28M0 -14v28" stroke="#1b2b35" strokeWidth="4"/>
+      <text x="34" y="6" fill="white" textAnchor="middle" fontSize="16">{label}</text>
+      </g>)}
+      {!desk&&[0, 1].map((i) => (
         <g key={i} transform={`translate(429 ${i * 130 + 51})`}>
           <rect width="99" height="126" rx="5" fill="#30373d" />
           <rect x="7" y="6" width="27" height="114" rx="2" fill={i ? '#be3c32' : '#078966'} />
@@ -73,7 +79,7 @@ export function Meter({ upper, connected }: { upper: boolean; connected: boolean
       {[0, 1].map((i) => {
         const col = i ? '#1a2027' : '#ce2a36',
           x = i ? 86 : 167,
-          ty = y + (i ? 31 : -31);
+          ty = desk ? 81+65*(i?desk.black:desk.red) : y + (i ? 31 : -31);
         return (
           <g key={i}>
             <path
