@@ -961,3 +961,13 @@ div.scn-head { cursor: default; }
 .anim-stage .sch-tag, .anim-stage .sch-rail { font-size: 16px }
 .anim-stage .sch-pin, .anim-stage .sch-ch, .anim-stage .sch-mirror text, .anim-stage .sch-pathno { font-size: 13px }
 .anim-note-text code { font: 0.94em var(--mono); background: var(--soft); padding: 1px 4px }
+
+/* ---------- phones ---------- */
+@media (max-width: 600px) {
+  .topbar { flex-wrap: wrap; row-gap: 6px; padding: 8px 12px; }
+  .topbar .logo { font-size: 0; gap: 0; }
+  .topbar .logo .logo-mark { font-size: 14px; }
+  .topbar nav { order: 3; width: 100%; justify-content: space-between; gap: 2px; }
+  .topbar nav a { padding: 6px 10px; font-size: 15px; }
+  .menu { right: 0; left: auto; max-width: calc(100vw - 24px); }
+}

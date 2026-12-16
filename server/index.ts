@@ -25,6 +25,10 @@ app.post('/api/drills/result', async (req, res) => {
 });
 app.post('/api/progress/freenav', async (req, res) => res.json(await progress.setFreeNav(!!req.body?.on)));
 app.post('/api/progress/reset', async (_req, res) => res.json(await progress.reset()));
+app.post('/api/progress/import', async (req, res) => {
+  if (!req.body || typeof req.body !== 'object' || !req.body.lessons) return res.status(400).json({ error: 'not a progress file' });
+  res.json(await progress.importAll(req.body));
+});
 app.post('/api/snippets', async (req, res) => {
   const { id, name, plant, lang, code } = req.body ?? {};
   res.json(
