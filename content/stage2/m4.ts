@@ -65,4 +65,19 @@ trace('[N PE_END] (LAMP_RUN)',[[{PE_END:false},'Empty belt. There was no carton 
 lab(panel,'[PB1] (H1)','Make H1 flash on release. Use PB1 as the beam and step with it down, then up, then up again. Check the last two scans carefully.',true)
 ],1),
 
+// 4C2
+lesson('4C2','','Leave a receipt for dispatch','N R_TRIG',[
+read('The lamp blinked too fast','Ten milliseconds is a short time to catch a light across a room. Give the dispatcher a lamp that stays on until someone clears it.\n\nChoose **F_TRIG**. Its CLK pin takes the eye reading. Q gives you a single scan on the way down. Feed that scan to a Set coil and you can read the receipt at leisure.'),
+chart('F_TRIG',[[3,{},'Start empty. A low CLK by itself earns no receipt.'],[6,{CLK:true},'Follow the high line while the carton covers the eye.'],[1,{CLK:false},'The back passes. Find the one high interval on Q.'],[5,{},'The eye stays low. A Set coil downstream could still remember the event.']]),
+lab(panel,ld('[PB1] {F_TRIG LEAVE} (S H1)\n\n[PB2] (R H1)',[{name:'LEAVE',type:'F_TRIG'}]),'Run and hold PB1. Release it and inspect H1. Use PB2 to sign for the carton. Check that the empty beam gives no second receipt.'),
+task(belt,drive+'[PE_END] (S LAMP_RUN)',ld(drive+'[PE_END] {F_TRIG LEAVE} (S LAMP_RUN)\n\n[/STOP] (R LAMP_RUN)',[{name:'LEAVE',type:'F_TRIG'}]),'A packer takes the next tote when the dispatch lamp comes on. Yesterday the lamp came on while a carton was still passing the eye.',[
+'Keep the belt controls working.',
+'Set LAMP_RUN when the back of a carton clears PE_END.',
+'Keep the receipt lit until Stop clears it.'
+],'Use N or F_TRIG on B2. Check which value STOP gives you while pressed.',[{name:'One carton goes through',steps:[{at:0,set:{box:true,START:true}},{at:200,set:{START:false}},{at:300,expect:{LAMP_RUN:false},hold:8500},{at:9300,expect:{LAMP_RUN:true},hold:800},{at:10500,set:{STOP:true}},{at:10600,expect:{LAMP_RUN:false,CONV:false}}]}]),
+q('The lens is dirty and PE_END stays high. When will the receipt appear?','Only after a low sample','On the first high sample','On every scan','The detector is still waiting for a fall.'),
+q('Which edge occurs when you press the normally closed Stop button?','Falling','Rising','Neither','Pressing opens the circuit and STOP falls to zero.'),
+q('What holds the receipt after Q falls?','The Set coil’s stored bit','The empty beam','The previous reading inside LEAVE','The block finished its job after one scan.')
+]),
+
 ]
