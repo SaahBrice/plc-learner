@@ -70,4 +70,18 @@ q('A new scratch must stay visible even if the packer is still pressing clear. W
 lab(panel,'[PB1] (S H3)\n\n[PB2] (R H3)','Arrange the rungs so a fresh mark wins. Try both buttons together. Release both before the next Step and make sure the indication survives.',true)
 ]),
 
+// 3B3
+lesson('3B3','','The reject at shift change','set resetCoil',[
+q('Both contacts are dark. Which tag can still be true?','A tag written only by S and R coils','The output of a dark ordinary coil','The released NO button itself','Neither memory instruction has been asked to change the value.'),
+task(panel,'[PB1] (H3)\n\n[PB2] (H2)','[PB2] (R H3)\n\n[PB1] (S H3)\n\n[H3] [S1] (H2)','The next shift has taken over the packing table. A short press from inspection must still be visible when the packer returns.',[
+'Let PB1 set the red lamp H3 until PB2 clears it.',
+'Keep H3 on if both buttons are pressed together.',
+'Light H2 at the second desk only when S1 is on and H3 is lit.'],'Place the clear request first. Use the finished result for the second desk.',[
+{name:'A mark while the desk is empty',steps:[{at:0,set:{PB1:true}},{at:100,set:{PB1:false}},{at:200,expect:{H3:true,H2:false}},{at:300,set:{S1:true}},{at:400,expect:{H2:true}},{at:500,set:{PB2:true}},{at:600,expect:{H3:false,H2:false}}]},
+{name:'A fresh mark during acknowledgement',steps:[{at:0,set:{PB1:true,PB2:true,S1:true}},{at:100,expect:{H3:true,H2:true}},{at:200,set:{PB1:false,PB2:false}},{at:300,expect:{H3:true}}]}]),
+q('PB2 stays down one scan longer than PB1. What happens on that extra scan?','The red lamp clears','Both lamps stay on forever','The set request wins again','Only the clear rung writes on that scan.'),
+q('The second desk always lights one scan late. What would you check first?','The position of its rung','The lamp colour','The number on the push button','An earlier rung may have read yesterday’s value just before it changed.'),
+q('Why does REJECT have no terminal address?','It is a local tag','It is wired NC','It is a spare output','It holds something the program knows without another field wire.')
+]),
+
 ]

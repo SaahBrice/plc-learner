@@ -178,3 +178,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 3A3 · A pump that never answered (s2.ld.3A3, 5 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 3B1.
 - [x] 3B1 · Keep a rejected part on the screen (s2.ld.3B1, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 3B2.
 - [x] 3B2 · The inspector and the packer press together (s2.ld.3B2, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 3B3.
+- [x] 3B3 · The reject at shift change (s2.ld.3B3, 5 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 3C1.
