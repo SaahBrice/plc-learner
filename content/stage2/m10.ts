@@ -37,4 +37,18 @@ trace('[REQ_OP] (BEACON)\n[REQ_CL] +.',[[{REQ_OP:false,REQ_CL:false},'For this t
 lab(gate,cases['10.2.ex1'].solution as Src,'Tap OPEN. During travel tap CLOSE and pause. Compare T_WARN.Q with T_REST.Q in the gap. Resume and check that the new direction starts without a second two-second warning.')
 ]),
 
+// 10B2
+lesson('10B2','10.2','A steady beacon means trouble','gateSequence',[
+read('The night guard’s second question','How does the guard tell a normal stop from a stone under the leaf? During a trip the beacon flashes. If the trip fails it stays on. Give the fault a path to the lamp that goes around the flasher.\n\nAt the top, let Stop reset FAULT. On the very next rung set it on an overload or a finished travel timer. Follow both writes if someone holds Stop during an overload.'),
+q('Stop is held and OL is still low. Reset runs first and Set runs second. What is left in FAULT?','One','Zero','The previous value','The active trip writes last. Stop can only clear the record once the cause has gone.','10.2.q1'),
+project('10.2','The guard is ready to test the two desk buttons. Leave automatic closing for the next trial. Make the lamp tell her whether a normal trip or a fault is in progress.',[
+'Hold each request to its limit. Stop must cancel it.',
+'Wait two seconds before leaving rest. Flash BEACON half a second on and half a second off through warning and travel.',
+'Reverse through half a second with both drives off, without repeating the warning. Keep the output interlocks.',
+'Drop the drive and store FAULT on an overload or seven seconds of travel without arrival.',
+'Block requests and light BEACON steadily during a fault. Accept Stop as acknowledgement only with OL healthy.'
+],'Read the previous travel result at the top. Below the requests, time their combined state and time the two off commands separately.',['Warning and Stop','Reverse without another warning','Trip and acknowledge','Leaf fails to arrive','Output exclusion']),
+lab(gate,cases['10.2.ex1'].solution as Src,'Select Leaf blocked in Faults and try Open. Wait for steady light. Remove the fault, tap Stop and prove the desk can request a new journey.',false,true)
+]),
+
 ]
