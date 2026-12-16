@@ -54,4 +54,11 @@ chart('CTUD',[[3,{PV:2},'Start empty. Find QD high and QU low.'],[3,{CU:true},'O
 lab(panel,ld('[PB1] {CTUD STOCK PV=2} (H1)\n[PB2] .\n[/PB3] .\n. .\n. .\n\n[STOCK.QD] (H3)',[{name:'STOCK',type:'CTUD'}]),'Add a tray with PB1 and release. Pause and set both PB1 and PB2 down before stepping. Check CV. Reset with PB3, then fill to two.')
 ]),
 
+// 6C2
+lesson('6C2','','An empty belt reads minus one','CTUD',[
+lab(belt,ld('[PE_IN] {CTUD STOCK PV=3}\n[/PE_END] .\n. .\n. .\n. .',[{name:'STOCK',type:'CTUD'}]),'There is nothing on the belt. Step once and read CV. Where did the first dispatch come from?'),
+read('The first sample has a past','The simulator starts the counter with both previous inputs low. An empty exit makes a slashed PE_END test true straight away. CD sees a rise and takes one away.\n\nUse N on the actual eye. Now you need to see a blocked beam followed by a clear one. At the entry a high first sample is welcome. It accounts for a carton already sitting there.\n\nA carton halfway between the eyes is invisible to both. The count alone cannot reconstruct an unknown load after a restart.'),
+lab(belt,ld('[PE_IN] {CTUD STOCK PV=3}\n[N PE_END] .\n. .\n. .\n. .',[{name:'STOCK',type:'CTUD'}]),'Step once empty. Reset the simulation, add a carton before the first step and try again. Compare the two starting counts.',true)
+]),
+
 ]

@@ -218,3 +218,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 6B1 · How many rivets are left? (s2.ld.6B1, 3 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 6B2.
 - [x] 6B2 · The refill button sticks (s2.ld.6B2, 6 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 6C1.
 - [x] 6C1 · One comes in as another leaves (s2.ld.6C1, 3 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 6C2.
+- [x] 6C2 · An empty belt reads minus one (s2.ld.6C2, 3 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 6C3.
