@@ -68,4 +68,12 @@ q('What protects the half-second rest during automatic reopening?','The timer wa
 q('What distinguishes a fault from a three-second glance at a normal trip?','Steady light throughout','Flashing light','No light','The fault path bypasses both flash timers.')
 ]),
 
+// 10C1
+lesson('10C1','','A clean trip on the test sheet','gateSequence',[
+read('The last page in the job folder','Commissioning here means showing that this simulated installation does what the yard agreed. Keep a test sheet with four columns. Write the starting state, what you changed, what you expected and what actually happened.\n\nFor the first run put the leaf at home and leave the opening clear. Ask for Open. Expect light at once, drive after two seconds and arrival about five seconds later. Start a new stopwatch at arrival.'),
+lab(gate,finished,'Run the clean trip. Record when LS_OPEN drops and when K_CLOSE rises. The difference should be about twelve seconds. Use Stop to end the trial.'),
+q('The first flash comes ten seconds after arrival. What still needs checking?','The next two seconds before movement','Nothing, the gate has closed','The motor must already be on','A lamp test alone cannot prove that the drive waits.'),
+lab(gate,finished,'Reset and choose Place fully open. Run. After four seconds choose Add car. Wait two seconds and remove it. Compare the next closing time with your first record.')
+]),
+
 ]
