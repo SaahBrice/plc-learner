@@ -50,4 +50,17 @@ q('Which value lets a close request continue towards home?','LS_CLOSED = 1','LS_
 q('What drops a running direction even with its holding contact closed?','Loss of its request','The rest timer resetting','An open Start button','The request remains in series with the whole branch.')
 ]),
 
+// 7C1
+lesson('7C1','','The gate has stopped halfway','reverse weld',[
+read('The command went away','K1 has lost its coil supply. Can you tell from the output bit whether all the main poles have opened?\n\nOn the gate drawing, 21–22 is modelled as a **mirror contact**. If a main pole stays welded shut, this normally closed contact cannot close. The reverse coil loses its path even if the PLC requests it.\n\nAn ordinary auxiliary contact drawing alone cannot tell you that the device has that property. Here it is part of the simulator’s device model.'),
+sheet(drawing,'Find the two 21–22 pairs. K1 gives K2 permission to pull in only after K1 opens. Now look for an input that actually tells the PLC where the leaf is.',['io']),
+{type:'animation',speedMs:5600,anim:{kind:'timing',duration:8500,signals:[
+{name:'K_OPEN',type:'BOOL',points:[[0,false],[500,true],[7500,false]]},
+{name:'LS_OPEN · normal',type:'BOOL',points:[[0,true],[5500,false]]},
+{name:'LS_OPEN · blocked',type:'BOOL',points:[[0,true]]},
+{name:'FAULT · blocked',type:'BOOL',points:[[0,false],[7500,true]]}
+],steps:[{upTo:500,mark:{at:500,label:'Open'},note:'Follow K_OPEN for the blocked gate. The travel clock starts after the rest interval.'},{upTo:5600,mark:{at:5500,label:'Normal arrival'},note:'At 20 percent of travel per second a healthy journey takes about five seconds. The normal switch trace falls here.'},{upTo:8500,mark:{at:7500,label:'Seven seconds'},note:'The blocked leaf still has no arrival. Seven seconds after the command, cut it and remember the missed deadline.'}]}},
+lab(gate,reverse,'In Faults select Leaf blocked, clutch slipping. Start an opening trip. Compare LS_OPEN and K_OPEN after seven seconds. Stop the model. This version has no travel clock yet.',false,true)
+]),
+
 ]
