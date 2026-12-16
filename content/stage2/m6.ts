@@ -86,4 +86,19 @@ read('The tally belongs to the pallet','The packer presses Stop to straighten ca
 lab(panel,ld('[PB1] --- {CTU LOADS PV=4} (H1)\n[PB2] [LOADS.Q] .\n. . .',[{name:'LOADS',type:'CTU'}]),'Use PB1 to book each carton and PB2 to start. Try Start after two and again after four. Read CV each time. What happens if you leave PB2 down?',true)
 ]),
 
+// 6D2
+lesson('6D2','6.1','Four to a pallet','batch cascade',[
+predict('6.1.q1','The tally on this desk has a target of three. PB1 goes down at 0, 0.4, 0.8 and 1.2 seconds. PB2 follows at 1.6 seconds. Track the count and lamp.','The third press lights H1. The fourth adds another one. PB2 clears both the count and the light.'),
+project('6.1','A feeder sends a carton every 2.5 seconds. The packer needs the belt to stop after four so she can change the pallet. Sometimes she stops early to straighten a stack.',[
+'Run on START and give STOP priority.',
+'Use CTU to count each carton as its back clears PE_END.',
+'Stop automatically at four. Start the next pallet from zero on START.',
+'Keep the tally if the packer stops and resumes partway through.',
+'Keep LAMP_RUN steady during travel and flash it for half a second on and half a second off while a full pallet waits.'
+],'Count with N at the end eye. Use the finished result to qualify reset, interrupt the drive and start the flasher.',['Full pallet and fresh order','Pause after loading begins']),
+q('A new rise reaches CU while R is high. What number is left?','Zero','One','The previous number','Reset takes priority for that scan.','6.1.q2'),
+q('Which signal distinguishes a pause from a full pallet?','The counter’s Q','A stopped motor','The Stop input alone','The motor is off in both cases. The count tells you why.'),
+q('What starts the bright half of the flash?','A completed batch with the bright timer still timing','An empty exit eye alone','A new Start','The empty eye also occurs between cartons.')
+]),
+
 ]
