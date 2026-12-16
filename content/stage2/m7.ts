@@ -100,4 +100,13 @@ q('Which signal ends an opening trip?','LS_OPEN falling','LS_CLOSED rising','A s
 q('Why time the two requests in parallel?','Either direction needs the same warning','Both must be active','The timer needs two instances','The requests exclude each other and use the same delay.')
 ]),
 
+// 7E1
+lesson('7E1','','Three contactors for one motor','interlock cascade',[
+machine('wiredStarDelta','The next cabinet has a third contactor. Find K1, K2 and K3. This motor has six winding ends. Its star-delta starter changes how those ends are connected as the motor gets up to speed.'),
+{type:'gear',variant:'changeover',body:'Read the terminal board in two rows. U1 and U2 are the ends of one winding. V and W are the others. Choose Star, then Open interval, then Delta. Follow the flags. Which contactor stays in?'},
+read('Why make the change?','K1 supplies the motor. In star, K2 brings the three far ends together. Each winding sees less voltage and the starting current is lower. The motor also has less turning effort.\n\nK2 then opens. After a short gap K3 joins the windings end to start in a triangle, called delta. K1 stays in. This model represents a motor intended to run in delta on its supply.\n\nLook again at the six studs. Separate leads go back to the starter. The contactors make the changing connections.'),
+sheet(star,'On the power drawing follow U2, V2 and W2 to the common point. Now find the other path through K3. The pair that must exclude each other here is K2 and K3.',['pwr']),
+pick(star,'Select the contacts that stay closed throughout a normal change from star to delta.','K1main','K1 remains in while the other two exchange duties.','',{sheets:['pwr']})
+]),
+
 ]
