@@ -172,4 +172,12 @@ q('Which wire told the PLC that K1 dropped out?','AUX','START','MOTOR','The outp
 lab(pump,feedback,'Repeat the dip with Start released. Restore the supply and find the open contact that keeps the pump quiet. Give it a new Start.',true,true)
 ]),
 
+// 3E2
+lesson('3E2','','What survived the reboot?','dip local resetCoil',[
+read('The inspector’s chalk mark','The inspector marked a chipped tray before lunch. When she got back, the panel had rebooted and the lamp was dark.\n\nOpen Local tags. **RETAIN** asks the controller to keep a value through a power cycle. In this simulator an ordinary local starts again at its initial value. A retained one gets its saved value back.\n\nFor this desk the mark belongs to the tray. Would you make the same choice for permission to move it?'),
+lab(panel,ld('[PB1] (S MARK)\n\n[PB1] (S RUN)\n\n[MARK] (H1)\n\n[RUN] (H2)',[{name:'MARK',type:'BOOL',retain:true},{name:'RUN',type:'BOOL'}]),'Set both bits with PB1. Release it and use Power cycle in Signals. Step once to let the two coils read their bits. Which lamp returns?',true),
+q('Why release the button before the test?','A held button could write both bits again','The simulator cannot reboot with a button down','Set only works on release','You want to see the saved value before another request arrives.'),
+lab(panel,ld('[PB1] (S MARK)\n\n[PB2] (R MARK)\n\n[MARK] (H1)',[{name:'MARK',type:'BOOL'}]),'Make MARK survive lunch. Test a power cycle after marking a tray and another after clearing it with PB2.',true)
+]),
+
 ]
