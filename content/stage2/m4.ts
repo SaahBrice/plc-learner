@@ -88,4 +88,12 @@ q('How did the tally reach −1?','A dispatch was recorded before any arrival','
 lab(belt,ld(drive+'[PE_IN] {ADD TOTAL 1 -> TOTAL}',[{name:'TOTAL',type:'INT'}]),'Load one carton with the belt stopped. Step three scans. Fix the runaway tally, then test again with the same carton.',true)
 ]),
 
+// 4D2
+lesson('4D2','','Room for one more?','arithmetic',[
+read('The rack holds four trays','A tray leaves the washer and slides onto a rack. At four, a red light tells the loader to wait. If someone squeezes a fifth tray on, the warning should stay lit.\n\nPress K for the **a>b** tool. Read a comparison like a question. Does TOTAL equal 4? Is it greater than 4? Choose **>=** to accept either case. Like a contact, it passes when the answer is yes.'),
+lab(panel,ld('[P PB1] {ADD TOTAL 1 -> TOTAL}\n\n[P PB2] [TOTAL > 0] {SUB TOTAL 1 -> TOTAL}\n\n[TOTAL >= 4] (H3)',[{name:'TOTAL',type:'INT'}]),'Try taking a tray off an empty rack. Then load five and remove two. Check the light at three, four and five.',true),
+q('Which comparison asks whether at least one tray remains?','TOTAL > 0','TOTAL > 1','TOTAL = 1','One tray is enough. Two trays should also give a yes.'),
+lab(panel,ld('[P PB1] {ADD TOTAL 1 -> TOTAL}\n\n[P PB2] {SUB TOTAL 1 -> TOTAL}\n\n[TOTAL = 1] (H1)',[{name:'TOTAL',type:'INT'}]),'Make H1 show that the rack has room. Add a test before SUB to keep the count from going negative. Test both ends of the range.',true)
+]),
+
 ]

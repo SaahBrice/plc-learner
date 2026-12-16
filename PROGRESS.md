@@ -196,3 +196,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 4C1 · Wait for the back of the carton (s2.ld.4C1, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 4C2.
 - [x] 4C2 · Leave a receipt for dispatch (s2.ld.4C2, 7 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 4D1.
 - [x] 4D1 · A tally at each end (s2.ld.4D1, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 4D2.
+- [x] 4D2 · Room for one more? (s2.ld.4D2, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 4D3.
