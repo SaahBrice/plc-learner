@@ -51,4 +51,21 @@ project('10.2','The guard is ready to test the two desk buttons. Leave automatic
 lab(gate,cases['10.2.ex1'].solution as Src,'Select Leaf blocked in Faults and try Open. Wait for steady light. Remove the fault, tap Stop and prove the desk can request a new journey.',false,true)
 ]),
 
+// 10B3
+lesson('10B3','10.3','A van arrives during closing','gateSequence',[
+predict('10.3.q1','Start fully open. A van blocks B3 from four to six seconds. This trial lamp shows the ten-second timer alone. When can it light?','The van cancels the first four seconds. The new ten finish at sixteen. The full controller still owes two seconds of warning.'),
+read('Save the reason to reopen','When B3 goes low, you need to know whether the gate was closing. At the top of the scan REQ_CL still tells you. Put that old request in series with a slashed BEAM test on a new branch of the Open rung.\n\nNow clear the Close request. Keep BEAM in the common path after all the sources of a Close, including the automatic timer.'),
+q('A colleague moves Close above Open. A van arrives mid-close. What does the lower Open rung see?','REQ_CL is already clear, so the gate stops without reopening','The old close request survives','A completed ten-second wait','The evidence was overwritten before Open could read it.','10.3.q2'),
+project('10.3','A van noses into the opening just as the gate begins to close. The guard wants the gate to back out. She also wants it to close by itself once the driveway stays clear.',[
+'Keep the existing warning, rest interval, interlocks, limits and fault handling.',
+'Block every close request with BEAM low. Leave an opening journey alone.',
+'If the beam breaks while closing, drop K_CLOSE immediately and reopen fully after the half-second rest without a new warning.',
+'After ten uninterrupted seconds fully open and clear, request Close and give the usual two-second warning.',
+'Restart the wait on any obstruction and prevent automatic closing during a fault.'
+],'Evaluate reopening before clearing REQ_CL. Time the open limit, clear beam and absence of FAULT together.',['Desk buttons','Twelve seconds to movement','Van waits','Van enters during closing','Van crosses during opening','Fault at the open end','Output exclusion']),
+q('Fully open, clear for nine seconds, then blocked for one. When can motion begin at the earliest?','At 22 seconds from arrival','At 12 seconds','At 20 seconds','The beam clears at ten. Add ten for the new wait and two for the warning.'),
+q('What protects the half-second rest during automatic reopening?','The timer watching both commands','The beam alone','The ten-second timer','The command gap is measured for every reversal.'),
+q('What distinguishes a fault from a three-second glance at a normal trip?','Steady light throughout','Flashing light','No light','The fault path bypasses both flash timers.')
+]),
+
 ]

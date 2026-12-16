@@ -249,3 +249,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 10A2 · Agree on the nine yard rules (s2.10.1, 8 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 10B1.
 - [x] 10B1 · Keep the warning through a reversal (s2.ld.10B1, 3 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 10B2.
 - [x] 10B2 · A steady beacon means trouble (s2.10.2, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 10B3.
+- [x] 10B3 · A van arrives during closing (s2.10.3, 7 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 10C1.
