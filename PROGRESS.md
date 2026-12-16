@@ -190,3 +190,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 3E3 · A quiet return at the water plant (s2.3.2, 6 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 4A1.
 - [x] 4A1 · One carton, a hundred readings (s2.ld.4A1, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 4A2.
 - [x] 4A2 · Keep yesterday’s reading until you use it (s2.ld.4A2, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 4A3.
+- [x] 4A3 · A camera at the loading point (s2.ld.4A3, 5 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 4B1.

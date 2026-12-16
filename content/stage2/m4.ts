@@ -21,4 +21,17 @@ lab(belt,prev('[PE_IN] (OLD)\n\n[PE_IN] [/OLD] (LAMP_RUN)'),'Add a carton and st
 lab(belt,prev('[PE_IN] [/OLD] (LAMP_RUN)\n\n[PE_IN] (OLD)'),'Try the corrected order. Add one carton and step twice. The single scan of light stands for one arrival.')
 ]),
 
+// 4A3
+lesson('4A3','','A camera at the loading point','previousSample',[
+read('One photograph is plenty','The loader can leave a carton under B1 for a minute while she straightens the label. The camera takes a picture on every scan that its command is high. Use the green lamp as the camera command and test at stepping speed.'),
+task(belt,prev('[PE_IN] (LAMP_RUN)\n\n[PE_IN] (OLD)'),prev('[PE_IN] [/OLD] (LAMP_RUN)\n\n[PE_IN] (OLD)'),'The camera roll shows forty copies of the same label. The belt is parked while you test a carton at the entry.',[
+'Leave the lamp dark while the beam is clear.',
+'Light LAMP_RUN for the first scan with a carton at PE_IN.',
+'Cancel the command on the next scan even if the carton stays there.'
+],'Read the stored bit before you replace it.',[{name:'A carton stays under B1',steps:[{at:0,expect:{LAMP_RUN:false}},{at:100,set:{box:true}},{at:110,expect:{LAMP_RUN:true}},{at:120,expect:{LAMP_RUN:false},hold:500}]}]),
+q('PE_IN and OLD are both 1 at the top. What has changed?','Nothing since the last sample','A carton arrived','A carton left','A high reading alone tells you only that the beam is blocked.'),
+q('Why use an ordinary coil for OLD?','It copies both zeros and ones','It remembers every carton','It ignores zeros','A Set coil alone would never record a clear beam again.'),
+q('How long is one camera command at a 10 ms scan time?','10 ms','100 ms','One second','Only the first scan has the pair 0, 1.')
+]),
+
 ]
