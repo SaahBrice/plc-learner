@@ -42,4 +42,19 @@ q('A jam leaves PE_IN high for five minutes. How many times does P pass during t
 lab(belt,'[PE_IN] (LAMP_RUN)','Change the contact to P. Add a carton, then step slowly through the first three scans. Watch the lamp and the input separately.',true)
 ]),
 
+// 4B2
+lesson('4B2','','One inspection per carton','P instance',[
+read('The inspector wants a name for the event','Choose R_TRIG in + Block. Give the instance a name you will recognise, such as ARRIVE. Its CLK pin samples the signal on the left every scan. The result on Q lasts one scan when CLK rises.\n\nConnect the eye straight to CLK. Putting the Start button in series would give CLK a new rise whenever you started with a carton already there.'),
+chart('R_TRIG',[[3,{},'Read CLK along the top. Each small interval here is one scan.'],[1,{CLK:true},'Find the little step up on Q below the first rise.'],[5,{},'The carton stops. Only CLK stays up.'],[3,{CLK:false},'An empty beam gives the instance a low sample.'],[1,{CLK:true},'The next arrival earns another pulse.'],[2,{},'After one scan Q goes low again.']]),
+lab(panel,ld('[PB1] {R_TRIG ARRIVE} (H1)',[{name:'ARRIVE',type:'R_TRIG'}]),'Use PB1 in place of the eye. Step twice with the button down. Release, step and press again. Now try skipping the scan in the middle.'),
+task(belt,drive+'[PE_IN] (LAMP_RUN)',ld(drive+'[PE_IN] {R_TRIG ARRIVE} (LAMP_RUN)',[{name:'ARRIVE',type:'R_TRIG'}]),'The inspection desk is losing pictures of cartons loaded during a stop. A carton can be sitting in the beam for several seconds before the drive starts.',[
+'Keep the existing Start and Stop controls for CONV.',
+'Use LAMP_RUN to send one scan to the camera for each arrival, even when stopped.',
+'Keep the camera quiet when the belt starts under a waiting carton.'
+],'Give CLK a view of B1 even while CONV is off.',[{name:'Load, wait, start, load again',steps:[{at:50,set:{box:true}},{at:60,expect:{LAMP_RUN:true}},{at:70,expect:{LAMP_RUN:false},hold:2000},{at:500,set:{START:true}},{at:700,set:{START:false}},{at:800,expect:{CONV:true}},{at:2200,set:{box:true}},{at:2210,expect:{LAMP_RUN:true}},{at:2220,expect:{LAMP_RUN:false},hold:400}]}]),
+q('What can a PLC observe if a button goes down and up entirely between two input samples?','Two low readings','A guaranteed rise','Two pulses','The program has no sample of the pressed state.'),
+q('How many R_TRIG instances would you give two independent eyes?','Two','One','None if both use CLK','Each eye needs its own previous sample.'),
+q('Which test should stay true the whole time the carton blocks B1?','An ordinary PE_IN contact','P on PE_IN','Q of ARRIVE','An ordinary contact follows the level.')
+]),
+
 ]
