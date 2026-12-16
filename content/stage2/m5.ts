@@ -30,4 +30,21 @@ chart('TON',[[3,{PT:1000},'The dial is already set. PT reads 1000 ms even with I
 lab(panel,timed('TON','1s'),'Run and hold PB1 until H1 lights. Read ET on the box. Release PB1. Set PT to T#3s and try again.',true)
 ]),
 
+// 5B2
+lesson('5B2','5.1','Give K1 time to answer','TON feedbackSeal',[
+predict('5.1.q1','PB1 is down for 0.6 seconds. At one second the operator presses again and holds until 2.5 seconds. When does H1 light?','The first attempt ends early. The second one starts from zero and earns the light at two seconds.'),
+lab(panel,timed('TON','1s','P PB1'),'The fitter says the lamp never comes on. Hold PB1 for two seconds. Watch IN, then change the P contact so the timer can finish.',true),
+read('Two ways to disagree','At the slurry pump, MOTOR comes on before AUX closes. On stopping, MOTOR goes off before AUX opens. Both delays are normal.\n\nDraw those two disagreements as parallel paths into one timer. If either lasts 300 ms, the operator needs to know. Leave the overload on its own direct path to the red lamp.'),
+project('5.1','The slurry pump flashes red on every healthy stop. The crew have started ignoring the lamp. Give K1 time to move before calling for attention.',[
+'Start with START and let Stop win. Hold through AUX so a supply dip breaks the hold.',
+'Show AUX on LAMP_RUN.',
+'Light LAMP_FAULT immediately on an overload trip.',
+'Also light it if MOTOR and AUX disagree in either direction for 300 ms.',
+'Keep the red lamp dark throughout a normal start and stop.'
+],'Feed the two disagreement paths into IN. Use the timer’s Q contact alongside the overload test.',['Clean start and stop','K1 sticks','No pickup','Overload trip','Supply interruption']),
+q('A two-second TON runs for 1.5 seconds, loses IN for one scan and runs for another 1.5 seconds. Does Q rise?','No','Yes, after another half second','Only on the low scan','One false sample clears ET. Neither attempt lasts two seconds.','5.1.q2'),
+q('Which value belongs on PT for this pump?','T#300ms','T#300s','T#3s','Three tenths of a second is 300 milliseconds.'),
+q('Why give two pumps different timer names?','Each needs its own start time','A contact can be read only once','They need different settings','Even identical settings need independent clocks.')
+]),
+
 ]
