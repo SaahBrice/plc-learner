@@ -18,6 +18,11 @@ export function RoutePanel({sim,tools,faults}:{sim:Sim;tools:string[];faults?:bo
  <span>{p.address}</span><b data-high={!!bit}>{Number(bit)}</b></div>
  })}
  {plant.def.id==='conveyor'&&<button onClick={()=>sim.operate('box',true)}>Add carton</button>}
+ {plant.def.id==='wiredGate'&&tools.includes('acceptance')&&<>
+ <button aria-pressed={!field.BEAM} onClick={()=>sim.operate('CAR',!!field.BEAM)}>{field.BEAM?'Add car':'Remove car'}</button>
+ <button disabled={sim.running} onClick={()=>sim.operate('pos',100)}>Place fully open</button>
+ <button disabled={sim.running} onClick={()=>sim.operate('pos',0)}>Place at home</button>
+ </>}
  {tools.includes('retain')&&<button onClick={sim.powerCycle}>Power cycle</button>}
  </>}
  {view==='Machine'&&<PlantView plant={plant} onOperate={sim.operate}/>}
