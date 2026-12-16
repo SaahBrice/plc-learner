@@ -35,4 +35,19 @@ q('Why does T_REST.Q fall soon after K_OPEN comes on?','One of the timed conditi
 lab(gate,reverse,'Find the branch around T_REST.Q on the opening rung. Try a run with that holding contact removed. Restore the program and prove a complete journey.',true)
 ]),
 
+// 7B2
+lesson('7B2','7.1','A change of direction at the yard','reverse',[
+predict('7.1.q1','Open is pressed at the start. One second later the driver asks for Close. At 1.3 seconds compare the commands with the physical direction.','The first holding branch is still complete. The second can also hold, but K1 has interrupted the wire to K2.'),
+project('7.1','A delivery driver notices the wrong bay number as the yard gate opens. He presses Close. The gate needs a moment at rest before it can turn back.',[
+'Remember OPEN or CLOSE until its limit, Stop or an overload.',
+'Let the opposite button reverse the request. Cancel both if pressed together.',
+'Wait for both outputs to be off for 0.5 seconds before starting either direction, including at startup.',
+'Keep the running direction on after the rest timer resets.',
+'Test the opposite output on each rung so both commands can never be on together.'
+],'Store the requests separately. Put the holding contact around the time permission alone.',['First journey','Change direction','Both buttons','Stop halfway','Electrical interlock unavailable']),
+q('Why time the output bits instead of the two requests?','A request can be present throughout the rest','Requests always drop too soon','A timer accepts only output addresses','The new request is exactly what you want to keep while waiting.','7.1.q2'),
+q('Which value lets a close request continue towards home?','LS_CLOSED = 1','LS_CLOSED = 0','LS_OPEN = 0 only','The home switch stays closed until the leaf reaches it.'),
+q('What drops a running direction even with its holding contact closed?','Loss of its request','The rest timer resetting','An open Start button','The request remains in series with the whole branch.')
+]),
+
 ]
