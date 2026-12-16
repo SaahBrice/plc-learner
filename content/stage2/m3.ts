@@ -17,4 +17,14 @@ q('What carries the request on the first scan after you let go?','A value saved 
 lab(pump,command,'Press START and take one step. Release START and step again. You can make the request disappear just as quickly. Press STOP for one step, release it and check the next scan.')
 ]),
 
+// 3A2
+lesson('3A2','','What if K1 is slow to pull in?','commandSeal',[
+lab(pump,feedback,'Hold START for just one Step and release it. Take another step. Try again, this time holding until AUX shows 1. Why should a few scans make such a difference?'),
+read('The contactor gets a vote',`K1 needs time to move. Until the armature comes in, AUX stays at 0. Let go too early and you’ve opened one path before the other was ready.
+
+Here the lower contact reads AUX. We call that a **feedback seal**. If the contactor never pulls in, releasing Start takes the request away. A holding contact that reads MOTOR alone would happily keep asking.`),
+q('Which value would you check before letting go on this version?','AUX','The address of START','The last state of STOP','The second path needs the actual reply from K1.'),
+lab(pump,command,'Replace the contact below START with AUX. Start the pump and wait for the reply. Prove you can let go and still stop the pump from the same button station.',true)
+]),
+
 ]
