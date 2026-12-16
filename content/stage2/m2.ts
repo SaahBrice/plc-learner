@@ -128,4 +128,15 @@ Look at S0 and F2 before copying the drawing. The two closed paths bring a 1 to 
 lab('wiredOven','[FAN_START] [STOP] [OL] (FAN)\n[FAN] +.','Run this first rung. Tap FAN_START and let go. Turn HEAT_SEL on. The heater stays off because nobody has written HEATER yet. Now stop the fan.')
 ]),
 
+// 2C2
+lesson('2C2','','Did the fan contactor answer?','oven',[
+read('An extra wire from K1',`Imagine the feed to K1 has come loose. The FAN bit can sit at 1 all afternoon. What happens to the oven if that bit alone gives the heater permission?
+
+Look along the input sheet for FAN_AUX. We’ve brought 43–44 back to the PLC. That bit confirms the contactor moved. A broken fan belt could still leave you with no air.`),
+pick(ovenDrawing(),'Find the field contact that feeds FAN_AUX. Start at the input and follow its wire up.','K1aux','It’s the same contact that used to feed the selector. Now the PLC can read it separately.', '',{sheets:['io']}),
+lab('wiredOven','[FAN_START] [STOP] [OL] (FAN)\n[FAN] +.\n\n[FAN] [HEAT_SEL] (HEATER)','Start the fan and select heat. In Faults choose K1 loses supply. Return to Signals. Compare FAN, FAN_AUX and HEATER. Which value tells you the feed has gone?',false,true),
+q('Why keep a test of FAN even if you have FAN_AUX?','Stop can remove the request before K1 has dropped','FAN is a second air sensor','FAN_AUX only changes on a trip','The PLC can withdraw the request on this scan. The auxiliary pair has a little mechanical travel left.'),
+lab('wiredOven','[FAN_START] [STOP] [OL] (FAN)\n[FAN] +.\n\n[FAN] --- [HEAT_SEL] (HEATER)','Replace the wire in the second rung with a test of FAN_AUX. Run the same failure again. This time the heater must drop even though FAN still reads 1.',true,true)
+]),
+
 ]
