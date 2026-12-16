@@ -125,4 +125,16 @@ q('A clear switch stays on. What happens to a call made at that desk?','The last
 q('What makes the two calls independent in the C example?','Separate structs','Two copies of the function','Two scans per press','The first argument selects the memory to update.')
 ]),
 
+// 3D1
+lesson('3D1','','An alarm that refuses to go away','instance pins resetCoil',[
+read('The packer is leaning on Clear',`A new reject arrives while Clear is down. You want the warning to survive. Choose a block called **SR**. The first letter tells you that Set wins when both requests arrive together.
+
+S1 on the left of the box is the set input. Here it’s a pin name, even if you connect PB1 to it. R asks to clear the record. The result on the right is Q1.
+
+The editor names the instance for you. Select a free cell and choose **+ Block**, then SR. Feed the top pin from the left. For the second pin you can draw a path on the row below or type a tag in the R box. The first output feeds the next cell.`),
+chart('SR',[[5,{},'Read down one slice of the chart. The two requests and the stored result are all zero.'],[5,{S1:true},'A new lid is marked. S1 takes Q1 high.'],[5,{S1:false},'The lid is gone. Follow the flat part of Q1.'],[5,{S1:true,R:true},'Both requests arrive. With SR the mark wins.'],[5,{S1:false},'Only Clear remains. Now Q1 falls.']]),
+q('When both pins read zero, which value appears at Q1?','The last stored result','Always zero','Always one','A quiet scan makes no change to the record.'),
+lab(panel,ld('[PB1] {SR MARK R=PB2} (H3)\n. . .',[{name:'MARK',type:'SR'}]),'Press PB1 and PB2 together. Step, release both and step again. Now clear the lamp with PB2 alone. Click MARK and find the binding for R.',true)
+]),
+
 ]
