@@ -44,3 +44,8 @@
 .route .ld:has(.ld-comment) .ld-rung-head{height:20px}
 .route .minilab-grid:has(.route-panel) .ld-toolbar .ld-mini{padding:3px}
 .route .minilab-grid:has(.route-panel) .ld-toolbar{padding:2px;gap:2px}
+.route .ld-local{padding:5px 8px;font-size:15px;background:var(--soft)}
+.route .ld-local summary{cursor:pointer;font-weight:600}
+.route .ld-local input,.route .ld-local select{max-width:145px;border:1px solid var(--line2);padding:4px}
+.route .ld-local span{display:inline-block;margin:4px 8px 4px 0}
+.route .ld-toolbar>select{border:1px solid var(--line2);max-width:102px;border-radius:6px}

@@ -176,3 +176,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 3A1 · How does a tap last all morning? (s2.ld.3A1, 3 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 3A2.
 - [x] 3A2 · What if K1 is slow to pull in? (s2.ld.3A2, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 3A3.
 - [x] 3A3 · A pump that never answered (s2.ld.3A3, 5 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 3B1.
+- [x] 3B1 · Keep a rejected part on the screen (s2.ld.3B1, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 3B2.

@@ -52,10 +52,17 @@ interface Props {
 }
 
 export function LadderEditor({ palette, value, onChange, globals, live, readOnly, error, warnings = [] }: Props) {
+  const guided = Array.isArray(palette) ? palette : undefined;
+  const [name,setName]=useState('');
+  const [kind,setKind]=useState('BOOL');
+  const [retain,setRetain]=useState(false);
+  const blocks=FB_CHOICES.filter(b=>guided?.includes(b));
   const paths = !palette || palette!=='cells';
   const rungs = Array.isArray(palette)||!palette || palette==='rungs';
   const inverse = rungs || palette==='inverse'||palette==='break';
-  const available=TEMPLATES.filter(t=>!palette || ['no','coil'].includes(t.id) || (paths&&t.id==='wire') || (inverse&&t.id==='nc'));
+  const choices:Record<string,string>={p:'P',move:'arithmetic',cmp:'comparison',set:'set',reset:'resetCoil',ton:'TON',ctu:'CTU'};
+  const available=TEMPLATES.filter(t=>!palette || guided?.includes(choices[t.id]) || ['no','coil'].includes(t.id) || (paths&&t.id==='wire') || (inverse&&t.id==='nc'));
+  if(guided?.includes('N'))available.push({id:'n',key:'n',label:'┤N├',title:'Falling edge',make:()=>({t:'contact',kind:'N',tag:''})})
   const editable = !readOnly && !!onChange;
   const [sel, setSel] = useState<Sel | null>(editable ? { rung: 0, r: 0, c: 0 } : null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -115,6 +122,13 @@ export function LadderEditor({ palette, value, onChange, globals, live, readOnly
     setMsg(null);
     rootRef.current?.focus();
   };
+
+  const declare=()=>{
+    const tag=name.trim().toUpperCase()
+    if(!/^[A-Z_][A-Z_0-9]*$/.test(tag)||tagNames.some(v=>v.toUpperCase()===tag))return setMsg('Choose a new name with letters, digits or underscores. Start with a letter.')
+    commit({...value,vars:[...value.vars,{name:tag,type:kind,retain}]})
+    setName('')
+  }
 
   const doUndo = () => {
     const prev = undo.current.pop();
@@ -198,11 +212,22 @@ export function LadderEditor({ palette, value, onChange, globals, live, readOnly
         ))}
       </datalist>
 
+      {editable && guided?.includes('local')&&<details className="ld-local">
+        <summary>Local tags · {value.vars.length}</summary>
+        <div>{value.vars.map(v=><span key={v.name}>{v.name} · {v.type}{v.retain?' · RETAIN':''} </span>)}</div>
+        <input aria-label="Local name" value={name} onChange={e=>setName(e.target.value)} placeholder="New tag"/>
+        <select aria-label="Local type" value={kind} onChange={e=>setKind(e.target.value)}><option>BOOL</option>{guided.includes('arithmetic')&&<option>INT</option>}{guided.includes('duration')&&<option>TIME</option>}</select>
+        {guided.includes('retain')&&<label><input type="checkbox" checked={retain} onChange={e=>setRetain(e.target.checked)}/>RETAIN</label>}
+        <button onClick={declare}>Add tag</button>
+      </details>}
       {editable && (
         <div className="ld-toolbar">
+          {blocks.length>0&&<select aria-label="Insert block" value="" disabled={!sel} onChange={e=>put({t:'fb',fbType:e.target.value,inst:'',params:defaultParams(e.target.value)})}>
+          <option value="" disabled>+ Block</option>
+          {blocks.map(t=><option key={t}>{t}</option>)}</select>}
           <div className="ld-group">
             {available.map((t) => (
-              <button key={t.id} className="ld-tool" title={`${t.title}  [${t.key.toUpperCase()}]`} onClick={() => put(t.make())} disabled={!sel}>
+              <button key={t.id} className="ld-tool" title={`${guided&&["ctu","ton"].includes(t.id)?t.label:t.title}  [${t.key.toUpperCase()}]`} onClick={() => put(t.make())} disabled={!sel}>
                 <span className="ld-tool-sym">{t.label}</span>
                 <span className="ld-tool-key">{t.key.toUpperCase()}</span>
               </button>
@@ -328,6 +353,7 @@ export function LadderEditor({ palette, value, onChange, globals, live, readOnly
 const unpack = (r: { prog: LadderSource; error?: string }): [LadderSource, string | undefined] => [r.prog, r.error];
 
 function CellProps({ palette, cell, onPatch, onReplace }: { palette?: Palette; cell?: Cell; onPatch: (p: Partial<Cell>) => void; onReplace: (c: Cell | null) => void }) {
+  const allowed=(key:string)=> !palette || (Array.isArray(palette)&&palette.includes(key));
   if (!cell) return <span className="ld-props-hint">Empty cell. Pick an element above, or press its key.</span>;
   const tagInput = (value: string, onVal: (v: string) => void, placeholder: string, width = 150) => (
     <input list="ld-tags" className="ld-input" style={{ width }} value={value} placeholder={placeholder} spellCheck={false} onChange={(e) => onVal(e.target.value.trim())} />
@@ -341,8 +367,8 @@ function CellProps({ palette, cell, onPatch, onReplace }: { palette?: Palette; c
           <select className="ld-input" value={cell.kind} onChange={(e) => onPatch({ kind: e.target.value as ContactKind })}>
             <option value="NO">Normally open ┤ ├</option>
             {palette!=='cells'&&palette!=='paths'&&palette!=='sample'&&<option value="NC">Normally closed ┤/├</option>}
-            {!palette && <><option value="P">Rising edge ┤P├</option>
-            <option value="N">Falling edge ┤N├</option></>}
+            {allowed("P") && <option value="P">Rising edge ┤P├</option>} {allowed("N") &&
+            <option value="N">Falling edge ┤N├</option>}
           </select>
           {tagInput(cell.tag, (v) => onPatch({ tag: v }), 'BOOL tag, e.g. START')}
         </>
@@ -352,9 +378,9 @@ function CellProps({ palette, cell, onPatch, onReplace }: { palette?: Palette; c
         <>
           <select className="ld-input" value={cell.kind} onChange={(e) => onPatch({ kind: e.target.value as CoilKind })}>
             <option value="normal">Coil ( )</option>
-            {!palette && <><option value="negated">Negated coil (/)</option>
-            <option value="set">Set coil (S)</option>
-            <option value="reset">Reset coil (R)</option>
+            {!palette && <option value="negated">Negated coil (/)</option>} {allowed("set") &&
+            <option value="set">Set coil (S)</option>} {allowed("resetCoil") &&
+            <option value="reset">Reset coil (R)</option>} {!palette && <>
             <option value="P">Pulse on rising power (P)</option>
             <option value="N">Pulse on falling power (N)</option></>}
           </select>
@@ -377,7 +403,7 @@ function CellProps({ palette, cell, onPatch, onReplace }: { palette?: Palette; c
       return (
         <>
           <select className="ld-input" value={cell.op} onChange={(e) => onPatch({ op: e.target.value as MathOp })}>
-            {['MOVE', 'ADD', 'SUB', 'MUL', 'DIV'].map((o) => (
+            {(palette?['MOVE','ADD','SUB']:['MOVE', 'ADD', 'SUB', 'MUL', 'DIV']).map((o) => (
               <option key={o}>{o}</option>
             ))}
           </select>
@@ -399,7 +425,7 @@ function CellProps({ palette, cell, onPatch, onReplace }: { palette?: Palette; c
               if (t !== cell.fbType) onReplace({ t: 'fb', fbType: t, inst: '', params: defaultParams(t) });
             }}
           >
-            {FB_CHOICES.map((o) => (
+            {FB_CHOICES.filter(allowed).map((o) => (
               <option key={o}>{o}</option>
             ))}
           </select>

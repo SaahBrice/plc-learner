@@ -44,4 +44,20 @@ q('Where should the two paths meet?','Before STOP','After OL','At the right rail
 q('Which contact on the pump drawing supplied that reply?','K1 13–14','F2 95–96','S0 11–12','Trace the auxiliary pair back to the AUX input.')
 ]),
 
+// 3B1
+lesson('3B1','','Keep a rejected part on the screen','commandSeal',[
+read('The mark has gone past',`An inspector taps PB1 as a scratched lid passes. By the time the packer looks up, the finger is off. You need somewhere to keep the news.
+
+Open **Local tags** in the editor. Enter REJECT, leave the type at BOOL and choose **Add tag**. It lives inside this program. There’s no screw marked REJECT on the cabinet.
+
+A **Set coil** writes a 1 when the path reaches it. When the path goes dark it leaves the value alone. In C you’d write \`if (pb1) reject = true;\` and leave out the else.`),
+trace('[PB1] (S H3)',[
+[{PB1:false},'At the start the red lamp is off. Find the S inside the coil.','H3 starts at 0.'],
+[{PB1:true},'A scratch goes past. This scan puts a 1 in H3.','PB1 = 1 → write 1'],
+[{PB1:false},'The button springs out. Watch the line go grey while the lamp stays on.','PB1 = 0 → no write']
+]),
+q('What does an ordinary coil do in that last scan?','It writes zero','It holds the last value','It waits for a new press','An ordinary coil writes on every scan, even with no green line reaching it.'),
+lab(panel,'[PB1] (H3)','Add the local tag REJECT. Replace the coil with S and give it that name. Add a rung that reads REJECT and lights H3. Run it and let go of PB1. Use Reset to clear the whole simulation.',true)
+]),
+
 ]
