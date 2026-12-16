@@ -112,4 +112,20 @@ fill('Complete the arrival test in ST before saving the new sample.','ARRIVAL :=
 q('Why use N at the far eye?','The back must clear before the belt stops','N stays high with a blocked eye','N counts both changes','A rise could park the last carton across the beam.')
 ]),
 
+// 4E1
+lesson('4E1','4.2','A second press turns it off','P set resetCoil',[
+predict('4.2.q1','H1 starts dark. The cleaner presses PB1 for a fifth of a second. Can the two rungs leave the light on?','The first rung turns H1 on. By the time the second tests H1, there is already a 1 to clear.'),
+read('Give the press one job','A **toggle** changes state once per press. Store the pulse in P1 at the top. Then ask two questions in parallel on a single H1 rung.\n\nDid a press arrive while the lamp was off? Turn it on. Was the lamp on with no new press? Keep it on. Both paths fail on the press that turns the lamp off.'),
+lab(panel,ld('[P PB1] (P1)\n\n[P1] [/H1] (H1)\n[/P1] [H1] +.',[{name:'P1',type:'BOOL'}]),'Step with PB1 down. Release and step before you press a second time. Find the path that held H1 between presses.'),
+project('4.2','At the cleanroom door the cleaner can switch the work lights and the extractor separately. On the way out she wants one button that turns everything off.',[
+'Make each press of PB1 reverse the state of H1.',
+'Do the same for the extractor indicator H2 with PB2.',
+'Use the normally closed PB3 to clear both and ignore presses while it is down.',
+'Light H4 whenever either service is on.'
+],'Store each press once. Put PB3 after the two paths meet on each lamp rung.',['Work lights','Extractor','Leave the room']),
+q('Why keep a pulse in P1?','Both paths can consult the same decision','It stretches the pulse for a second','It keeps the light on during a reboot','One path needs the pulse and the other needs its opposite.','4.2.q2'),
+q('PB3 is down. Which value reaches its input?','Zero','One','The old value of H1','The physical contact has opened.'),
+q('Which connection lets either lamp light H4?','Two parallel tests','Two tests in series','Two coils writing H4','The paths share one output.')
+],1),
+
 ]
