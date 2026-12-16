@@ -208,3 +208,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 5C1 · The fan you still hear outside (s2.ld.5C1, 3 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 5C2.
 - [x] 5C2 · Another tray arrives (s2.ld.5C2, 6 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 5D1.
 - [x] 5D1 · One dab of ink (s2.ld.5D1, 3 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 5D2.
+- [x] 5D2 · Steam after the last tray (s2.5.3, 5 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 5D3.

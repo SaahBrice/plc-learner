@@ -76,4 +76,19 @@ chart('TP',[[3,{PT:300},'The stamp is up. Read PT in milliseconds.'],[2,{IN:true
 lab(panel,timed('TP','2s'),'Try a tap, two quick taps together and a long hold. Watch the time H1 stays lit in each case. Try another press after the lamp has gone out.')
 ]),
 
+// 5D2
+lesson('5D2','5.3','Steam after the last tray','TP TOF',[
+q('A handle hole lets light through for 30 ms. Which block could keep a carton-present lamp steady through the gap?','TOF with a 50 ms delay','TON with a 50 ms delay','P on the eye','When the carton blocks the eye again the extra time is cancelled. Choose a delay shorter than the real gaps between cartons.','5.3.q1'),
+predict('5.3.q2','A one-second TP feeds H1. Tap PB1 for 0.2 seconds, then hold it from two to four seconds. How long does each flash last?','The timer gives both presses one second. A held button cannot start a second pulse by itself.'),
+read('Which clock belongs on the oven?','Hot trays keep giving off steam after the heater goes off. The useful five seconds start at the end of heating. Follow HEATER into an off-delay.\n\nKeep the normal fan request separate. If the overload trips, cancel permission to use the extra time. Otherwise a quick reset could start the fan again while the clock is still running.'),
+project('5.3','The last tray is out and the operator presses Stop. Heat should go off immediately. The fan still has steam to clear.',[
+'Let FAN_START hold a fan request and give STOP priority.',
+'Allow heat only with that request and HEAT_SEL on. Show HEATER on LAMP_HEAT.',
+'Keep the fan running for five seconds after heat ends, even if Stop ended it.',
+'Stop a cold fan immediately if there has been no heat.',
+'On overload, cancel the request and all cooling time so a reset alone cannot restart the fan.'
+],'Give FAN two paths. Remember permission for cooling when HEATER runs and clear it on a trip.',['Stop after heating','Turn down the selector','Cold test','Trip during cooling']),
+q('What goes wrong if FAN holds its own request during cooling?','The extra running time can hold the normal request on','The preset is lost','The clock changes into a pulse','Use a separate request bit so the fan can finish cooling without asking for more heat.')
+]),
+
 ]
