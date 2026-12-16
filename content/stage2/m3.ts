@@ -107,4 +107,22 @@ Suppose the left instance is called DeskA. Reading DeskA.waiting is like reading
 {type:'records',shared:true,body:'Release all buttons. Untick Both calls use left and start from Reset. Set the two calls in turn. Clear the first and check that right.waiting is still 1.'}
 ]),
 
+// 3C3
+lesson('3C3','','A call that clears the wrong desk','pins',[
+read('A test you can run before the driver arrives',`A packer at the left desk can make the right lamp come on. The labels on the panel are correct. Both requests are writing the same record.
+
+Give each desk a separate bit first. Test with two calls waiting. If you only try one desk at a time you can miss a shared address.`),
+task(panel,'[PB1] (S H1)\n\n[PB2] (S H1)\n\n[S1] (R H1)\n\n[S2] (R H2)','[PB1] (S H1)\n\n[PB2] (S H2)\n\n[S1] (R H1)\n\n[S2] (R H2)','The driver has two lamps, one above each loading bay. A call from the right still appears on the left.',[
+'Let PB1 leave H1 on until S1 clears it.',
+'Let PB2 leave H2 on until S2 clears it.',
+'Clearing one desk must leave the other call alone.',
+'Give each clear switch priority over its own button.'
+],'Find both S coils. Read their tags before you change the buttons.',[
+{name:'Two calls',steps:[{at:0,set:{PB1:true,PB2:true}},{at:100,set:{PB1:false,PB2:false}},{at:200,expect:{H1:true,H2:true}},{at:300,set:{S1:true}},{at:400,expect:{H1:false,H2:true}},{at:500,set:{S2:true,PB2:true}},{at:600,expect:{H2:false}}]},
+{name:'Right desk alone',steps:[{at:0,set:{PB2:true}},{at:100,expect:{H1:false,H2:true}},{at:200,set:{S1:true,PB1:true,S2:true}},{at:300,expect:{H1:false,H2:false}}]}]),
+q('Both desks call. How many records change?','Two','One','None until release','Each call sets its own waiting bit.'),
+q('A clear switch stays on. What happens to a call made at that desk?','The last rung clears it again','It stays on','The other desk clears','The clear request wins every scan that it remains true.'),
+q('What makes the two calls independent in the C example?','Separate structs','Two copies of the function','Two scans per press','The first argument selects the memory to update.')
+]),
+
 ]
