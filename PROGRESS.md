@@ -201,3 +201,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 4E1 · A second press turns it off (s2.4.2, 7 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 4E2.
 - [x] 4E2 · The pulse ends before K1 answers (s2.ld.4E2, 3 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 4E3.
 - [x] 4E3 · Make the operator let go (s2.4.3, 6 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 5A1.
+- [x] 5A1 · The click comes two seconds late (s2.ld.5A1, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 5A2.

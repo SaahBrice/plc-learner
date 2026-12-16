@@ -9,7 +9,7 @@ import { box, mat, plate, canvasTex, cyl, disposeScene, text, tube } from '../pl
 import { contactorModule } from '../plant/three/switchgear';
 import type { Device } from '../../../content/station';
 
-function assemble(canvas: HTMLCanvasElement, d: Device | Model, marked: boolean, route: number) {
+function assemble(canvas: HTMLCanvasElement, d: Device | Model | 'timer', marked: boolean, route: number) {
   const r = new T.WebGLRenderer({ canvas, antialias: true });
   r.setPixelRatio(Math.min(2, devicePixelRatio));
   const scene = new T.Scene(),
@@ -47,13 +47,48 @@ function assemble(canvas: HTMLCanvasElement, d: Device | Model, marked: boolean,
       add(box(width, 0.26, 1, steel, [0, sign * 1.9, z + 0.5]), box(width, 0.54, 0.2, steel, [0, sign * 2.08, z + 1]));
     for (let i = -9; i < 10; i += 2) add(box(1.16, 0.52, 0.06, grey, [i, 0, z + 0.13]));
   }
-  let animate = (t: number, l: boolean, held: boolean) => {
+  let animate = (t: number, l: boolean, held: boolean, _seconds=2) => {
     void t;
     void l;
     void held;
   };
   // Field equipment shares the same camera, lighting and orbit controls.
-  if (d === 'drive') {
+  if (d === 'timer') {
+    rail(19,-4)
+    add(box(5.8,13,7.9,white,[0,0,0.2]),box(5.74,9.5,2,grey,[0,0,5]),box(5.5,9.28,.2,white,[0,0,6]))
+    for(const s of [-1,1]){
+      const tags=s===1?['A1','15']:['A2','18']
+      for(let i=0;i<2;i++){
+        const x=i?1.32:-1.32
+        screw(x,5.6*s,4.2,.62)
+        badge(tags[i],x,4*s,6.12,2.4,.94)
+        add(box(1.55,.14,1.8,dark,[x,s*6.53,1.6]))
+      }
+      for(let j=0;j<12;j++)add(box(.1,.18,4,grey,[s*2.91,j*.65-3.6,.5]))
+    }
+    badge('KT1   ON DELAY',0,2.93,6.12,5,.88,'#11525c','#ffffff')
+    const face=canvasTex(5,4.8,100,(g,w,h)=>{
+      g.fillStyle='#f6f5ea'
+      g.fillRect(0,0,w,h)
+      for(let i=0;i<=8;i++){
+        const a=(i-4)*Math.PI/6
+        text(g,String(1+i/2),w/2+187*Math.sin(a),h/2-187*Math.cos(a),37,'#192026',{align:'center'})
+      }
+      text(g,'sec',w/2,h-48,40,'#192026',{align:'center'})
+    })
+    add(plate(5,4.8,.12,grey,face,[0,0,6.13]),cyl(1.45,.42,dark,'z',[0,0,6.4]),cyl(1.3,.54,mat('#207995'),'z',[0,0,6.62]))
+    const pointer=new T.Group()
+    pointer.position.z=6.92
+    pointer.add(box(.14,.81,.07,white,[0,.86,0]),box(1.17,.19,.09,dark,[0,0,0]))
+    const lamp=mat('#36462f')
+    add(pointer,cyl(.25,.17,lamp,'z',[-1.85,-2.93,6.23]))
+    badge('15 – 18',.45,-2.94,6.12,3,.78)
+    animate=(_,lit,__,seconds=2)=>{
+      pointer.rotation.z=(3-seconds)*Math.PI/3
+      lamp.emissive.setHex(lit?0x75ee44:0)
+    }
+  } else if (d === 'drive') {
+
     const paint = mat('#256795', 0.45, 0.27);
     add(
       box(21, 0.62, 8, grey, [0, -4.36, 0]),
@@ -380,7 +415,7 @@ function assemble(canvas: HTMLCanvasElement, d: Device | Model, marked: boolean,
   const draw = () => r.render(scene, camera);
   orbit.addEventListener('change', draw);
   function reset() {
-    camera.position.set(15, d === 'relay' && marked ? 1 : 9, 38);
+    camera.position.set(d==="timer"?7:15, d === 'relay' && marked ? 1 : 9, 38);
     orbit.update();
     draw();
   }
@@ -388,7 +423,7 @@ function assemble(canvas: HTMLCanvasElement, d: Device | Model, marked: boolean,
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
-    const half = Math.max(d === 'relay' ? 8.26 : 8.8, (12 * h) / w);
+    const half = d==="timer"?Math.max(8,10*h/w):Math.max(d === 'relay' ? 8.26 : 8.8, (12 * h) / w);
     camera.top = half;
     camera.bottom = -half;
     camera.right = (half * w) / h;
@@ -405,14 +440,14 @@ function assemble(canvas: HTMLCanvasElement, d: Device | Model, marked: boolean,
     t = 0;
   return {
     reset,
-    set(run: boolean, lit: boolean, held: boolean) {
+    set(run: boolean, lit: boolean, held: boolean, seconds:number) {
       cancelAnimationFrame(frame);
       const from = t,
         start = performance.now();
       function move(now: number) {
         const k = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : Math.min(1, (now - start) / 260);
         t = from + (+run - from) * k;
-        animate(t, lit, held);
+        animate(t, lit, held, seconds);
         draw();
         if (k < 1 && from !== +run) frame = requestAnimationFrame(move);
       }
@@ -436,10 +471,12 @@ export default function Equipment({
   held,
   fallback,
   route = 2,
+  seconds=2,
 }: {
   fallback: React.ReactNode;
   route?: number;
-  device: Device | Model;
+  seconds?: number;
+  device: Device | Model | 'timer';
   marked: boolean;
   active: boolean;
   lit: boolean;
@@ -457,7 +494,7 @@ export default function Equipment({
     }
     return () => model.current?.dispose();
   }, [device, marked, route]);
-  useEffect(() => model.current?.set(active, lit, held), [active, lit, held, device, marked, route]);
+  useEffect(() => model.current?.set(active, lit, held, seconds), [active, lit, held, seconds, device, marked, route]);
   return error ? (
     <><GraphicsNotice />{fallback}</>
   ) : (
