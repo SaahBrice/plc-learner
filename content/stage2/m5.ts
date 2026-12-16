@@ -120,4 +120,20 @@ read('Follow the last scan of the dark half','BRIGHT finishes first. Its Q opens
 lab(panel,ld('[PB1] [/DARK.Q] {TON BRIGHT PT=T#500ms}\n. . .\n\n[BRIGHT.Q] {TON DARK PT=T#500ms}\n. .\n\n[PB1] [/BRIGHT.Q] (H1)',[{name:'BRIGHT',type:'TON'},{name:'DARK',type:'TON'}]),'Make a short flash followed by a longer pause. Try 200 ms bright and 800 ms dark. Interrupt the dark part and start again.',true)
 ]),
 
+// 5E3
+lesson('5E3','','A warning before the oven fan starts','cascade oven',[
+read('The electrician has borrowed H1','On this cold test stand the heater stays off. The electrician has put a temporary warning label over the heat lamp. Use it to warn the crew before the fan turns.\n\nKeep one clock for the length of the warning. Give the two halves of the flash a clock each. Decide which clocks must stop once the fan starts.'),
+task(oven,'[FAN_START] [STOP] [OL] (FAN)\n[FAN] +.',ld('[FAN_START] [STOP] [OL] (REQ)\n[REQ] +.\n\n[REQ] {TON WAIT_FAN PT=T#3s} (FAN)\n. .\n\n[REQ] [/FAN] [/DARK.Q] {TON BRIGHT PT=T#500ms}\n. . . .\n\n[BRIGHT.Q] {TON DARK PT=T#500ms}\n. .\n\n[REQ] [/FAN] [/BRIGHT.Q] (LAMP_HEAT)',[{name:'REQ',type:'BOOL'},...['WAIT_FAN','BRIGHT','DARK'].map(name=>({name,type:'TON'}))]),'The fan on a cold oven test stand is hard to see from the desk. A temporary warning lamp is connected to LAMP_HEAT for this test.',[
+'Remember a tap on FAN_START and wait three seconds before starting FAN.',
+'Flash LAMP_HEAT during the wait, beginning with half a second on, then half a second off.',
+'Keep the lamp off once FAN runs and leave HEATER off throughout.',
+'Let STOP or a trip cancel everything. Give the next request a full warning.'
+],'Use a local request for the entire cycle. Time the flashes only while the request is present and FAN is off.',[
+{name:'A full warning',steps:[{at:0,set:{FAN_START:true}},{at:100,set:{FAN_START:false},expect:{HEATER:false},hold:3600},{at:100,expect:{FAN:false},hold:2890},...[true,false,true,false,true,false].map((v,i)=>({at:200+i*500,expect:{LAMP_HEAT:v}})),{at:3050,expect:{FAN:true,LAMP_HEAT:false},hold:500},{at:3700,set:{STOP:true}},{at:3800,expect:{FAN:false}}]},
+{name:'Cancel and start again',steps:[{at:0,set:{FAN_START:true}},{at:100,set:{FAN_START:false}},{at:1200,set:{STOP:true}},{at:1300,set:{STOP:false},expect:{LAMP_HEAT:false}},{at:1500,set:{FAN_START:true}},{at:1600,set:{FAN_START:false},expect:{LAMP_HEAT:true}},{at:1700,expect:{FAN:false},hold:2750},{at:4600,expect:{FAN:true}},{at:4800,set:{OL:true}},{at:4900,set:{OL:false}},{at:5000,expect:{FAN:false,LAMP_HEAT:false},hold:3200}]}]),
+q('Which timer keeps running through both halves of a flash?','The three-second timer','The bright timer','The dark timer','The warning interval spans the entire pattern.'),
+q('What makes the first half bright?','A slashed test of the first timer’s Q','A high elapsed time','A retained lamp','At the start the first timer has yet to finish.'),
+q('What must Stop erase during the wait?','The stored request','Only the lamp','Only the second half of the flash','With no request the clocks return to zero.')
+]),
+
 ]
