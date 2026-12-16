@@ -252,3 +252,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 10B3 · A van arrives during closing (s2.10.3, 7 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 10C1.
 - [x] 10C1 · A clean trip on the test sheet (s2.ld.10C1, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 10C2.
 - [x] 10C2 · Two calls after handover (s2.10.4, 6 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 10C3.
+- [x] 10C3 · Return the gate to service in the simulator (s2.ld.10C3, 5 cards). TypeScript, content, Vitest and both browser sizes checked. Next, final-audit.

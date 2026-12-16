@@ -86,4 +86,23 @@ q('B2 is free, yet LS_CLOSED reads zero. Neither a button nor the automatic requ
 q('The motor turns but the leaf stands still. Seven seconds into the drive the light goes steady. What fits all three observations?','The clutch slips and travel time runs out','The opening button never reached the PLC','The normal automatic wait has started','The drive started. The open limit never arrived. The travel clock left a fault for the guard.','10.4.q3')
 ]),
 
+// 10C3
+lesson('10C3','','Return the gate to service in the simulator','commissioning',[
+read('One final repeat','The model now has a working limit return and the leaf can travel again. The saved program on the desk is an earlier revision. It has lost the branch that asks for Open when a car interrupts closing.\n\nRestore that branch. Then repeat the normal cycle and the fault tests. A repair is much easier to trust when you can say which test failed before it and passed afterwards.'),
+task(gate,ld(cases['10.3.ex1'].solution.text.replace('\n[REQ_CL] [/BEAM] +.',''),structuredClone(cases['10.3.ex1'].solution.vars) as import('../../engine/types').VarDecl[]),structuredClone(finished),'The gate is back on the simulator after two repairs. It closes normally on an empty drive. With a van in the way it stops halfway and fails to reopen.',[
+'Restore reopening on a broken beam during closing. Drop Close immediately and wait half a second before reversing.',
+'Keep the ten-second clear wait and two-second flashing warning before automatic closing.',
+'Keep the limits and Stop effective. Never request both directions.',
+'Store an overload or a seven-second travel timeout and show steady light until a valid acknowledgement.'
+],'Use the old closing request while it still exists. Put the extra branch on the opening request before the close rung.',[
+{name:'A clear drive from home',steps:[{at:0,set:{OPEN:true}},{at:200,set:{OPEN:false}},{at:1000,expect:{K_OPEN:false}},{at:2300,expect:{K_OPEN:true}},{at:7400,expect:{LS_OPEN:false,K_OPEN:false}},{at:18500,expect:{K_CLOSE:false}},{at:19500,expect:{K_CLOSE:true}},{at:24600,expect:{LS_CLOSED:false,K_CLOSE:false}}]},
+{name:'A van enters on the return',steps:[{at:0,set:{pos:100}},{at:13000,expect:{K_CLOSE:true}},{at:13500,set:{CAR:true}},{at:13550,expect:{K_CLOSE:false,K_OPEN:false},hold:400},{at:14100,expect:{K_OPEN:true}},{at:16100,expect:{LS_OPEN:false,K_OPEN:false}}]},
+{name:'Trip and acknowledge',steps:[{at:0,set:{OPEN:true}},{at:200,set:{OPEN:false}},{at:3000,set:{OL:true}},{at:3100,set:{STOP:true}},{at:3300,expect:{FAULT:true,BEACON:true,K_OPEN:false}},{at:3500,set:{STOP:false,OL:false}},{at:3800,expect:{FAULT:true}},{at:4000,set:{STOP:true}},{at:4100,expect:{FAULT:false}}]},
+{name:'A blocked journey',steps:[{at:0,fault:{blocked:true},set:{OPEN:true}},{at:200,set:{OPEN:false}},{at:3200,expect:{K_OPEN:true}},{at:9200,expect:{FAULT:true,K_OPEN:false,BEACON:true},hold:1200}]}
+]),
+q('What evidence shows a successful reversal?','A gap with both commands off followed by opening','Both commands high together','The closing command alone goes low','Stopping is only the first part of the test.'),
+q('Why run the clear journey after the repair?','To catch a change to normal closing','To clear the saved test sheet','To shorten the timer','A new branch could interfere with a journey that used to work.'),
+q('What should go beside a failed test on the handover sheet?','The observed signal and time alongside the expected result','Only the final star rating','Only the last button pressed','The next person can reproduce the difference and check the repair.')
+]),
+
 ]
