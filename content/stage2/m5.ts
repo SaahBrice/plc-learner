@@ -91,4 +91,18 @@ project('5.3','The last tray is out and the operator presses Stop. Heat should g
 q('What goes wrong if FAN holds its own request during cooling?','The extra running time can hold the normal request on','The preset is lost','The clock changes into a pulse','Use a separate request bit so the fan can finish cooling without asking for more heat.')
 ]),
 
+// 5D3
+lesson('5D3','','Mark a lid with a handle hole','TP',[
+lab(panel,timed('TOF','300ms'),'Use PB1 for the lid. Hold it down for a whole second. Would a stamp driven by this lamp leave a clean dot?'),
+task(panel,timed('TOF','300ms'),timed('TP','300ms'),'The label printer sees a narrow hole near the front of each lid. The eye clears briefly and sees the same lid again within 100 ms.',[
+'Use PB1 as the eye and H1 as the stamp.',
+'Start a 300 ms mark when the lid arrives.',
+'Ignore a second rise inside the mark and lift the stamp on time.',
+'Accept another lid after a clear interval.'
+],'Choose the timer whose end time depends only on the first rise.',[{name:'Gap, long hold, new lid',steps:[{at:0,set:{PB1:true}},{at:10,expect:{H1:true},hold:290},{at:50,set:{PB1:false}},{at:80,set:{PB1:true}},{at:310,expect:{H1:false},hold:600},{at:800,set:{PB1:false}},{at:1000,set:{PB1:true}},{at:1050,set:{PB1:false}},{at:1100,expect:{H1:true},hold:180},{at:1310,expect:{H1:false}}]}]),
+q('What if the hole appears after the pulse has finished?','The next rise can make a second mark','TP remembers the lid forever','Q stays on until a reset','The timer knows the signal history. It cannot recognise a lid.'),
+q('Which block could bridge a short hole before the stamp timer?','TOF','A Set coil alone','F_TRIG','Brief losses can disappear inside an off-delay.'),
+q('How many 10 ms scans fit in this mark?','30','3','300','Divide the pulse width by the scan time.')
+]),
+
 ]

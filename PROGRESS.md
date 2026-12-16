@@ -209,3 +209,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 5C2 · Another tray arrives (s2.ld.5C2, 6 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 5D1.
 - [x] 5D1 · One dab of ink (s2.ld.5D1, 3 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 5D2.
 - [x] 5D2 · Steam after the last tray (s2.5.3, 5 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 5D3.
+- [x] 5D3 · Mark a lid with a handle hole (s2.ld.5D3, 5 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 5E1.
