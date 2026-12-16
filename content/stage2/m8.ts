@@ -13,4 +13,12 @@ read('Two separate jobs','The emergency stop, or E-stop, can take away permissio
 {type:'safetyBench',body:'Choose Reset and then Start. Press S0 and look at the two channel lights and OUT. Release S0. Find the point where both channels are back but OUT is still dark. Get K1 in again.'}
 ]),
 
+// 8A2
+lesson('8A2','','The motor ignores Stop','safetyRelay',[
+sheet(drawing,'This older training mixer shows the two paths directly. It has no separate yellow relay. Find S0 twice. The pair 11–12 reports ESTOP_OK to the PLC. The pair 21–22 sits between the output and K1.',['io']),
+read('What the green lamp can tell you','Imagine the output transistor has failed on. The program can still write zero to MOTOR and turn off its green lamp. Follow the copper from the failed output and you can see why the agitator could still turn.\n\nUse the simulated fault switch on the next card. Compare the command, the physical coil and the motor. They are three different observations.'),
+lab(mix,inherited,'Start and release START. In Faults select the failed output. Press STOP and check K1 in Machine. Now press the mushroom using ESTOP_OK in Signals. Find the interruption on the drawing.',false,true),
+pick(drawing,'Select the contact that reports the mushroom position to the controller.','S0a','S0 11–12 feeds the input. The second pair belongs to the output path.','',{sheets:['io']})
+]),
+
 ]

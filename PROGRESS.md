@@ -233,3 +233,4 @@ Approved sequence in docs/stage1-rebuild.md. Stop after three lessons for learne
 - [x] 7E1 · Three contactors for one motor (s2.ld.7E1, 5 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 7E2.
 - [x] 7E2 · Leave room for the contacts to open (s2.5.4, 7 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 8A1.
 - [x] 8A1 · The red mushroom stays down (s2.ld.8A1, 3 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 8A2.
+- [x] 8A2 · The motor ignores Stop (s2.ld.8A2, 4 cards). TypeScript, content, Vitest and both browser sizes checked. Next, 8A3.
